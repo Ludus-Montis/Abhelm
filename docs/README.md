@@ -1,0 +1,31 @@
+# Abhelm design docs
+
+Start with [`pitch.md`](pitch.md). The explorations below each take one design
+question through its options to a recommendation. Once settled, a decision gets a
+short record in `decisions/` (not yet created).
+
+| # | Topic | Status | The key call |
+|---|---|---|---|
+| [01](design/01-perception-and-presentation.md) | Perception & presentation | Leaning (journal map decided) | The renderer shows beliefs, never truth. 2D tiles + text log; glyph mode free. Low-fidelity art is on-theme. Map notes only where the character is or still remembers. |
+| [02](design/02-knowledge-and-learning.md) | Knowledge & learning | Mostly decided (numbers to tune in prototype) | Subject/aspect/depth facts with continuous clarity, evidence and trust. You learn what you perceive. Rolling mental fatigue. Memories are retained, distorted or forgotten. Stats grow through use. |
+| [03](design/03-time-and-turns.md) | Time & turns | Leaning | Timed actions (wind-up → resolve → recovery) on one clock. No fixed rounds; an action timeline gated by knowledge. Predictions are telegraphs gated by knowledge; foresight is a rare power. |
+| [04](design/04-crafting-quality-and-minigames.md) | Crafting, quality & minigames | Principle decided | Prerequisites feed concrete properties; descriptors are derived. The character bounds the minigame, the player plays within it; auto-resolve is always available. |
+| [05](design/05-anatomy-and-physical-model.md) | Anatomy & physical model | Leaning | Body-plan graphs, tissue layers, life as function thresholds. SI units. "Weapon" is a use, not a type. |
+| [06](design/06-world-quests-and-persistence.md) | World, quests & persistence | Principles decided | Hybrid overworld plus detail maps; sim LOD. Quests as world-state goals; critical knowledge has two or more carriers. |
+| [07](design/07-setting-and-cosmology.md) | Setting & cosmology | Open (lore captured) | The Exodus line, New Gods and Erden recorded. Perception is the setting's theme. Starting-world choice needed before H2 (suggested: Erden). |
+| [08](design/08-architecture-implications.md) | Architecture implications | Leaning | A headless deterministic Rust sim. Truth/belief split enforced by crate boundaries. An event log. A swappable frontend. |
+
+Raw source material: [`notes/early-notes.md`](notes/early-notes.md).
+
+## Suggested H1 (first playable)
+
+**"Know your enemy."** A small map and 3–4 creatures:
+- perception tiers ("huge lizard" → "dragon") rendered through the belief layer
+- learning by observation and combat; decay; a journal that holds knowledge
+- simple anatomy (humanoid and quadruped; skin, muscle, bone) driving combat and
+  enemy-condition descriptors
+- a walk from camp to a landmark and back, to test memory, mapping and forgetting
+
+It tests the riskiest assumption: **that the knowledge gap is fun, not
+frustrating.** It also exercises the core architecture (truth/belief split,
+scheduler, data-driven content) end to end.
