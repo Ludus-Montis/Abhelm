@@ -1,6 +1,6 @@
 # 03 — Time & Turns
 
-**Status:** Leaning, close to decided.
+**Status:** Leaning. Timed actions with knowledge-gated telegraphs proposed; awaiting your call.
 
 ## Your position
 - Every moving element acts on a speed basis, derived from its stats and form, then
@@ -9,6 +9,9 @@
 - Possibly real-time, with turn-based as an option: tick every so often so actions
   don't feel choppy.
 - Time is as the simulation moves. Simulating ahead could enable foresight.
+- You're thinking of a "round" as 6 seconds, D&D-style. Open questions: does everyone
+  act in sync? Are predictions shown to the player, or locked behind foresight or
+  battle knowledge? The goal is smooth play where actions actually resolve.
 
 ## Proposal: one timeline, two clock drivers
 
@@ -31,6 +34,52 @@ building and syncing two.
 
 Both drive the same deterministic sim, so "realtime with turn-based as an option" is
 free. Smoothness comes from the frontend interpolating animation between ticks.
+
+## Rounds, simultaneity and prediction
+
+There are three broad models:
+
+| Model | How it plays | Strengths | Problems |
+|---|---|---|---|
+| **A. Sequential rounds** (D&D initiative) | Everyone acts once per 6 s round, one after another | Familiar and simple | The fiction breaks: 6 s of action happens in order, not at once. Speed becomes "extra actions", which is coarse. |
+| **B. Simultaneous rounds** ("WeGo": Frozen Synapse, Combat Mission) | Everyone declares, then the whole 6 s resolves together | Truly simultaneous; actions really play out | Declaring blind can feel random; reacting mid-round is hard; one round is long for a sword fight |
+| **C. Timed actions on a continuous timeline** (recommended) | Actions have **wind-up → resolve → recovery** phases measured in seconds; actors overlap | Simultaneous *and* reactive. Speed matters smoothly. Interrupts, parries and feints fall out naturally | Needs clear telegraph presentation |
+
+### Recommendation: C, keeping 6 s as a pacing unit
+- **The sim tick is fine-grained** (0.1 s internally). Designers think in seconds: a
+  dagger jab ~1 s, a sword cut ~1.5 s, a greatsword ~3 s, drawing and loosing a bow
+  ~3 s, a spell ~2–10 s.
+- **Everyone acts in sync**, in the sense that all actions run on the same clock and
+  overlap. A slow heavy swing can be interrupted during its wind-up by a fast jab.
+- **The player decides only when their character is free:** when an action finishes,
+  or when an interrupt offers a reaction (parry, dodge, abort).
+- **6 s stays as a round:** "advance one round" in step mode, the unit for
+  conditions and durations ("bleeds every round"), and the scale players reason in.
+  It's a reporting and pacing unit, not a turn order.
+
+### Predictions are telegraphs, gated by knowledge
+A wind-up is a **telegraph**. How much of it the player sees comes from the
+perception layer (see `01`):
+
+| Character knowledge | What the player sees during an enemy wind-up |
+|---|---|
+| None | "It's moving" (motion only) |
+| Basic combat skill | "It's attacking you" and roughly when |
+| Weapon or technique knowledge | "An overhead cut, landing in ~1 s" |
+| Knowledge of the creature | "Feint likely, it favours the left" and target body part |
+
+So prediction isn't a separate system. It's **battle knowledge rendered through
+belief**, and it scales with the combat skill and creature-knowledge you earn (see
+`02`). True **foresight** (simulating ahead, showing outcomes) stays a rare
+magical or technological power, possible because the sim is deterministic.
+
+### Smoothness
+- In continuous mode, wind-ups animate in real time and auto-pause triggers on new
+  telegraphs aimed at you (configurable).
+- In step mode, the sim jumps straight to the next decision point, so there's no dead
+  waiting.
+- Action plans ("keep attacking until it flees or I'm hurt") reduce
+  micro-management.
 
 ## Real-time inputs within ticks
 Parries, active reloads and minigames (see `04`) can be **timed prompts**. When an
@@ -65,7 +114,9 @@ result. That's needed for:
 - Replays, bug reproduction, and headless automated testing.
 
 ## Open questions
-- What is the tick length? It decides the granularity of combat timing.
+- Is the tick length 0.1 s? (Recommended; there's no cost to fine ticks with an
+  event scheduler.)
+- Typical action durations need a first-pass table.
 - What are the default interrupt rules in continuous mode?
 - What does a timed prompt do when several enemies attack at once? (The notes say
   multiple enemies should scale difficulty.)

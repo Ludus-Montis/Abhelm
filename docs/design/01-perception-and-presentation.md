@@ -76,6 +76,25 @@ without the whole game being text.
   on cartography skill and tools: distortion, missing features, wrong labels. It
   persists as long as the journal does.
 
+#### The journal map: auto-drawn, with constrained notes (decided)
+- **The character auto-draws** what they survey, with accuracy limited by
+  cartography skill and tools.
+- **Player notes are constrained by what the character knows.** A note can only be
+  placed:
+  - where the character **is**, or
+  - at a location the character still **remembers** (Memory strength above a
+    threshold; decay applies).
+
+  This stops "see it once, annotate everything later". Wait too long and the
+  memory has faded too far to place the note, or it lands imprecisely.
+- **Skill shapes note quality.** Cartography governs positional accuracy (how far
+  off a pin lands from a remembered spot) and how much detail the map can hold.
+  Scribe or literacy skill governs how much text a note can hold and how legible it
+  is when re-read (or read by others).
+- **Writing costs** in-game time and materials (ink, paper, charcoal), as in `02`.
+- Players can still keep notes on real paper. That's their own memory, which the
+  principles allow, and it's out of scope to prevent.
+
 The player's own memory is allowed (by the design principle that knowledge never
 limits the freedom to try). A lost character *can* be walked home by an attentive
 player. The game just won't help with markers. Player attention is a legitimate
@@ -111,7 +130,10 @@ powerful but adds scope, so plan for it in the data model and build it later.
   if one exists. Deeper study reveals weaknesses in the inspect panel and as combat
   indicators.
 - **Ruin.** "A stone structure" → "a ruin" → "a Haelian ruin". At the last tier,
-  recalled facts appear ("Haelian ruins are often warded; bring salt").
+  recalled facts appear ("Haelian ruins are often warded; bring salt"; the detail is
+  illustrative). The Haelians are a people of Erden (see `07`). The setting uses its
+  own peoples rather than elves and dwarves, and peoples move through identification
+  tiers like anything else: "tall, pale folk" → "Haelians".
 - **Landmark.** "A lone tree on a hill, to your right" → (once remembered) "the lone
   tree on the hill; the road to Xyz passes it".
 
@@ -119,8 +141,8 @@ powerful but adds scope, so plan for it in the data model and build it later.
 - Grid tiles or freeform positions? Tiles are recommended for a sim-heavy solo
   project.
 - How does Memory decay show visually: fade, sketch, or blur?
-- Is the journal map hand-drawn by the player (annotation tools) or auto-drawn by the
-  character? (Leaning: auto-drawn, with player annotations on top.)
+- What is the memory threshold for placing a note, and how does positional error
+  scale with cartography skill?
 - How much flavour in the text voice? Could vocabulary vary with intelligence or
   culture?
 - Should the parry "front-on view" from the early notes be a separate engagement
