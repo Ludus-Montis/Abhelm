@@ -101,6 +101,99 @@ produces ammunition. These are procedural knowledge unlocked through tomes,
 teachers, inspiration or faction paths, then improved by use, all within the same
 model.
 
+## Working draft: the knowledge model (H1)
+
+> Under discussion. Examples and a mental-stats proposal to react to.
+
+### Subjects, aspects and depth
+- **Subjects** sit in a taxonomy: `Beast → Canine → Wolf → Grey wolf`. Knowing a
+  parent partly covers unknown children. A new canine is recognisably "canine", and
+  canine anatomy partly transfers. This is also what drives the identification
+  fallback in `01`.
+- **Aspects** depend on the subject type and are defined in data:
+
+| Subject type | Aspects |
+|---|---|
+| Creature | Recognition, Behaviour, Anatomy, Weaknesses & uses, Lore |
+| Place | Appearance, Location, Routes, History |
+| Item / craft | Concept, Pattern, Appraisal (plus the separate *procedural* technique) |
+| People / culture | Recognition, Customs, Language, History |
+| Plant / material | Recognition, Properties, Preparation |
+
+- **Depth** is how far into an aspect you know (roughly 0–4).
+
+### Example: the grey wolf
+| Event | Gain | What changes in play |
+|---|---|---|
+| Glimpsed at a distance | Recognition 1 (via Canine) | "A grey canine beast" with a canine sprite |
+| Fought one | Behaviour 1, Anatomy 1 | Its lunge wind-up is readable. Condition shows as "limping" |
+| Butchered the carcass | Anatomy 2 | "Its foreleg tendon is cut". Better pelt and meat yield. Aimed strikes at known parts |
+| A hunter tells you about them | Behaviour 2 | "They test the weakest first". You can see which wolf leads the pack |
+| Read a bestiary | Lore 1, Weaknesses 1 | "Grey wolves of the Uun shun fire". This could be *wrong* (misbelief) |
+
+### Example: the lone tree on the hill
+| Event | Gain | What changes in play |
+|---|---|---|
+| Seen while walking | Appearance 1 | "A lone tree on a hill, to your right" |
+| Walked from camp past it | Location 1, Routes (camp ↔ tree) | It appears in Memory. "The tree on the path back to camp" |
+| Three weeks pass, not written down | Clarity fades to Hazy | The Memory layer shows it faded, with a positional "?" range. The route is uncertain |
+| Noted in your journal while there | Recorded | The journal map keeps it at your cartography accuracy. Re-reading restores clarity |
+
+### Example: the sword
+| State | Result |
+|---|---|
+| Concept 1 (you've seen swords), no Pattern, no technique | A crude sword: wrong balance, poor edge geometry |
+| A smith teaches Pattern 2 | Correct geometry. Still soft or brittle until technique grows by practice |
+| Appraisal 1 | You can tell a good blade from a bad one when buying |
+
+### Clarity: depth versus how well you remember it
+Separate **what you learned** (depth) from **how well you still hold it**
+(clarity, 0–1, decaying on a forgetting curve). Fading **erodes the finest detail
+first**, which is the "loss of resolution" you described. Effective depth is depth
+reduced by the clarity band:
+
+| Clarity band | Shown to the player as | Effect |
+|---|---|---|
+| Vivid | "I remember vividly…" | Full depth. Resists decay |
+| Clear | "I recall clearly…" | Full depth |
+| Familiar | "I'm familiar with…" | Depth −1: the finest details are gone |
+| Hazy | "I vaguely recall…" | Depth −2. Identity uncertain ("some kind of wolf?") |
+| Faint | "It seems familiar" | Recognition only, unreliable |
+| Forgotten | (nothing) | Gone, but leaves a trace: relearning is faster |
+
+Faster relearning is the "savings" effect from memory research, and it softens
+decay: lost knowledge comes back quicker than it was first learned. Recording
+holds clarity in the journal, and reading restores it.
+
+### Mental statistics (proposal)
+Built on the Abbrew definitions (Intelligence = Recall, Wits = Awareness, Will =
+Resolve, Vis = Foresight), extended for learning.
+
+| Stat | Role in knowledge |
+|---|---|
+| **Intelligence** | **The depth ceiling**: complex aspects need enough Intelligence to reach deeper levels. **Absorption capacity**: how much new detail you can take in per learning window (below). **Recall**: pulling up Hazy or Faint facts in the moment |
+| **Wits** | **Pickup speed**: how fast observation and live information turn into knowledge. **Telegraph reading**: how *early* in a wind-up you read it (see `03`) |
+| **Visualisation** | **Vividness**: decay rate of visual and spatial facts (appearance, location, routes, patterns). A strong visualiser has a good mental map. A trait could remove the "mental picture" entirely (aphantasia), forcing reliance on journals. It also feeds magic (picturing concepts, as in Abbrew) |
+| **Will** | **Focus**: how long you can study or practise before fatigue. **Mental defence**: resisting manipulation, misinformation, and magic that *corrupts or erases* memories. The offence/defence split of Will could apply here: devoting Will to defence protects your knowledge |
+
+### Absorption capacity and consolidation
+You suggested that Intelligence sets how much can be retained in one go, with
+overflow losing resolution:
+- Each learning window has an **absorption capacity** set by Intelligence. A fight,
+  a lesson or a book chapter is a window, refreshed by rest.
+- Detail beyond capacity is still learned, but **enters at lower clarity**. You got
+  the gist and missed the specifics.
+- **Rest consolidates.** Sleeping raises the stability of what was learned that day
+  (memory research supports this). Exhaustion and stress therefore hurt learning,
+  which ties knowledge into the survival sim.
+
+### Score and Rank (from Abbrew)
+Abbrew splits **Score** (aptitude, fixed at creation, which sets rates) from
+**Rank** (accumulated investment, uncapped, which drives Tier). That fits "you
+become what you do". In Abhelm, Rank could grow *through use*: studying trains
+Intelligence's Rank, and being forced to react trains Wits. Aptitude stays innate.
+To be decided alongside the wider stat design.
+
 ## Open questions
 - Are facts discrete (a list of known statements) or continuous (a strength per
   subject and depth)? Leaning: discrete facts, with strength.
