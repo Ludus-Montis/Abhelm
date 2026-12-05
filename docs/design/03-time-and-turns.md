@@ -9,9 +9,10 @@
 - Possibly real-time, with turn-based as an option: tick every so often so actions
   don't feel choppy.
 - Time is as the simulation moves. Simulating ahead could enable foresight.
-- You're thinking of a "round" as 6 seconds, D&D-style. Open questions: does everyone
-  act in sync? Are predictions shown to the player, or locked behind foresight or
-  battle knowledge? The goal is smooth play where actions actually resolve.
+- You started from a 6-second "round" (D&D-style) but **don't want to be constrained
+  to 6-second effective turns**. Open questions: does everyone act in sync? Are
+  predictions shown to the player, or locked behind foresight or battle knowledge?
+  The goal is smooth play where actions actually resolve.
 
 ## Proposal: one timeline, two clock drivers
 
@@ -45,17 +46,33 @@ There are three broad models:
 | **B. Simultaneous rounds** ("WeGo": Frozen Synapse, Combat Mission) | Everyone declares, then the whole 6 s resolves together | Truly simultaneous; actions really play out | Declaring blind can feel random; reacting mid-round is hard; one round is long for a sword fight |
 | **C. Timed actions on a continuous timeline** (recommended) | Actions have **wind-up → resolve → recovery** phases measured in seconds; actors overlap | Simultaneous *and* reactive. Speed matters smoothly. Interrupts, parries and feints fall out naturally | Needs clear telegraph presentation |
 
-### Recommendation: C, keeping 6 s as a pacing unit
+### Recommendation: C, with no fixed round
+There is **no round at all**. Time is seconds on one clock, and every action takes
+as long as it takes.
+
 - **The sim tick is fine-grained** (0.1 s internally). Designers think in seconds: a
   dagger jab ~1 s, a sword cut ~1.5 s, a greatsword ~3 s, drawing and loosing a bow
-  ~3 s, a spell ~2–10 s.
+  ~3 s, a spell anywhere from ~2 s to minutes, a ritual hours.
 - **Everyone acts in sync**, in the sense that all actions run on the same clock and
   overlap. A slow heavy swing can be interrupted during its wind-up by a fast jab.
 - **The player decides only when their character is free:** when an action finishes,
   or when an interrupt offers a reaction (parry, dodge, abort).
-- **6 s stays as a round:** "advance one round" in step mode, the unit for
-  conditions and durations ("bleeds every round"), and the scale players reason in.
-  It's a reporting and pacing unit, not a turn order.
+- **Durations and rates are per second**, not per round: bleeding in ml/s, poison
+  ticks at its own interval, spell effects last N seconds.
+- **Step mode advances to the next decision point.** Optionally, "wait N seconds" or
+  "wait until something happens" (as in classic roguelikes).
+
+#### What a fixed round would have given, and how to replace it
+A round gives players a unit to reason in ("I can do two things before it reaches
+me"). Without one, provide that through presentation instead:
+- **An action timeline:** a bar showing your current action and the actions you can
+  *perceive* (telegraphs, below), placed in time. It is gated by knowledge like
+  everything else. An unskilled character sees "something is coming", with no
+  timing.
+- **Duration previews:** before committing, show roughly how long an action will
+  take ("~2 s") and what you can perceive happening in that window.
+- **Commitment as the trade-off:** long actions are powerful but leave you exposed.
+  That's the tactical heart of a no-round system, and the timeline makes it legible.
 
 ### Predictions are telegraphs, gated by knowledge
 A wind-up is a **telegraph**. How much of it the player sees comes from the

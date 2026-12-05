@@ -1,7 +1,7 @@
 # 07 — Setting & Cosmology
 
-**Status:** Open (long horizon). Lore captured below; the choice of starting world
-is needed before H2.
+**Status:** Starting world decided: **Erden** (for H2–H3). The long-horizon
+cosmology is still open.
 
 ## Your position
 - The common end is gritty, effectively low fantasy. Magic is present but hard to
@@ -44,8 +44,8 @@ is needed before H2.
     continent.
   - Some hold **domains** shaped to their whims, such as **Paradise**, whose subjects
     are **Dolls**: human in form, but diminished in size and strength.
-- **The eventual New Earth Coalition.** There's no collective term yet for the
-  exodus peoples. "Exodians" is a working name.
+- **Exodians** is the working collective term for the exodus peoples. The New Earth
+  Coalition is their eventual polity.
 
 ### Beyond Terra
 - Terra isn't the only source of humans. **Higher beings preside over humanity and
@@ -86,9 +86,9 @@ H1 can be setting-neutral (a small map with generic creatures). H2 needs a home.
 | **Varidis** | Gritty potential, Lycathi beasts, bio/technomancy at the edges; ties into the exodus line | Less lore written; technology needs careful perception treatment from day one |
 | **Paradise (Doll start)** | A very strong "start as nobody" premise. The Doll knows little of the outside world (the knowledge gap is built in). Path choice: transfer consciousness into a full human, or remain a Doll | Highly specific; risks pulling the New Gods into the opening rather than the endgame |
 
-**Suggestion:** Erden for H2–H3, because lore is the most expensive thing for a solo
-developer to produce and you already have it. Find a gritty, low-magic region or
-start low on the social ladder. Keep **the Doll of Paradise** as a flagship *later*
+**Decided: Erden for H2–H3.** Lore is the most expensive thing for a solo developer
+to produce, and Erden's already exists. The H2 region should be gritty and
+low-magic, or start the character low on the social ladder. Keep **the Doll of Paradise** as a flagship *later*
 starting scenario. It's too good to waste, and it shows off the knowledge system
 better than anything.
 
@@ -107,8 +107,10 @@ better than anything.
 | Simulated future | Fork and sim ahead for future travel and foresight | Compute; LOD helps |
 
 ## Open questions
-- Which starting world and region for H2?
-- What is the collective name for the exodus peoples?
+- Which region of Erden for H2? It should be gritty and low-magic, or start low on
+  the social ladder.
+- Bring in the existing Erden lore. It currently lives in a local worldbuilding
+  repository and isn't yet reachable from cloud sessions.
 - How does Erden connect to the exodus line, if at all? Do the New Gods reach it?
 - What is the ancient threat behind the moon failsafe? Is it the same one in several
   realms?
