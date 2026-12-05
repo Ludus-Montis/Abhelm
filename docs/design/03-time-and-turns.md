@@ -85,6 +85,12 @@ perception layer (see `01`):
 | Weapon or technique knowledge | "An overhead cut, landing in ~1 s" |
 | Knowledge of the creature | "Feint likely, it favours the left" and target body part |
 
+**Wits and Visualisation split the work** (see `02`):
+- **Wits** detects *that* a threat is coming, from where, and when: "a threat from
+  the left, soon".
+- **Visualisation** pictures *what* it is: a sword swing or a knee to the gut.
+- Knowledge of the technique or creature adds the rest (target, likely feint).
+
 So prediction isn't a separate system. It's **battle knowledge rendered through
 belief**, and it scales with the combat skill and creature-knowledge you earn (see
 `02`). True **foresight** (simulating ahead, showing outcomes) stays a rare

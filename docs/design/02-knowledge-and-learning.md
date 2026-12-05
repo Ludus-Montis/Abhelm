@@ -128,8 +128,17 @@ model.
 | Glimpsed at a distance | Recognition 1 (via Canine) | "A grey canine beast" with a canine sprite |
 | Fought one | Behaviour 1, Anatomy 1 | Its lunge wind-up is readable. Condition shows as "limping" |
 | Butchered the carcass | Anatomy 2 | "Its foreleg tendon is cut". Better pelt and meat yield. Aimed strikes at known parts |
+| Dissected it, with no general anatomy | Anatomy facts at *location* level only | "A fist-sized organ in the chest, near the spine". You can aim there, but you don't know why it matters |
+| Dissected it, with quadruped anatomy known | The organ is *identified* as the heart, linked to circulation | The heart is a known vital target. The knowledge transfers to other quadrupeds |
 | A hunter tells you about them | Behaviour 2 | "They test the weakest first". You can see which wolf leads the pack |
 | Read a bestiary | Lore 1, Weaknesses 1 | "Grey wolves of the Uun shun fire". This could be *wrong* (misbelief) |
+
+#### Anatomy is layered: where, what, why
+Body-plan families (quadruped, biped, …) carry **general anatomy** knowledge, which
+lets you *identify* what you find. Without it, dissection teaches only *where*
+things are. With it, you learn *what* they are and *why they matter* (their link
+to vital functions; see `05`). Hit-location aiming works off whatever you know:
+"that spot in the chest" or "the heart".
 
 ### Example: the lone tree on the hill
 | Event | Gain | What changes in play |
@@ -146,24 +155,55 @@ model.
 | A smith teaches Pattern 2 | Correct geometry. Still soft or brittle until technique grows by practice |
 | Appraisal 1 | You can tell a good blade from a bad one when buying |
 
-### Clarity: depth versus how well you remember it
+### Clarity: continuous fading
 Separate **what you learned** (depth) from **how well you still hold it**
-(clarity, 0–1, decaying on a forgetting curve). Fading **erodes the finest detail
-first**, which is the "loss of resolution" you described. Effective depth is depth
-reduced by the clarity band:
+(clarity, a continuous 0–1 value decaying on a forgetting curve). There are no hard
+stages. As clarity falls, a growing share of detail drops away, finest first. The
+remainder also becomes **untrustworthy**: fading memories can *distort*, for
+example a misremembered weakness or a landmark placed in the wrong spot, before
+they're forgotten entirely. The labels below are display descriptions only.
 
-| Clarity band | Shown to the player as | Effect |
-|---|---|---|
-| Vivid | "I remember vividly…" | Full depth. Resists decay |
-| Clear | "I recall clearly…" | Full depth |
-| Familiar | "I'm familiar with…" | Depth −1: the finest details are gone |
-| Hazy | "I vaguely recall…" | Depth −2. Identity uncertain ("some kind of wolf?") |
-| Faint | "It seems familiar" | Recognition only, unreliable |
-| Forgotten | (nothing) | Gone, but leaves a trace: relearning is faster |
+| Roughly | Shown to the player as |
+|---|---|
+| High | "I remember vividly…" / "I recall clearly…" |
+| Middle | "I'm familiar with…" (fine details going) |
+| Low | "I vaguely recall…" (gaps, possible distortion) |
+| Very low | "It seems familiar" (unreliable) |
+| Gone | Nothing, but a trace remains, so relearning is faster |
 
-Faster relearning is the "savings" effect from memory research, and it softens
-decay: lost knowledge comes back quicker than it was first learned. Recording
-holds clarity in the journal, and reading restores it.
+Faster relearning is the "savings" effect from memory research. Recording holds
+clarity in the journal, and reading restores it.
+
+### Evidence and trust
+Each fact carries **evidence**, meaning how the character came by it. This is your
+proposed ladder:
+
+`Heard / read  →  Seen  →  Experienced`
+
+Evidence feeds **trust**, along with:
+- **Source reliability.** This is itself knowledge: you *learn* which people and
+  books can be trusted.
+- **Testing by use.** Acting on a fact and seeing it hold confirms it. Seeing it
+  fail marks it false.
+- **Contradiction.** Conflicting facts flag each other as disputed until one is
+  tested.
+- **Reflection.** Thinking it over, or journalling, tightens trust using what else
+  you know.
+
+Facts can be **wrong or deliberately misleading** from the start (lies, myths,
+outdated books, enemy deception), as well as becoming wrong through distortion.
+
+Scouting fits naturally. Sneaking up and watching gives knowledge at "seen", or
+upgrades something "heard" or "read" to "seen".
+
+### UI: the view just changes
+Default feedback is **subtle**. Nothing pops up; the view changes:
+- New knowledge shows up in the UI. A newly known anatomy target highlights when
+  you aim.
+- **Brightness follows clarity.** Well-known facts are bright; old ones grey out.
+- **Colour follows trust.** Untested is neutral or grey, confirmed is solid, and
+  *known incorrect is red*.
+- A **game log** records every change, for players who want to look.
 
 ### Mental statistics (proposal)
 Built on the Abbrew definitions (Intelligence = Recall, Wits = Awareness, Will =
@@ -172,8 +212,8 @@ Resolve, Vis = Foresight), extended for learning.
 | Stat | Role in knowledge |
 |---|---|
 | **Intelligence** | **The depth ceiling**: complex aspects need enough Intelligence to reach deeper levels. **Absorption capacity**: how much new detail you can take in per learning window (below). **Recall**: pulling up Hazy or Faint facts in the moment |
-| **Wits** | **Pickup speed**: how fast observation and live information turn into knowledge. **Telegraph reading**: how *early* in a wind-up you read it (see `03`) |
-| **Visualisation** | **Vividness**: decay rate of visual and spatial facts (appearance, location, routes, patterns). A strong visualiser has a good mental map. A trait could remove the "mental picture" entirely (aphantasia), forcing reliance on journals. It also feeds magic (picturing concepts, as in Abbrew) |
+| **Wits** | **Pickup speed**: how fast observation and live information turn into knowledge. **Threat detection**: noticing *that* something is coming, from where, and when (see `03`) |
+| **Visualisation** | **Vividness**: decay rate of visual and spatial facts (appearance, location, routes, patterns). A strong visualiser has a good mental map. A trait could remove the "mental picture" entirely (aphantasia), forcing reliance on journals. **Foresight (as in Abbrew)**: picturing *what* the coming threat is, as a sword swing or a knee to the gut. It also feeds magic (picturing concepts) |
 | **Will** | **Focus**: how long you can study or practise before fatigue. **Mental defence**: resisting manipulation, misinformation, and magic that *corrupts or erases* memories. The offence/defence split of Will could apply here: devoting Will to defence protects your knowledge |
 
 ### Absorption capacity and consolidation
@@ -186,6 +226,70 @@ overflow losing resolution:
 - **Rest consolidates.** Sleeping raises the stability of what was learned that day
   (memory research supports this). Exhaustion and stress therefore hurt learning,
   which ties knowledge into the survival sim.
+
+## Learning gain (from the interview)
+
+### The core rule: you learn what you perceive
+Every learning opportunity passes a **perception gate**. Can this character notice
+the thing to be learned? The gate checks Wits, Intelligence and *related existing
+knowledge* against how subtle the thing is. This one rule covers:
+- **Far beyond you.** You get nothing extra, only what you can normally pick up. A
+  non-lethal duel with a swordmaster might reveal a new technique, or you might
+  miss it entirely because your sword knowledge is too thin to recognise it.
+- **Failure teaches only if you see why.** If the gate fails on the *cause*, the
+  failure just hurts.
+- **Resistance to gaming.** Repeatedly losing to something far above you yields
+  nothing you can't perceive.
+
+### What sets the size of a gain
+`gain ≈ channel base × novelty × challenge × style affinity × stats`. It's then
+limited by **absorption capacity** (Intelligence); overflow enters at lower
+clarity.
+
+- **Novelty, with a cooldown.** First encounters teach the most, but spread out. A
+  subject can only yield so much per learning window, so learning builds across
+  encounters rather than in one big burst. Novelty recovers slowly over time.
+- **Challenge.** Tasks below your skill give little *growth*. But mastery makes
+  trivial tasks *fast*: action durations shrink with proficiency (see `03`,
+  `04`).
+- **Outcome**, behind the perception gate. Successes reinforce. Failures teach when
+  the cause is perceived.
+
+### Channels and learning styles
+| Channel | Evidence level | Notes |
+|---|---|---|
+| Study (books, being told) | Heard / read | Can reach depth quickly, but untrusted until tested |
+| Observation, scouting | Seen | Gated by Wits |
+| Practice, combat, crafting | Experienced | Main route for procedural skill. Trusted |
+| Teaching | Heard, plus guided practice | Faster than self-teaching; has a price |
+| Experiment | Experienced | Player-led; see below |
+| Insight | Hypothesis (untested) | See below |
+
+**Learning styles** are affinities per channel. They're **innate** (background,
+traits) and **grow** with how the character actually learns over a lifetime.
+
+### When an experience becomes knowledge
+1. **Event:** perceived at a given evidence level and depth.
+2. **Learned immediately** at that level, but **fragile** (low stability). It starts
+   decaying.
+3. **Rest consolidates:** stability rises, capacity refreshes, and insights may
+   surface.
+4. **Reflection and testing temper it:** trust rises (or the fact is proven false),
+   and stability rises further.
+
+### Insight and experiment
+Knowledge forms a **loose graph**. Besides solid links, there are **tenuous links**
+(seeded per world; see "Meta-resistance") that act as *suggestions*. Insights
+can arise from:
+- **connecting known facts**, once related knowledge is deep enough
+- **rest and reflection**, weighted towards what was learned recently
+- **pressure**: near-death or desperate moments can trigger a breakthrough
+- **player experiments**: trying unusual combinations
+
+An insight arrives as a **hypothesis** (untested, neutral colour) and must be tested
+to be trusted. Experimentation lets the player **partly bypass** what the character
+knows, but the results stay below what real knowledge gives. As with the crude sword,
+it's possible but not the best.
 
 ### Score and Rank (from Abbrew)
 Abbrew splits **Score** (aptitude, fixed at creation, which sets rates) from
