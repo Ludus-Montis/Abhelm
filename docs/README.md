@@ -7,7 +7,7 @@ short record in `decisions/` (not yet created).
 | # | Topic | Status | The key call |
 |---|---|---|---|
 | [01](design/01-perception-and-presentation.md) | Perception & presentation | Leaning (journal map decided) | The renderer shows beliefs, never truth. 2D tiles + text log; glyph mode free. Low-fidelity art is on-theme. Map notes only where the character is or still remembers. |
-| [02](design/02-knowledge-and-learning.md) | Knowledge & learning | Leaning | One learning model: declarative (writable) and procedural (practice) knowledge. Seeded per-world truths resist a solved meta. |
+| [02](design/02-knowledge-and-learning.md) | Knowledge & learning | Mostly decided (numbers to tune in prototype) | Subject/aspect/depth facts with continuous clarity, evidence and trust. You learn what you perceive. Rolling mental fatigue. Memories are retained, distorted or forgotten. Stats grow through use. |
 | [03](design/03-time-and-turns.md) | Time & turns | Leaning | Timed actions (wind-up → resolve → recovery) on one clock. No fixed rounds; an action timeline gated by knowledge. Predictions are telegraphs gated by knowledge; foresight is a rare power. |
 | [04](design/04-crafting-quality-and-minigames.md) | Crafting, quality & minigames | Principle decided | Prerequisites feed concrete properties; descriptors are derived. The character bounds the minigame, the player plays within it; auto-resolve is always available. |
 | [05](design/05-anatomy-and-physical-model.md) | Anatomy & physical model | Leaning | Body-plan graphs, tissue layers, life as function thresholds. SI units. "Weapon" is a use, not a type. |
