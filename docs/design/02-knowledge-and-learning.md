@@ -174,6 +174,20 @@ they're forgotten entirely. The labels below are display descriptions only.
 Faster relearning is the "savings" effect from memory research. Recording holds
 clarity in the journal, and reading restores it.
 
+#### Three ways a memory can end up
+Not everything fades to nothing. Each fact settles into one of three end states:
+
+| End state | When | Effect |
+|---|---|---|
+| **Retained** | Stability passes a "lifelong" threshold: heavily reinforced, experienced first-hand, or emotionally charged | Stops decaying. Kept indefinitely |
+| **Distorted** | Low clarity combined with weak evidence (heard or read), conflicting facts, or poor vividness | **Kept, but wrong**, held with false confidence. Shown as if true until challenged |
+| **Forgotten** | Neither of the above | Gone, but leaves a trace, so relearning is faster |
+
+**Recovering is easy.** Any contact with the truth (re-reading your journal,
+seeing the thing again, being corrected by a trusted source, testing it) snaps a
+distorted fact back cheaply, and a forgotten one relearns fast. Distortion creates
+surprises, not grind.
+
 ### Evidence and trust
 Each fact carries **evidence**, meaning how the character came by it. This is your
 proposed ladder:
@@ -246,9 +260,14 @@ knowledge* against how subtle the thing is. This one rule covers:
 limited by **absorption capacity** (Intelligence); overflow enters at lower
 clarity.
 
-- **Novelty, with a cooldown.** First encounters teach the most, but spread out. A
-  subject can only yield so much per learning window, so learning builds across
-  encounters rather than in one big burst. Novelty recovers slowly over time.
+- **Novelty, with a cooldown.** First encounters teach the most, but spread out.
+  Learning builds across encounters rather than in one big burst. Novelty recovers
+  slowly over time.
+- **Repetition** gradually reduces effectiveness, but **never to zero**.
+- **The learning window is rolling and fatigue-based.** A mental fatigue meter fills
+  as you learn and drains with rest. Absorption capacity shrinks as it fills, and
+  Will (focus) slows how fast it fills. Other fatigue (physical, hunger, stress)
+  also pushes towards rest.
 - **Challenge.** Tasks below your skill give little *growth*. But mastery makes
   trivial tasks *fast*: action durations shrink with proficiency (see `03`,
   `04`).
@@ -261,7 +280,7 @@ clarity.
 | Study (books, being told) | Heard / read | Can reach depth quickly, but untrusted until tested |
 | Observation, scouting | Seen | Gated by Wits |
 | Practice, combat, crafting | Experienced | Main route for procedural skill. Trusted |
-| Teaching | Heard, plus guided practice | Faster than self-teaching; has a price |
+| Teaching | Depends on the method | **The teacher's quality sets the speed, and *their own* depth sets how far they can take you.** Pure book-learning from a teacher lands as heard/read/studied. Guided practice lands as experienced. Anything that needs use to master still needs your own use |
 | Experiment | Experienced | Player-led; see below |
 | Insight | Hypothesis (untested) | See below |
 
@@ -290,6 +309,20 @@ An insight arrives as a **hypothesis** (untested, neutral colour) and must be te
 to be trusted. Experimentation lets the player **partly bypass** what the character
 knows, but the results stay below what real knowledge gives. As with the crude sword,
 it's possible but not the best.
+
+### Procedural skills: broad skill plus techniques
+- A **broad proficiency** (Swords, Smithing) grows through use.
+- **Techniques** within it (a feint, a riposte, pattern-welding) are learned
+  individually, each with its own depth and clarity, and transfer by use class
+  (see `05`).
+- **Explicit styles and schools** (a named fencing style, a guild's methods)
+  **require knowledge of them** to learn: you have to know they exist, and be shown
+  or study them.
+
+### Statistics grow through the same system
+**Decided:** statistics grow through use, like any procedural skill. Using a
+statistic hard (lifting, reacting under pressure, studying) grows its Rank. Score
+(aptitude) stays fixed, following Abbrew's split.
 
 ### Score and Rank (from Abbrew)
 Abbrew splits **Score** (aptitude, fixed at creation, which sets rates) from
