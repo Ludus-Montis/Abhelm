@@ -10,7 +10,7 @@ use crate::banned_names::collect_rust_files;
 /// The most lines a source file may have.
 pub const LINE_LIMIT: usize = 300;
 /// The crates where a longer file fails the check.
-const ENFORCED: [&str; 3] = [
+pub const ENFORCED: [&str; 3] = [
     "crates/abhelm-sim",
     "crates/abhelm-perception",
     "crates/abhelm-api",
