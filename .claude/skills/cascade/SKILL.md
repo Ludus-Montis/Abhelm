@@ -1,0 +1,86 @@
+---
+name: cascade
+description: "Run Abhelm spec steps without the owner starting each by hand: a coordinator session starts one fresh cloud session per ready step (every ready step at once, no cap), keeps one cascade record issue, and starts more as steps report back. In fully auto mode (only when the owner says so) it pulls from every ready step by Project Priority. Use when asked to cascade a spec, 'run the steps back to back', 'go fully auto', 'keep going on your own', 'pick up cascade #N', 'how is the cascade doing?', or when invoked as /cascade."
+argument-hint: "#<spec issue> | auto | continue #<cascade issue> | status #<cascade issue> | stop #<cascade issue>"
+---
+
+# Running a cascade
+
+Each step still runs in its own session (`/implement-step`), and the owner still merges
+every PR. The coordinator starts sessions, keeps the record and waits. It never builds a
+step itself and never merges. Rules: `docs/process/workflow.md` ("Build").
+
+## Modes
+- `/cascade #NNNN`: the steps of spec NNNN.
+- `/cascade auto`: **only when the owner has said so in this conversation.** It covers every
+  ready step issue across specs, in Project Priority order (ties: spec step order, then
+  issue number). It never runs a design round.
+
+## The record
+One issue labelled `cascade` (titled `Cascade: spec NNNN` or `Cascade: auto`). The
+coordinator is the only writer of its body and edits it in place. Step sessions write only
+comments. The body:
+
+```markdown
+**State:** running | paused | blocked on <what> | done
+**Mode:** spec NNNN | auto
+**Standing rules (owner's only):** stop at <step / when only merges remain>; stacking allowed on one unmerged need; splits allowed
+**Ready:** <step — base>
+**Running:** <step — session link — check id>
+**Done:** <step — PR link — outcome>
+**Waiting on the owner:** <merges, questions, design rounds>
+**Still to come:** <steps whose needs aren't met>
+**Gotchas:** <anything a step session must know>
+```
+
+## Working out Ready
+A step is ready when:
+- every step in its **Needs** has an open PR or is merged, with at most one unmerged (its
+  base is then that PR's branch; otherwise `main`), **and**
+- its **Touches** don't overlap a running step's (one path equal to or under the other).
+  `README.md`, `docs/index.md` and the spec file don't count.
+- In auto mode, also: it doesn't need a design round, and no open question blocks it.
+
+## Starting
+1. Create or read the record. Confirm the standing rules with the owner once, at the start.
+2. For **every** ready step (no cap), `create_session` with:
+   - `source_url` `https://github.com/Ludus-Montis/abhelm` and `source_revision` the step's base
+   - `title` `Cascade #C: spec NNNN step <id>`, `tags` `["cascade:<C>"]`
+   - `prompt` exactly `/implement-step #<step issue> (cascade #C)`, or
+     `/implement-step spec NNNN step <id> (cascade #C)` before github-sync exists
+3. Schedule a fallback check per step: `send_later` in about 150 minutes, with the message
+   `Cascade #C: check step <id>, session <id>`.
+4. Comment `Started step <id>: <session link>` on the record, and move the step to
+   Running. Write the body once, then end the turn: the coordinator waits idle.
+
+If `create_session` is refused for a depth limit, set State to blocked, post
+`Start a new session with: /cascade continue #C`, tell the owner, and stop. Never retry in a
+loop.
+
+## Step sessions (the `(cascade #C)` suffix)
+They build as `/implement-step` says. At the end, they:
+- comment on the record: `Step <id>: done | blocked | failed — <PR link> — touched outside: <paths or none>`
+- `send_message` to the coordinator session (its id is in the record's first comment)
+  saying only that the step reported
+
+A step that needs the owner (the spec is silent, a design choice, a pillar bent) reports
+**blocked** and stops.
+
+## Waking (a report, or a check)
+1. Read the step's comment on the record; that is the truth. Move it to Done, adding any
+   paths it touched outside its Touches.
+2. **Blocked** → set State to `paused`, list it under "Waiting on the owner", notify the
+   owner, and start nothing new until they answer.
+3. Otherwise, work out Ready again and start every ready step.
+4. A check with no report → read the session's status (`get_session`). Stalled or failed:
+   tell the owner. Never start a step twice.
+5. **Stop** when the stop point is reached, or nothing is ready and everything left waits
+   on merges, design or the owner. Set State, then give the owner every PR in order
+   (from Done) and what is waiting on them. In auto mode, use a push notification if one
+   is available.
+
+## Status, pause, stop
+- `/cascade status #C`: summarise the record in five lines.
+- `/cascade stop #C` (owner only): set State to `paused`, and start nothing more.
+- A coordinator summarised more than once hands over: it posts
+  `/cascade continue #C` on the record and stops.

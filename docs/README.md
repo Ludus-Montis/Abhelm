@@ -2,7 +2,8 @@
 
 Start with [`pitch.md`](pitch.md). The explorations below each take one design
 question through its options to a recommendation. Once settled, a decision gets a
-short record in `decisions/` (not yet created).
+short record in [`decisions/`](decisions/INDEX.md). The whole documentation index is
+[`index.md`](index.md); how the project works is [`process/`](process/workflow.md).
 
 | # | Topic | Status | The key call |
 |---|---|---|---|

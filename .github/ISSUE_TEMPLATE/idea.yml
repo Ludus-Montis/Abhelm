@@ -1,0 +1,16 @@
+name: Idea or feature
+description: Something the game or the tooling could do.
+labels: [needs-triage, enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: Two or three sentences. Which pillar or principle does it serve?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where it came from
+      description: A session, PR, playtest, design doc section.
