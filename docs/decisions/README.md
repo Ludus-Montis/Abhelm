@@ -14,9 +14,9 @@ Decisions you need. The rules come from Decision 0002-5.
 4. **A superseded Decision is marked, not removed:** add one line under its title,
    `> Superseded by Decision MMMM on YYYY-MM-DD.`, and change nothing else.
 5. **None is ever deleted.**
-6. **`INDEX.md` lists every Decision** with its title and status. `xtask decisions`
-   generates it and checks rules 2, 4 and 5 against the base branch (infrastructure step
-   4). Until then, add the line by hand.
+6. **`INDEX.md` lists every Decision** with its title and status. `cargo xtask decisions`
+   generates it and checks rules 2, 4 and 5 against the base branch (`docs.yml`). When it
+   reports the index stale, copy the index it prints into `INDEX.md`.
 
 A Decision PR merged by the owner is the owner's authorisation.
 
