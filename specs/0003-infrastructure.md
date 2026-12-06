@@ -342,3 +342,6 @@ Scenarios:
 - Step 2: architecture gates: `xtask arch-check`, `size-check`, `api-units`; strict lint tables in sim, perception and api (#46).
 - Step 3: Gate 1 metrics: `xtask metrics`, `metrics-comment` and `metrics.yml` (coverage, sticky comment, `main` baseline artifact).
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
+- Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
+- Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)
+- Step 13: mutation testing (`.cargo/mutants.toml`, `mutants` workflow, `ci/mutants/`).

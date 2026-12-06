@@ -21,7 +21,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Overflow | `overflow-checks = true` in the release profile | step 1 |
 | Units in the API | `xtask api-units`: no bare float public fields in `abhelm-api` (Decision 0009-2) | live |
 | Names in the glossary | `xtask glossary` (advisory): public item names in api/perception not in `docs/reference/glossary.md` (Decision 0009-1) | step 4 |
-| Mutation testing | `cargo-mutants` on changed sim code, nightly and on a `mutants` label; advisory comment | step 13 |
+| Mutation testing | `cargo-mutants` on the sim, perception and api crates (`.cargo/mutants.toml`): nightly on `main`, and on the changed code of a PR labelled `mutants`, as an advisory sticky comment (`ci/mutants/`) | step 13 |
 | Local pre-commit | `.pre-commit-config.yaml`: fmt, clippy, typos, taplo, ruff, hook tests, commit message, branch name (Decision 0009-5) | step 1 |
 | Agent stops green | Claude `Stop` hook: fmt and clippy on crates with changed `.rs` files | live (inactive until the workspace exists) |
 | Truth/belief split | `xtask arch-check`: crate dependency allow-list (frontends → `abhelm-api` only; a new crate needs an `ALLOW_LIST` entry in `xtask/src/arch_check.rs`) | live |
