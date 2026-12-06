@@ -19,7 +19,8 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   # No global RUSTFLAGS: it would also apply to `cargo install` of the tools below.
-  # clippy's -D warnings already denies compiler warnings.
+  # clippy's -D warnings already denies compiler warnings. The tools build on the latest
+  # stable (`cargo +stable install`): they may need a newer compiler than the pinned one.
   NEXTEST_VERSION: 0.9.152
   DENY_VERSION: 0.22.3
   MACHETE_VERSION: 0.10.1
@@ -62,7 +63,8 @@ jobs:
         with:
           path: ~/.cargo/bin/cargo-nextest
           key: nextest-${{ env.NEXTEST_VERSION }}
-      - run: command -v cargo-nextest || cargo install --locked cargo-nextest --version "$NEXTEST_VERSION"
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
       - run: cargo nextest run --workspace --locked --no-tests=pass
       - run: cargo test --workspace --doc --locked
 
@@ -90,7 +92,8 @@ jobs:
         with:
           path: ~/.cargo/bin/cargo-deny
           key: deny-${{ env.DENY_VERSION }}
-      - run: command -v cargo-deny || cargo install --locked cargo-deny --version "$DENY_VERSION"
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-deny || cargo +stable install --locked cargo-deny --version "$DENY_VERSION"
       - run: cargo deny --locked check
 
   machete:
@@ -102,7 +105,8 @@ jobs:
         with:
           path: ~/.cargo/bin/cargo-machete
           key: machete-${{ env.MACHETE_VERSION }}
-      - run: command -v cargo-machete || cargo install --locked cargo-machete --version "$MACHETE_VERSION"
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-machete || cargo +stable install --locked cargo-machete --version "$MACHETE_VERSION"
       - run: cargo machete
 
   hygiene:
