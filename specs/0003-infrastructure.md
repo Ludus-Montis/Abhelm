@@ -335,4 +335,5 @@ Scenarios:
 ## Built
 - Step 1: workspace skeleton and base CI (#16).
 - Step 2: architecture gates: `xtask arch-check`, `size-check`, `api-units`; strict lint tables in sim, perception and api (#46).
+- Step 4: PR lint, Decisions and docs checks: `xtask pr-lint`, `decisions`, `docs`, `glossary` (advisory); `pr-lint.yml`, `docs.yml`; generated `INDEX.md`.
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)

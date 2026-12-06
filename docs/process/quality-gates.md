@@ -20,7 +20,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Python and workflows | `ruff` + unittest for `.claude/hooks/` and `ci/`; `actionlint` | step 1 (tests live locally) |
 | Overflow | `overflow-checks = true` in the release profile | step 1 |
 | Units in the API | `xtask api-units`: no bare float public fields in `abhelm-api` (Decision 0009-2) | live |
-| Names in the glossary | `xtask glossary` (advisory): public item names in api/perception not in `docs/reference/glossary.md` (Decision 0009-1) | step 4 |
+| Names in the glossary | `xtask glossary` (advisory): public item name words in api/perception not in the glossary's Term or In code column, in the job summary and one PR comment (`docs.yml`, Decision 0009-1) | live |
 | Mutation testing | `cargo-mutants` on changed sim code, nightly and on a `mutants` label; advisory comment | step 13 |
 | Local pre-commit | `.pre-commit-config.yaml`: fmt, clippy, typos, taplo, ruff, hook tests, commit message, branch name (Decision 0009-5) | step 1 |
 | Agent stops green | Claude `Stop` hook: fmt and clippy on crates with changed `.rs` files | live (inactive until the workspace exists) |
@@ -29,10 +29,10 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Size | `clippy::too_many_lines` (40) + `xtask size-check` (300-line files), sim/perception/api crates | live |
 | Coverage | `cargo llvm-cov` ≥ 90% overall and on changed lines, sim/perception/api crates | step 3 |
 | Gate 1 trend | `xtask metrics`: tests, coverage, warnings, size vs `main`; sticky PR comment; fails on regression | step 3 |
-| Conventional commits, branch, PR title | `pr-lint` | step 4 (branch hook live) |
-| Architecture section present | `pr-lint` checks the PR body's `## Architecture` is filled | step 4 |
-| Decisions append-only, index current | `xtask decisions` | step 4 |
-| Docs index, no orphans | `xtask docs` | step 4 |
+| Conventional commits, branch, PR title | `pr-lint.yml`: `xtask pr-lint` (title, branch) and `committed` (each commit) | live |
+| Architecture and Documentation filled | `xtask pr-lint` fails when the PR body's `## Architecture` or `### Documentation` is empty or the template placeholder | live |
+| Decisions append-only, index current | `xtask decisions` (`docs.yml`): against the PR base, no Decision edited beyond its superseded line or deleted; `INDEX.md` is generated (it prints the expected index) | live |
+| Docs index, no orphans | `xtask docs` (`docs.yml`): `docs/index.md` links resolve; every page under `docs/` is reachable from it | live |
 | Golden runs | `insta` snapshots: scenario (seed + commands) → end state | step 6 |
 | Determinism digest | same scenario twice → same hash | step 6 |
 | Order independence | swapped-order scenario trial | step 6 |
