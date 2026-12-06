@@ -1,9 +1,11 @@
-"""The small REST client sync.py uses (ported from Breach): list and create labels,
-milestones and issues, close and comment on an issue, add a sub-issue; nothing more."""
+"""The small REST client sync.py and priority_sync.py use (ported from Breach): list and
+create labels, milestones and issues, close and comment on an issue, add a sub-issue, add
+and remove an issue's labels, list a PR's changed files; nothing more."""
 
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 
 API = "https://api.github.com"
@@ -99,3 +101,20 @@ class GitHubClient:
             f"{self.base}/issues/{parent}/sub_issues",
             {"sub_issue_id": self._ids[child]},
         )
+
+    def add_labels(self, number, names):
+        self._request(
+            "POST", f"{self.base}/issues/{number}/labels", {"labels": list(names)}
+        )
+
+    def remove_label(self, number, name):
+        self._request(
+            "DELETE",
+            f"{self.base}/issues/{number}/labels/{urllib.parse.quote(name, safe='')}",
+        )
+
+    def pull_files(self, number):
+        """(filename, patch) per changed file; patch is None for a binary or huge diff."""
+        return [
+            (f["filename"], f.get("patch")) for f in self._list(f"pulls/{number}/files")
+        ]
