@@ -18,7 +18,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  RUSTFLAGS: -D warnings
+  # No global RUSTFLAGS: it would also apply to `cargo install` of the tools below.
+  # clippy's -D warnings already denies compiler warnings.
   NEXTEST_VERSION: 0.9.152
   DENY_VERSION: 0.22.3
   MACHETE_VERSION: 0.10.1
