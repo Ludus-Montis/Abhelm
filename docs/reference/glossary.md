@@ -26,9 +26,18 @@ Columns:
 | Command | A request from a frontend to the sim (move, attack, craft, ask…) | `Command` (proposed) | n/a | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
-| RNG stream | A system's own seeded random source | `RngStream` (proposed) | truth | rng, random | 08 |
+| RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` (proposed) | truth | rng, random | 08, 0004-6 |
+| Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` (proposed) | truth | roll, rand | 0004-6 |
 | Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
-| Snapshot | A serialised copy of the whole world state, versioned | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
+| Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
+| World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` (proposed) | truth | registry, store, ECS | 0004-1 |
+| Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` (proposed) | truth | handle, key, index | 0004-1 |
+| Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound (proposed) | truth | property, attribute (traits are data, not components) | 0004-1 |
+| Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (proposed) | truth | action request, delta | 0004-2 |
+| Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `apply` in `resolution` (proposed) | truth | update, tick (a tick is time) | 0004-2 |
+| Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition` (proposed) | n/a | breakpoint | 0004-5 |
+| Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (proposed) | n/a | input log, macro | 0004-5 |
+| Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` (proposed) | truth | log line | 0004-8 |
 | Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
 | Digest | A hash of a run's end state, compared for determinism | `digest` (proposed) | n/a | checksum | spec 0003 |
 
@@ -36,7 +45,7 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Tick | The sim's atomic unit of time (length decided in #4; 0.1 s recommended) | `Tick`, `Ticks` (proposed) | truth | turn, frame, step (step is a clock mode) | 03 |
+| Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks` (proposed) | truth | turn, frame, step (step is a clock mode) | 03 |
 | Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
 | Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
@@ -109,11 +118,29 @@ Columns:
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
 
+## Process
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
+| Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
+
+## Content
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Template | A content entry another entry names as `parent`, inheriting its fields with overrides | `parent` field (proposed) | n/a | base, prototype, class | 0004-7 |
+| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
+| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
+| Checked content | Content after flattening and checks; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
+| Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
+
 ## Units (Decision 0009-2)
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Quantity types | SI quantities as newtypes; the set is settled in #4 | e.g. `Metres`, `Kilograms`, `Newtons`, `Ticks` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2 |
+| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
+| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds` (proposed) | n/a | `secs`, `duration_s` | 0004-3 |
 
 ## Banned names (Decision 0009-1)
 `util`, `utils`, `helper`, `helpers`, `common`, `manager`, `data`, `info`, `process`,

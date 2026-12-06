@@ -97,8 +97,10 @@ jobs:
           args: check
       - name: Hook unittests
         run: |
-          python -m unittest discover -s .claude/hooks -p 'test_*.py'
-          if [ -d ci ]; then python -m unittest discover -s ci -p 'test_*.py'; fi
+          # Each directory holding tests is its own top level (no packages).
+          for dir in $(find .claude/hooks ci -name 'test_*.py' -printf '%h\n' 2>/dev/null | sort -u); do
+            python -m unittest discover -s "$dir" -p 'test_*.py'
+          done
       - uses: taiki-e/install-action@v2
         with:
           tool: actionlint
