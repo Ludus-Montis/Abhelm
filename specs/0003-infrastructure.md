@@ -333,3 +333,4 @@ Scenarios:
 ## Built
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
 - Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
+- Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)
