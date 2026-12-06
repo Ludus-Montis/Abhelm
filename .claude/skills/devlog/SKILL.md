@@ -11,12 +11,16 @@ verdicts are theirs.
 
 1. **Since when:** the date of the newest file in `devlog/` (or the argument). With none,
    use the first commit.
-2. **Gather**, reading summaries, not diffs:
-   - merged PRs: `gh api -X GET search/issues -f q='repo:Ludus-Montis/abhelm is:pr is:merged merged:>=<date>' --jq '.items[] | "\(.number) \(.title) \(.html_url)"'`
-   - new or superseded Decisions (`git log --since=<date> --name-status -- docs/decisions/`)
-   - showcase captures and metrics history from the site's data, once they exist
+2. **Gather and skeleton:** run
+   `python3 .claude/skills/devlog/devlog_entry.py --since <date> --title "<title>" > devlog/YYYY-MM-DD-<slug>.md`.
+   It writes the fixed shape (the format in `devlog/README.md`) and cites, with links,
+   every merged PR (under What changed) and every Decision added (under Decisions).
+   Each source is a class with a `section` and `gather(since)`; add a source there
+   (showcase captures, metrics history, event-log stories) rather than gathering by hand
+   twice. Until those sources exist, read them yourself, as summaries, not diffs:
+   - showcase captures and metrics history from the site's data
    - `docs/playtests/` notes, and notable event-log stories from showcase runs
-3. **Draft** `devlog/YYYY-MM-DD-<slug>.md`:
+3. **Draft** from the skeleton, keeping every citation:
    - a title and a two-line hook
    - **What changed:** grouped by theme, not by PR; each item links its PR
    - **Decisions:** what was decided and why it matters to the game, linked

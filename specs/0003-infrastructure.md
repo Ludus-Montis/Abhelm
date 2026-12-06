@@ -331,4 +331,4 @@ Scenarios:
 - Given the label is absent, then the PR job doesn't run.
 
 ## Built
-<none yet>
+- Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
