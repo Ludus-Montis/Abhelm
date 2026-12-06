@@ -25,3 +25,13 @@ allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
 allow-indexing-slicing-in-tests = true
+
+# Unordered collections iterate in a different order from run to run: the sim, perception
+# and api crates deny `disallowed_types` (docs/process/sim-rules.md, spec 0003 step 2).
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "unordered: use BTreeMap or an indexed Vec" },
+  { path = "std::collections::HashSet", reason = "unordered: use BTreeSet or an indexed Vec" },
+]
+
+# Denied in the sim, perception and api crates (spec 0003 step 2).
+too-many-lines-threshold = 40

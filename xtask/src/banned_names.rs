@@ -67,7 +67,8 @@ pub fn check(root: &Path) -> std::io::Result<Vec<Violation>> {
     Ok(violations)
 }
 
-fn collect_rust_files(dir: &Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
+/// Appends every `.rs` file under `dir` (skipping `target`) to `files`, in no set order.
+pub fn collect_rust_files(dir: &Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
     if !dir.is_dir() {
         return Ok(());
     }
