@@ -29,6 +29,10 @@ The prefix follows the step's `**Commit type:**` (`feat` → `feature/`, `fix` �
 anything else → `chore/`). Never commit on `main` or on an assigned `claude/…` branch.
 
 ## 2. Test first
+**Names first:** for every new type, module, field, function or content key, look the
+concept up in `docs/reference/glossary.md` and use its term and form. Add a missing term
+(or confirm a *proposed* form) in the glossary in this PR.
+
 For each Given/When/Then scenario in the step:
 1. Write the test. Run only it: `cargo test -p <crate> <test_name>`.
 2. **See it fail for the right reason** (missing behaviour, not a typo or setup error).
@@ -50,7 +54,9 @@ attribution lines.
 
 ## 4. Fast checks (local)
 `cargo fmt --check`, `cargo clippy -p <crate> --all-targets -- -D warnings`, and the tests
-you wrote. Nothing else: the full suite, coverage, golden runs and digests run in CI (the
+you wrote (a rule gets `proptest` properties too). `pre-commit` runs the rest of the fast
+checks on commit (typos, taplo, ruff, commit message). The Stop hook won't let you finish
+with fmt or clippy red. Nothing else: the full suite, coverage, golden runs and digests run in CI (the
 hook blocks them here).
 
 ## 5. Documentation

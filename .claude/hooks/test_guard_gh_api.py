@@ -32,7 +32,7 @@ class GuardGhApiTests(unittest.TestCase):
     def test_reads_are_allowed(self):
         self.assert_allowed([
             f"gh api {R}/pulls/12",
-            f"gh api -X GET search/code -f q='spec repo:Ludus-Montis/abhelm' --jq .total_count",
+            "gh api -X GET search/code -f q='spec repo:Ludus-Montis/abhelm' --jq .total_count",
             f"gh api --paginate {R}/issues --jq '.[].number'",
             "git status && gh api user",
             f"gh api '{R}/pulls/12/files?per_page=100' --jq '.[] | select(.filename==\"a\") | .patch'",

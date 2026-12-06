@@ -25,6 +25,7 @@ class DenyFullTestRunsTests(unittest.TestCase):
             "cargo test -p abhelm-sim -- wound_depth --nocapture",
             "cargo fmt --check && cargo clippy -p abhelm-sim",
             "cargo build",
+            "cargo llvm-cov --version",
             "cargo test -p abhelm-sim wound 2>&1 | tail -20",
         ]:
             with self.subTest(command=command):

@@ -54,7 +54,7 @@ def blocked(words):
     if not rest:
         return False
     if rest[0] == "llvm-cov":
-        return True
+        return not any(a in ("--version", "-V", "--help", "-h") for a in rest[1:])
     if rest[0] in ("test", "t"):
         args = rest[1:]
     elif rest[0] == "nextest" and len(rest) > 1 and rest[1] == "run":

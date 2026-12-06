@@ -32,10 +32,13 @@ use Bash only for `git` reads and `gh api` GETs. Never write to GitHub or the wo
 5. **Rules:** for sim crates, check `docs/process/sim-rules.md`: no truth types reachable
    from `abhelm-api`, no HashMap iteration or id ordering in outcomes, bounded per-tick
    loops, file and function size, specific names.
-6. **Documentation block:** each line filled, or N/A with a believable reason; the README or
+6. **Names:** new types, modules, fields and content keys use terms from
+   `docs/reference/glossary.md` (or the PR adds them there). No banned generic names, no
+   unit suffixes on floats (units are types). A rule has `proptest` properties.
+7. **Documentation block:** each line filled, or N/A with a believable reason; the README or
    docs updated where `docs/process/documentation.md` says they must be. `CHANGELOG.md`
    untouched.
-7. **Size:** about 15 files or 400 changed lines, not counting tests and docs. Larger
+8. **Size:** about 15 files or 400 changed lines, not counting tests and docs. Larger
    without a signposted split is a finding.
 
 Don't re-run CI's checks (fmt, clippy, tests, coverage); trust CI for those.

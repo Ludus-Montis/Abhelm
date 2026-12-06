@@ -116,7 +116,7 @@ def expand(words):
 
 def name(word):
     base = os.path.basename(word.replace("\\", "/")).lower()
-    return base[:-4] if base.endswith(".exe") else base
+    return base.removesuffix(".exe")
 
 
 def parse_call(args):
@@ -146,7 +146,7 @@ def parse_call(args):
                     raise Unparseable(f"unknown flag -{c}")
                 rest = chars[j + 1 :]
                 if rest:
-                    value = rest[1:] if rest.startswith("=") else rest
+                    value = rest.removeprefix("=")
                 else:
                     i += 1
                     if i >= len(args):
@@ -185,7 +185,7 @@ def verdict(method, endpoint, fields, has_input):
     if RERUN.search(endpoint):
         return None
     if ISSUE.search(endpoint):
-        if any(re.match(r"^state=closed$", f.strip(), re.I) for f in fields):
+        if any(re.match(r"^state=closed$", f.strip(), re.IGNORECASE) for f in fields):
             return "closing an issue or PR"
         if has_input:
             return "an --input body on an issue or PR (can't check it for state=closed)"

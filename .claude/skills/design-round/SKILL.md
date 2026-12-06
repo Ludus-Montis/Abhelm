@@ -48,6 +48,8 @@ Questions left open go to issues (`/capture`) with a **Raise when** line.
 - The spec: `specs/NNNN-slug.md` in the `specs/README.md` shape. It has the pre-mortem, and
   steps sized to one behaviour and one test file, each with Needs, Touches, Pattern,
   Priority and scenarios. The last step adds the slice's **showcase scenario**.
+- New concepts the round names go into `docs/reference/glossary.md` (term, meaning,
+  proposed identifier form, truth or belief side, source). Use glossary terms in the spec.
 - Update the status lines in `docs/README.md` and the `docs/design/` docs this settles.
 
 ## 4. Open the PR
