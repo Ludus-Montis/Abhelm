@@ -4,7 +4,8 @@ name: priority-sync
 # Priority (ci/github/priority_sync.py): each issue's `priority:pN` label is made to match,
 # and each step's `**Priority:**` line in specs/ is rewritten through a data-only PR on the
 # branch chore/priority-sync. That PR merges itself only when its check confirms every
-# changed line is a Priority line in specs/; otherwise it stays open for the owner.
+# changed line is a Priority line in specs/; otherwise, or if branch protection refuses
+# the merge, it stays open for the owner.
 # The Project is read with a token minted from the owner's GitHub App (as project-status);
 # until the App is set up, the job says so and passes.
 
@@ -93,4 +94,5 @@ jobs:
               | grep -o '[0-9]*$')
           fi
           python3 ci/github/priority_sync.py check "$pr"
-          gh pr merge "$pr" --squash --delete-branch
+          gh pr merge "$pr" --squash --delete-branch \
+            || echo "::notice::GitHub refused the merge (branch protection or required checks); PR #$pr stays open for the owner."

@@ -31,6 +31,10 @@ SPEC_FILE = re.compile(r"^specs/(\d+)-[^/]*\.md$")
 def _priority(item):
     """The item's Priority as `P0`–`P3`, or None when unset or not a P-option."""
     value = item.get("priority") or ""
+    if value and not PRIORITY_VALUE.match(value):
+        print(
+            f"::notice::#{item['number']}: Priority `{value}` isn't P0–P3; left alone."
+        )
     return value.upper() if PRIORITY_VALUE.match(value) else None
 
 
