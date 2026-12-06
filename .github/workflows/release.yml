@@ -1,0 +1,65 @@
+# Regenerates CHANGELOG.md from Conventional Commits with git-cliff (Decision 0002-8)
+# and proposes it through a PR for the owner to merge. Never edit CHANGELOG.md by hand.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to cut (e.g. 0.1.0); empty lists changes as Unreleased"
+        required: false
+        default: ""
+  milestone:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Choose the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          MILESTONE_TITLE: ${{ github.event.milestone.title }}
+        run: |
+          version="${INPUT_VERSION:-$MILESTONE_TITLE}"
+          version="${version#v}"
+          if [ -n "$version" ]; then
+            echo "args=--tag v$version" >> "$GITHUB_OUTPUT"
+            echo "label=v$version" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+            echo "label=unreleased" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate CHANGELOG.md
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --verbose ${{ steps.version.outputs.args }}
+        env:
+          OUTPUT: CHANGELOG.md
+
+      - name: Open the changelog PR
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/changelog-${{ steps.version.outputs.label }}
+          commit-message: "chore(release): update the changelog for ${{ steps.version.outputs.label }}"
+          title: "chore(release): update the changelog for ${{ steps.version.outputs.label }}"
+          body: |
+            Regenerated `CHANGELOG.md` with git-cliff from Conventional Commits (Decision 0002-8).
+            Review the sections, then merge. Tagging the release is the owner's call.
+          add-paths: CHANGELOG.md
+          delete-branch: true
