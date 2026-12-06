@@ -1,0 +1,35 @@
+# Abhelm documentation
+
+Organised by [Diátaxis](https://diataxis.fr). Every page under `docs/` is reachable from
+here (checked by `xtask docs` from infrastructure step 4).
+
+## Start here
+- [Pitch](pitch.md): what Abhelm is, its pillars and horizons
+- [Design explorations](README.md): status of each design question and the suggested H1
+
+## Explanation: why it is this way
+- [Decisions](decisions/INDEX.md) ([how they work](decisions/README.md))
+- Design explorations:
+  [01 Perception](design/01-perception-and-presentation.md),
+  [02 Knowledge](design/02-knowledge-and-learning.md),
+  [03 Time](design/03-time-and-turns.md),
+  [04 Crafting](design/04-crafting-quality-and-minigames.md),
+  [05 Anatomy](design/05-anatomy-and-physical-model.md),
+  [06 World](design/06-world-quests-and-persistence.md),
+  [07 Setting](design/07-setting-and-cosmology.md),
+  [08 Architecture](design/08-architecture-implications.md)
+- [Early notes](notes/early-notes.md) (raw source material)
+- [Infrastructure hand-off brief](handoff-infrastructure.md) (historical)
+
+## How the project works
+- [Workflow](process/workflow.md): sessions, lifecycle, branches, human-only actions
+- [Quality gates](process/quality-gates.md): what CI, hooks and AI review check
+- [Simulation and code rules](process/sim-rules.md)
+- [Documentation](process/documentation.md)
+- [Specs](../specs/README.md): format; [infrastructure spec](../specs/0003-infrastructure.md)
+
+## Reference
+None yet: API and data-format references arrive with the code.
+
+## How-to and tutorials
+None yet.

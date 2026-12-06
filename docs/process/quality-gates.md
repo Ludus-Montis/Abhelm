@@ -1,0 +1,68 @@
+# Quality gates
+
+What "done" means for a change, and what checks it. **The rule:** if a machine can check
+it, CI, a hook or a GitHub setting does. AI review covers only what needs judgement
+(Decision 0002-2).
+
+Status column: **live** = enforced today; **step N** = built by that step of
+`specs/0003-infrastructure.md`.
+
+## Mechanical (CI, hooks, settings)
+| Check | Tool | Status |
+|---|---|---|
+| Format | `cargo fmt --check` (+ rustfmt after each agent edit) | step 1 (hook live) |
+| Lint | `cargo clippy --all-targets -- -D warnings` | step 1 |
+| Tests | `cargo nextest run` in CI; locally only the test being written | step 1 (hook live) |
+| Supply chain | `cargo-deny`, Dependabot | step 1 |
+| Truth/belief split | `xtask arch-check`: crate dependency allow-list (frontends → `abhelm-api` only) | step 2 |
+| No unordered iteration in sim | clippy `disallowed_types` (HashMap/HashSet) in sim crates | step 2 |
+| Size | `clippy::too_many_lines` (40) + `xtask size-check` (300-line files), sim/perception/api crates | step 2 |
+| Coverage | `cargo llvm-cov` ≥ 90% overall and on changed lines, sim/perception/api crates | step 3 |
+| Gate 1 trend | `xtask metrics`: tests, coverage, warnings, size vs `main`; sticky PR comment; fails on regression | step 3 |
+| Conventional commits, branch, PR title | `pr-lint` | step 4 (branch hook live) |
+| Architecture section present | `pr-lint` checks the PR body's `## Architecture` is filled | step 4 |
+| Decisions append-only, index current | `xtask decisions` | step 4 |
+| Docs index, no orphans | `xtask docs` | step 4 |
+| Golden runs | `insta` snapshots: scenario (seed + commands) → end state | step 6 |
+| Determinism digest | same scenario twice → same hash | step 6 |
+| Order independence | swapped-order scenario trial | step 6 |
+| Content valid | `xtask content-check` | with the first content |
+| Bounded scaling | benchmark on label/schedule (issue #6) | later |
+| Agent guardrails | `.claude/hooks/`: GitHub owner actions, full-suite runs, commits/pushes to main | live |
+| `main` protected | ruleset: PR, required checks, squash, linear history (issue #7) | owner |
+
+Thresholds apply to the sim, perception and api crates. Frontends, tools and spikes are
+reported but don't fail (Decision 0002-12). Changing a threshold needs a Decision.
+
+## Judgement (AI review)
+- **`step-reviewer`** agent (in session, before the PR is marked ready): the diff against
+  its step. It checks scope, spec fidelity, that each Given/When/Then has a test, and the
+  Documentation block.
+- **`rubric-judge`** agent (in session, after the reviewer approves): architecture-pattern
+  fit, general rule over special case, order independence, bounded work, and Decision
+  fidelity. Its JSON goes in the PR body.
+- **Claude review in CI** (step 10): an independent review when a PR is marked ready, and
+  `@claude` on issues and PRs.
+
+## Architecture pattern: required
+Every spec step has a `**Pattern:**` line, and every PR has an `## Architecture` section.
+Both name the pattern the change adopts (e.g. command, event sourcing, state machine,
+strategy, observer, data-driven table, arena/ECS), why it fits, and the alternatives
+considered. "None: a plain function" is a valid answer when it is true. `pr-lint` checks
+the section is filled; `rubric-judge` judges whether the pattern fits (Decision 0002-17).
+
+## Test-first
+For a change with behaviour, the Given/When/Then scenario is written first as a test.
+Watch it fail for the right reason, then implement to green, then refactor. A test that
+passes before the implementation exists tests nothing. Coverage is a floor: a test that
+asserts nothing is a smell, not a pass.
+
+Policy and docs changes have no behaviour and need no test. Tooling that enforces a policy
+does.
+
+## Gate 1 and Gate 2
+- **Gate 1** (mechanical trend) is computed by CI on every PR and posted as one sticky
+  comment. No committed log file. History is kept on merge for the site and the devlog
+  (Decision 0002-9).
+- **Gate 2** (qualitative) is the owner's review and merge, made with the PR's showcase
+  (Decision 0002-10). An agent never judges whether its own change was an improvement.

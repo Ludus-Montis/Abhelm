@@ -1,5 +1,9 @@
 # Handoff: infrastructure & workflow session
 
+> **Historical.** The infrastructure session has run. Its outcome is Decisions 0002-1 to
+> 0002-20 (`docs/decisions/INDEX.md`), the process in `docs/process/`, and the
+> infrastructure spec `specs/0003-infrastructure.md`. Kept as the brief it was.
+
 Brief for the next session, which sets up Abhelm's infrastructure and development
 workflow. The design discovery so far lives in this `docs/` folder.
 
@@ -48,7 +52,6 @@ workflow. The design discovery so far lives in this `docs/` folder.
 - `Ludus-Montis/Abbrew`: the TTRPG rules system. Its statistics (Score/Rank split,
   eight stats) inform Abhelm's.
 
-## Repository state
-- `main` holds only an initial README. **The default branch must be set to `main`
-  in GitHub settings**, after which `claude/festive-hopper-g7wb6i` can be deleted.
-- The design docs are on `docs/discovery`, which is not yet merged into `main`.
+## Repository state (at the time of writing)
+- `main` held only an initial README; the design docs were on `docs/discovery`. Both
+  have since been resolved: `main` is the default branch and `docs/discovery` is merged.

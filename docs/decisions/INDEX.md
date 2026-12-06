@@ -1,0 +1,27 @@
+# Decision index
+
+One line per Decision. Read the index, then only the Decisions you need.
+Kept by hand until `xtask decisions` generates and checks it (infrastructure step 4).
+
+| Decision | Title | Status |
+|---|---|---|
+| [0002-1](0002-1-engine-deferred.md) | Engine choice deferred; glyph frontend first | accepted |
+| [0002-2](0002-2-kit-as-reference.md) | The AI-First Development Kit is a reference, not vendored | accepted |
+| [0002-3](0002-3-merge-policy.md) | Agents open PRs; the owner merges | accepted |
+| [0002-4](0002-4-issues-for-work.md) | Upcoming work and open questions are GitHub issues | accepted |
+| [0002-5](0002-5-decisions-as-files.md) | Decisions are append-only files linked to issues | accepted |
+| [0002-6](0002-6-issue-numbering.md) | Decisions and specs take their issue's number | accepted |
+| [0002-7](0002-7-specs-synced-to-issues.md) | Specs are files; their steps are synced to issues | accepted |
+| [0002-8](0002-8-changelog-generated.md) | The changelog is generated from Conventional Commits | accepted |
+| [0002-9](0002-9-gate1-in-ci.md) | Gate 1 metrics are computed in CI and posted on the PR | accepted |
+| [0002-10](0002-10-gate2-review-and-showcase.md) | Gate 2 is the owner's review, made with the per-PR showcase | accepted |
+| [0002-11](0002-11-glyph-showcase.md) | Before an engine, the showcase is glyph replays | accepted |
+| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | accepted |
+| [0002-13](0002-13-port-from-breach.md) | Breach's agent tooling is ported at bootstrap | accepted |
+| [0002-14](0002-14-core-tech-in-design-round-1.md) | Core tech is decided in design round 1 | accepted |
+| [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | accepted |
+| [0002-16](0002-16-ai-review-both.md) | AI review runs both in session and in CI | accepted |
+| [0002-17](0002-17-architecture-pattern-required.md) | Every step and PR names its architectural pattern | accepted |
+| [0002-18](0002-18-related-repos.md) | Related repositories are read-only references | accepted |
+| [0002-19](0002-19-workflow.md) | The workflow: triage, slices, cascade and auto mode | accepted |
+| [0002-20](0002-20-data-only-bot-prs.md) | Data-only bot PRs may merge themselves | accepted |
