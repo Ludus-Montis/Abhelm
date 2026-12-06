@@ -332,3 +332,4 @@ Scenarios:
 
 ## Built
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
+- Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)

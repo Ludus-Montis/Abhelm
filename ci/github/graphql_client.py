@@ -1,5 +1,6 @@
 """The small GraphQL client project_status.py uses: read a PR, find a Project's Status field,
-find, add and set an item (spec 0003 step 5, ported from Breach), nothing more. One instance
+find, add and set an item (spec 0003 step 5, ported from Breach); read each issue's Priority
+(priority_sync.py, step 11); nothing more. One instance
 per token: GITHUB_TOKEN reads the PR, the App's token writes the Project."""
 
 import json
@@ -49,6 +50,32 @@ mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
   updateProjectV2ItemFieldValue(
     input: {projectId: $project, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}
   ) { projectV2Item { id } }
+}"""
+
+PRIORITIES = """
+query($owner: String!, $number: Int!, $after: String) {
+  repositoryOwner(login: $owner) {
+    ... on ProjectV2Owner {
+      projectV2(number: $number) {
+        items(first: 100, after: $after) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            priority: fieldValueByName(name: "Priority") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+            content {
+              ... on Issue {
+                number
+                body
+                repository { nameWithOwner }
+                labels(first: 100) { nodes { name } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }"""
 
 
@@ -114,3 +141,33 @@ class ProjectClient:
             field=field_id,
             option=option_id,
         )
+
+    def priorities(self, owner, number, repo):
+        """Each of repo's issues on the Project: number, body, labels and Priority (or None)."""
+        items, after = [], None
+        while True:
+            project = (
+                self._query(PRIORITIES, owner=owner, number=number, after=after)[
+                    "repositoryOwner"
+                ]
+                or {}
+            ).get("projectV2")
+            if not project:
+                raise SystemExit(f"No Project {owner}/{number} the App can read.")
+            page = project["items"]
+            for node in page["nodes"]:
+                issue = node.get("content") or {}
+                name = issue.get("repository", {}).get("nameWithOwner", "")
+                if name.casefold() != repo.casefold():
+                    continue
+                items.append(
+                    {
+                        "number": issue["number"],
+                        "body": issue.get("body") or "",
+                        "labels": [label["name"] for label in issue["labels"]["nodes"]],
+                        "priority": (node.get("priority") or {}).get("name"),
+                    }
+                )
+            if not page["pageInfo"]["hasNextPage"]:
+                return items
+            after = page["pageInfo"]["endCursor"]
