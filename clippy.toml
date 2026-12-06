@@ -1,0 +1,27 @@
+# Generic names banned by Decision 0009-1 (docs/reference/glossary.md, "Banned names").
+# ".." keeps clippy's own defaults.
+disallowed-names = [
+  "..",
+  "util",
+  "utils",
+  "helper",
+  "helpers",
+  "common",
+  "manager",
+  "data",
+  "info",
+  "process",
+  "handle",
+  "base",
+  "stuff",
+  "misc",
+  "foo",
+  "bar",
+  "baz",
+]
+
+# Tests may panic: a failed test is the point (Decision 0009-3).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true

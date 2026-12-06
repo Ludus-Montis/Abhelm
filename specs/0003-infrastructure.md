@@ -73,6 +73,8 @@ Scenarios:
   and not on `abhelm-sim`.
 - Given a function named `helper` or an `unsafe` block in any crate, when clippy runs, then
   it fails. (Throwaway commits, then reverted.)
+  (Built: clippy's `disallowed-names` checks bindings only, so item and file names are
+  checked by `cargo xtask banned-names`, run in the clippy job and pre-commit; #15.)
 - Given a misspelt word in a doc comment, when typos runs, then it fails.
 - Given a broken intra-doc link, when the doc job runs, then it fails.
 - Given an unused dependency, when machete runs, then it fails.
@@ -331,4 +333,4 @@ Scenarios:
 - Given the label is absent, then the PR job doesn't run.
 
 ## Built
-<none yet>
+- Step 1: workspace skeleton and base CI (#16).

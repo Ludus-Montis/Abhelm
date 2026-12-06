@@ -1,0 +1,63 @@
+# Local checks, the same as CI's fast ones (Decision 0009-5).
+# Install once: pre-commit install --hook-type pre-commit --hook-type commit-msg
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: rustfmt
+        name: rustfmt
+        # Staged files by name: `cargo fmt` would miss a file no module declares yet.
+        entry: rustfmt --check
+        language: system
+        types: [rust]
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --workspace --all-targets --locked -- -D warnings
+        language: system
+        types_or: [rust, toml]
+        pass_filenames: false
+      - id: banned-names
+        name: banned names
+        entry: cargo xtask banned-names
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: hook-unittests
+        name: hook unittests
+        entry: python3 -m unittest discover -s .claude/hooks -p test_*.py
+        language: system
+        files: ^\.claude/hooks/
+        pass_filenames: false
+      - id: branch-name
+        name: Conventional Branch name
+        entry: >-
+          bash -c 'branch=$(git branch --show-current);
+          [[ -z $branch || $branch =~ ^(feature|fix|bugfix|hotfix|release|chore)/[a-z0-9]+(-[a-z0-9]+)*$ ]]
+          || { echo "branch \"$branch\" is not a Conventional Branch (docs/process/workflow.md)"; exit 1; }'
+        language: system
+        stages: [commit-msg]
+        always_run: true
+        pass_filenames: false
+
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.53.0
+    hooks:
+      - id: typos
+        args: [--force-exclude]
+
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      - id: taplo-format
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+
+  - repo: https://github.com/crate-ci/committed
+    rev: v1.1.12
+    hooks:
+      - id: committed
