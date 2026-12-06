@@ -44,6 +44,7 @@ FIXED = [
     # Workflow.
     ("handoff", "f9d0c4", "Parked; waiting to be picked up (/handoff)"),
     ("cascade", "fef2c0", "A cascade's record: steps run back to back (/cascade)"),
+    ("mutants", "c5def5", "Run mutation testing on this PR's changed code (advisory)"),
 ]
 
 

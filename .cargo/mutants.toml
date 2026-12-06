@@ -1,0 +1,14 @@
+# cargo-mutants configuration (spec 0003 step 13, Decision 0009-4).
+# Run by .github/workflows/mutants.yml: nightly on main, and on a PR labelled `mutants`.
+
+# Only the crates whose tests guard truth and belief: sim, perception and api. The
+# frontends, content loaders and tooling are left out.
+examine_globs = [
+  "crates/abhelm-sim/src/**/*.rs",
+  "crates/abhelm-perception/src/**/*.rs",
+  "crates/abhelm-api/src/**/*.rs",
+]
+
+# The same test runner as CI, on the locked dependencies.
+test_tool = "nextest"
+additional_cargo_args = ["--locked"]

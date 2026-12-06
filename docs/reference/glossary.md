@@ -124,6 +124,8 @@ Columns:
 |---|---|---|---|---|---|
 | Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
 | Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
+| Missed mutant | A change `cargo-mutants` made to the code that no test noticed: a test runs that code without asserting on its result | `missed_mutants`, `MISSED` (`ci/mutants/`) | n/a | surviving mutant, escaped mutant | spec 0003 |
+| Sticky comment | The one PR comment a check keeps and edits in place, known by its hidden marker line (e.g. `<!-- mutants -->`) | `MARKER` (`ci/mutants/`) | n/a | bot comment, status comment | spec 0003 |
 
 ## Content
 
