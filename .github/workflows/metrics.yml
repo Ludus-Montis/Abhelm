@@ -1,0 +1,129 @@
+# Gate 1 (Decision 0002-9, spec 0003 step 3): on a PR, collect the metrics, compare them
+# with the latest `main` baseline, edit the one sticky comment and fail on a regression or
+# on coverage under 90% in the sim, perception and api crates (Decision 0002-12). On push
+# to `main`, keep the metrics as the next baseline and as the history record for the site
+# (an artifact per run, so no committed log).
+# GitHub-owned actions only, SHA-pinned, like the repository's other workflows.
+name: Metrics
+
+on:
+  pull_request:
+    # `edited`: adding a drop reason to the PR body re-runs Gate 1.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metrics-${{ github.ref }}
+  # Never cancel a push to main: each one keeps its baseline and history record.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  NEXTEST_VERSION: 0.9.152
+  LLVM_COV_VERSION: 0.9.4
+
+jobs:
+  gate1:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The baseline is an artifact of an earlier run.
+      actions: read
+      # The sticky comment.
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The diff against the PR's base needs its history.
+          fetch-depth: 0
+      - run: rustup toolchain install
+      - run: rustup component add llvm-tools-preview
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: metrics-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-nextest
+            ~/.cargo/bin/cargo-llvm-cov
+          key: metrics-tools-${{ env.NEXTEST_VERSION }}-${{ env.LLVM_COV_VERSION }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
+      - run: command -v cargo-llvm-cov || cargo +stable install --locked cargo-llvm-cov --version "$LLVM_COV_VERSION"
+
+      - name: Collect
+        run: |
+          mkdir -p metrics
+          cargo llvm-cov nextest --workspace --locked --lcov --output-path metrics/lcov.info
+          cargo nextest list --workspace --locked --message-format oneline > metrics/tests.txt
+          # Warnings allowed to stand, so they can be counted.
+          cargo clippy --workspace --all-targets --locked --message-format=json > metrics/clippy.json
+
+      - name: Collect the PR's change
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git diff -U0 "origin/$BASE_REF...HEAD" > metrics/diff.txt
+          printf '%s\n' "$PR_BODY" > metrics/pr-body.md
+
+      - name: Fetch the main baseline
+        if: github.event_name == 'pull_request'
+        run: |
+          # Only pushes to main upload this artifact, newest first.
+          run_id=$(gh api "repos/$REPOSITORY/actions/artifacts?name=gate1-metrics&per_page=1" \
+            --jq '.artifacts[] | select(.expired | not) | .workflow_run.id')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$REPOSITORY" --name gate1-metrics --dir baseline
+          else
+            echo "No main baseline yet: thresholds only."
+          fi
+
+      - name: Compare
+        id: gate
+        run: |
+          set +e
+          if [ -f baseline/metrics.json ]; then
+            cargo xtask metrics metrics --baseline baseline/metrics.json
+          else
+            cargo xtask metrics metrics
+          fi
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Edit the sticky comment
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" > metrics/comments.json
+          comment_id=$(cargo xtask metrics-comment metrics/comments.json)
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/$REPOSITORY/issues/comments/$comment_id" -F body=@metrics/comment.md > /dev/null
+          else
+            gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" -F body=@metrics/comment.md > /dev/null
+          fi
+
+      - name: Keep the baseline and history record
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gate1-metrics
+          path: metrics/metrics.json
+          retention-days: 90
+
+      - name: Gate 1
+        env:
+          STATUS: ${{ steps.gate.outputs.status }}
+        run: exit "$STATUS"

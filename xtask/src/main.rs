@@ -10,6 +10,7 @@ mod banned_names;
 mod decisions;
 mod docs_check;
 mod glossary;
+mod metrics;
 mod pr_lint;
 mod size_check;
 
@@ -26,13 +27,18 @@ Tasks:
   decisions [root] [base]  fail on an edited or deleted Decision, or a stale INDEX.md
   docs [root]          fail on a broken link in docs/index.md or an orphaned page
   glossary [root]      report public api/perception name words not in the glossary
+  metrics <run> [--root <dir>] [--baseline <metrics.json>]
+                       Gate 1: compare a run with the main baseline (Decision 0002-9)
+  metrics-comment <comments.json>
+                       print the id of the PR's Gate 1 comment, if there is one
   pr-lint <event.json> fail on a PR title, branch or body that breaks the PR rules
   size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)";
 
 fn main() -> ExitCode {
-    let mut args = std::env::args().skip(1);
-    let task = args.next();
-    let root = args.next().map_or_else(
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let task = arguments.first().cloned();
+    let rest = arguments.get(1..).unwrap_or_default();
+    let root = rest.first().map_or_else(
         || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."),
         PathBuf::from,
     );
@@ -44,9 +50,11 @@ fn main() -> ExitCode {
         Some("api-units") => run_api_units(&root),
         Some("arch-check") => run_arch_check(&root),
         Some("banned-names") => run_banned_names(&root),
-        Some("decisions") => decisions::run(&root, args.next().as_deref().map(Path::new)),
+        Some("decisions") => decisions::run(&root, rest.get(1).map(Path::new)),
         Some("docs") => docs_check::run(&root),
         Some("glossary") => glossary::run(&root),
+        Some("metrics") => metrics::run(rest),
+        Some("metrics-comment") => metrics::sticky(rest),
         Some("pr-lint") => pr_lint::run(&root),
         Some("size-check") => run_size_check(&root),
         Some(task) => {

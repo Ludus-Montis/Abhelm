@@ -27,8 +27,8 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Truth/belief split | `xtask arch-check`: crate dependency allow-list (frontends → `abhelm-api` only; a new crate needs an `ALLOW_LIST` entry in `xtask/src/arch_check.rs`) | live |
 | No unordered iteration in sim | clippy `disallowed_types` (HashMap/HashSet) in sim crates | live |
 | Size | `clippy::too_many_lines` (40) + `xtask size-check` (300-line files), sim/perception/api crates | live |
-| Coverage | `cargo llvm-cov` ≥ 90% overall and on changed lines, sim/perception/api crates | step 3 |
-| Gate 1 trend | `xtask metrics`: tests, coverage, warnings, size vs `main`; sticky PR comment; fails on regression | step 3 |
+| Coverage | `cargo llvm-cov` ≥ 90% per crate and on changed lines, sim/perception/api crates (`xtask metrics`) | live |
+| Gate 1 trend | `xtask metrics` (`metrics.yml`): tests, coverage, warnings, size vs `main`; sticky PR comment; fails on regression unless the PR body has a `Metrics drop: <reason>` line | live |
 | Conventional commits, branch, PR title | `pr-lint.yml`: `xtask pr-lint` (title, branch) and `committed` (each commit) | live |
 | Architecture and Documentation filled | `xtask pr-lint` fails when the PR body's `## Architecture` or `### Documentation` is empty or the template placeholder | live |
 | Decisions append-only, index current | `xtask decisions` (`docs.yml`): against the PR base, no Decision edited beyond its superseded line or deleted; `INDEX.md` is generated (it prints the expected index) | live |

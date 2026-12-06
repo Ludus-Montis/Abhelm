@@ -24,7 +24,8 @@ pre-commit install             # local checks on commit (Decision 0009-5)
 
 Layout: `crates/` holds the simulation (`abhelm-sim`), perception, the frontend port
 (`abhelm-api`) and content; `frontends/` holds the binaries, which depend on `abhelm-api`
-only (`cargo xtask arch-check` enforces the layering); `xtask/` holds the project's checks. CI (`.github/workflows/ci.yml`) runs the tests.
+only (`cargo xtask arch-check` enforces the layering); `xtask/` holds the project's checks. CI (`.github/workflows/ci.yml`) runs the tests;
+`.github/workflows/metrics.yml` posts the Gate 1 metrics on each PR (`cargo xtask metrics`).
 
 ## Contributing
 Work is tracked as GitHub issues and built through specs (`specs/`). Every change goes
