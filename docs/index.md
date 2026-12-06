@@ -17,7 +17,8 @@ here (checked by `xtask docs` from infrastructure step 4).
   [05 Anatomy](design/05-anatomy-and-physical-model.md),
   [06 World](design/06-world-quests-and-persistence.md),
   [07 Setting](design/07-setting-and-cosmology.md),
-  [08 Architecture](design/08-architecture-implications.md)
+  [08 Architecture](design/08-architecture-implications.md),
+  [09 Storage & content](design/09-sim-storage-and-content.md)
 - [Early notes](notes/early-notes.md) (raw source material)
 - [Infrastructure hand-off brief](handoff-infrastructure.md) (historical)
 

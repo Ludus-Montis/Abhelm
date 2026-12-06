@@ -1,6 +1,7 @@
 # 08 — Architecture Implications
 
-**Status:** Leaning. This is the bridge to the infrastructure planning session.
+**Status:** Core tech decided in design round 1 (Decisions 0004-1 to 0004-8; options in
+`09`). This is the bridge to the infrastructure planning session.
 
 These are the technical consequences of `01`–`07`. None of it fixes an engine
 choice.
