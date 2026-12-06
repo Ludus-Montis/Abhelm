@@ -5,7 +5,7 @@ name: github-sync
 # the sync: the fixed labels (ci/github/labels.py), a milestone per specs/NNNN-*.md, and a
 # sub-issue per `### Step <id>` heading under the spec's own issue; a step issue whose
 # heading is gone is closed as not planned. It creates only what is missing, so a second
-# run changes nothing. On a PR that changes the sync, its unit tests run.
+# run changes nothing. On a PR that changes the sync or project-status, their unit tests run.
 
 on:
   push:
