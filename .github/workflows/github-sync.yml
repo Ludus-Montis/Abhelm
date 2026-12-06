@@ -1,0 +1,43 @@
+name: github-sync
+
+# Spec 0003 step 5, Decision 0002-7 (ported from Breach). Cloud agents can't create labels
+# or milestones, so this does (ci/github/sync.py). On a push to main that changes specs/ or
+# the sync: the fixed labels (ci/github/labels.py), a milestone per specs/NNNN-*.md, and a
+# sub-issue per `### Step <id>` heading under the spec's own issue; a step issue whose
+# heading is gone is closed as not planned. It creates only what is missing, so a second
+# run changes nothing. On a PR that changes the sync or project-status, their unit tests run.
+
+on:
+  push:
+    branches: [main]
+    paths: ["specs/**", "ci/github/**", ".github/workflows/github-sync.yml"]
+  pull_request:
+    paths: ["ci/github/**", ".github/workflows/github-sync.yml", ".github/workflows/project-status.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: github-sync-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync and project-status tests
+        run: python3 -m unittest discover -s ci/github -p "test_*.py"
+
+  sync:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Labels, milestones and step issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/github/sync.py
