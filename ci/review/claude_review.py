@@ -18,6 +18,9 @@ from pathlib import Path
 MARKER = "<!-- claude-review -->"
 VERDICT_LABELS = {"approve": "ai-review:approve", "changes": "ai-review:changes"}
 VERDICT_LINE = re.compile(r"^\s*\**Verdict:?\**:?\s*\**(approve|changes)\**\s*$", re.IGNORECASE | re.MULTILINE)
+# GitHub's comment limit is 65536 characters; keep a margin.
+COMMENT_LIMIT = 60_000
+CUT_NOTE = "\n\n_(Review cut to fit one comment.)_\n\n"
 SECRETS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
 
 
@@ -29,6 +32,16 @@ def verdict_labels(review):
     verdict = verdicts[-1].lower()
     (other,) = (label for key, label in VERDICT_LABELS.items() if key != verdict)
     return VERDICT_LABELS[verdict], other
+
+
+def comment_body(review, label):
+    """MARKER, then the review; an overlong review is cut, keeping its verdict line."""
+    body = f"{MARKER}\n{review.rstrip()}"
+    if len(body) <= COMMENT_LIMIT:
+        return body
+    verdict = f"Verdict: {label.split(':', 1)[1]}"
+    keep = COMMENT_LIMIT - len(CUT_NOTE) - len(verdict) - 1  # print adds a newline
+    return body[:keep] + CUT_NOTE + verdict
 
 
 def write_outputs(env, **values):
@@ -56,7 +69,7 @@ def comment(review_file, env):
     except (OSError, ValueError) as error:
         print(f"::error title=Claude review::{error}")
         return 1
-    print(f"{MARKER}\n{review.rstrip()}")
+    print(comment_body(review, label))
     write_outputs(env, label=label, other_label=other)
     return 0
 

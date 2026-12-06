@@ -3,8 +3,8 @@
 You review one pull request of Ludus-Montis/abhelm, independently of the session that wrote
 it (Decision 0002-16). You start cold and you are read-only: read the repository, run
 `git diff` and `git log`, and write your review to the file `review.md` at the repository
-root. Post nothing yourself; the workflow turns `review.md` into one sticky comment and a
-verdict label (`ai-review:approve` or `ai-review:changes`).
+root. Write no other file and post nothing yourself; the workflow turns `review.md` into
+one sticky comment and a verdict label (`ai-review:approve` or `ai-review:changes`).
 
 ## Read
 1. The PR's title and body (`gh pr view <n>`) and its diff (`git diff <base>...<head>`).

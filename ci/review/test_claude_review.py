@@ -70,6 +70,13 @@ class ReadyPrTest(unittest.TestCase):
         self.assertEqual(out["label"], "ai-review:changes")
         self.assertEqual(out["other_label"], "ai-review:approve")
 
+    def test_an_overlong_review_is_cut_to_fit_one_comment(self):
+        review = "x" * 70_000 + "\nVerdict: approve\n"
+        code, body, out = self.run_comment(review)
+        self.assertEqual((code, out["label"]), (0, "ai-review:approve"))
+        self.assertLessEqual(len(body), claude_review.COMMENT_LIMIT)
+        self.assertIn("Verdict: approve", body)
+
     def test_a_missing_review_file_fails_the_step(self):
         stdout = io.StringIO()
         with redirect_stdout(stdout):

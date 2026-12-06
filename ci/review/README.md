@@ -15,4 +15,7 @@ and a PR never carries both labels. A review without a verdict line fails the jo
 nor `ANTHROPIC_API_KEY` is set (owner set-up, issue #7). A fork's PR gets no secrets, so
 it is skipped too.
 
+It runs once per ready transition: to review new commits, set the PR back to draft and
+mark it ready again.
+
 Tests: `python3 -m unittest discover -s ci/review -p "test_*.py"`.
