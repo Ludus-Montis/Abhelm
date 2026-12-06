@@ -41,6 +41,10 @@ class CliffConfigTests(unittest.TestCase):
         changelog = self.changelog_for("feat: a", "chore: tidy the hooks")
         self.assertNotIn("tidy the hooks", changelog)
 
+    def test_a_breaking_chore_still_appears(self):
+        changelog = self.changelog_for("chore!: drop the old save format")
+        self.assertIn("**Breaking:** Drop the old save format", changelog)
+
 
 if __name__ == "__main__":
     unittest.main()

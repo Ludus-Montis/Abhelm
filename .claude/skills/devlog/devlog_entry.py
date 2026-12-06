@@ -101,7 +101,10 @@ class DecisionsSource:
             }
         )
         return [
-            Citation(path.rsplit("/", 1)[-1].removesuffix(".md"), path)
+            Citation(
+                path.rsplit("/", 1)[-1].removesuffix(".md"),
+                f"https://github.com/{REPO}/blob/main/{path}",
+            )
             for path in paths
         ]
 

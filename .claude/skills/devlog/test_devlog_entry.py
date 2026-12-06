@@ -72,6 +72,16 @@ class DevlogEntryTests(unittest.TestCase):
             "[0012-1 Ticks are 0.1 s](docs/decisions/0012-1-tick-length.md)", section
         )
 
+    def test_added_decisions_are_cited_with_a_link_that_resolves_from_the_devlog(self):
+        added = "docs/decisions/0012-1-tick-length.md\ndocs/decisions/INDEX.md\n"
+        decisions = devlog_entry.DecisionsSource(added_paths=lambda since: added)
+        entry = devlog_entry.draft_entry("Ticks", date(2026, 12, 1), [decisions])
+        self.assertIn(
+            "[0012-1-tick-length](https://github.com/Ludus-Montis/abhelm/blob/main/docs/decisions/0012-1-tick-length.md)",
+            entry,
+        )
+        self.assertNotIn("INDEX", entry)
+
 
 if __name__ == "__main__":
     unittest.main()
