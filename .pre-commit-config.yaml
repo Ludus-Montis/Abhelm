@@ -18,6 +18,12 @@ repos:
         language: system
         types_or: [rust, toml]
         pass_filenames: false
+      - id: banned-names
+        name: banned names
+        entry: cargo xtask banned-names
+        language: system
+        types: [rust]
+        pass_filenames: false
       - id: hook-unittests
         name: hook unittests
         entry: python3 -m unittest discover -s .claude/hooks -p test_*.py
