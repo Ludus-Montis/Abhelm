@@ -336,3 +336,4 @@ Scenarios:
 - Step 1: workspace skeleton and base CI (#16).
 - Step 2: architecture gates: `xtask arch-check`, `size-check`, `api-units`; strict lint tables in sim, perception and api (#46).
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
+- Step 13: mutation testing (`.cargo/mutants.toml`, `mutants` workflow, `ci/mutants/`).
