@@ -25,6 +25,14 @@ Kept by hand until `xtask decisions` generates and checks it (infrastructure ste
 | [0002-18](0002-18-related-repos.md) | Related repositories are read-only references | accepted |
 | [0002-19](0002-19-workflow.md) | The workflow: triage, slices, cascade and auto mode | accepted |
 | [0002-20](0002-20-data-only-bot-prs.md) | Data-only bot PRs may merge themselves | accepted |
+| [0004-1](0004-1-storage-behind-facade.md) | World storage is hecs behind the abhelm-storage facade | accepted |
+| [0004-2](0004-2-gather-then-apply.md) | Simultaneous resolution: parallel gather, ordered apply | accepted |
+| [0004-3](0004-3-tick-one-millisecond.md) | A tick is 1 ms; content durations are authored in seconds | accepted |
+| [0004-4](0004-4-quantities-f64-newtypes.md) | Physical quantities are f64 newtypes; time is integer ticks | accepted |
+| [0004-5](0004-5-sim-entry-contract.md) | The sim entry contract: seed in state, advance in place | accepted |
+| [0004-6](0004-6-keyed-random-draws.md) | Random numbers are keyed draws, not stateful streams | accepted |
+| [0004-7](0004-7-content-json-schema-templates-traits.md) | Content is strict JSON with a generated schema, templates and traits | accepted |
+| [0004-8](0004-8-event-log-and-snapshots.md) | A typed event log and versioned JSON snapshots | accepted |
 | [0009-1](0009-1-project-glossary.md) | A shared project glossary governs names | accepted |
 | [0009-2](0009-2-units-in-types.md) | Physical quantities are types, not suffixed floats | accepted |
 | [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
