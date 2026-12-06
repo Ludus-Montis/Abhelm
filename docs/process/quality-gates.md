@@ -53,8 +53,11 @@ Property tests (`proptest`) are the standard for rules (`docs/process/sim-rules.
 - **`rubric-judge`** agent (in session, after the reviewer approves): architecture-pattern
   fit, general rule over special case, order independence, bounded work, and Decision
   fidelity. Its JSON goes in the PR body.
-- **Claude review in CI** (step 10): an independent review when a PR is marked ready, and
-  `@claude` on issues and PRs.
+- **Claude review in CI** (`claude-review` workflow): an independent review when a PR is
+  marked ready, against `.github/claude-review-prompt.md` (these gates and the rubric-judge
+  criteria). It leaves one sticky comment and one verdict label, `ai-review:approve` or
+  `ai-review:changes`, the record a future auto-merge Decision will weigh. `@claude` on
+  issues and PRs answers the mention. Without the owner's secret, both pass with a notice.
 
 ## Architecture pattern: required
 Every spec step has a `**Pattern:**` line, and every PR has an `## Architecture` section.

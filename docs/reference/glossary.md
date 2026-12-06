@@ -126,6 +126,7 @@ Columns:
 | Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
 | Missed mutant | A change `cargo-mutants` made to the code that no test noticed: a test runs that code without asserting on its result | `missed_mutants`, `MISSED` (`ci/mutants/`) | n/a | surviving mutant, escaped mutant | spec 0003 |
 | Sticky comment | The one PR comment a check keeps and edits in place, known by its hidden marker line (e.g. `<!-- mutants -->`) | `MARKER` (`ci/mutants/`) | n/a | bot comment, status comment | spec 0003 |
+| Verdict label | The one label the Claude review in CI leaves on a PR, `ai-review:approve` or `ai-review:changes`, from its review's last `Verdict:` line | `VERDICT_LABELS`, `verdict_labels` (`ci/review/`) | n/a | review status, AI label | spec 0003 |
 
 ## Content
 
