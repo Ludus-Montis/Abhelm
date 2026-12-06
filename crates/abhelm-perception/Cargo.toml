@@ -1,0 +1,38 @@
+[package]
+name = "abhelm-perception"
+description = "Turns simulation truth into what a character perceives and believes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+abhelm-sim.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The sim, perception and api crates' table: `[workspace.lints]` plus the stricter rules of
+# spec 0003 step 2 (cargo can't extend the workspace table, so it is repeated here; keep the
+# three in step). Tests are exempt from the panic lints through `clippy.toml`.
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+# Unordered iteration breaks determinism (docs/process/sim-rules.md); see `clippy.toml`.
+disallowed_types = "deny"
+# Functions stay short; the threshold (40) is in `clippy.toml`.
+too_many_lines = "deny"
+# Panic policy (Decision 0009-3).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+float_cmp = "deny"
+# Exemptions use `#[expect(…, reason = "…")]`, which fails once it is no longer needed.
+allow_attributes = "warn"

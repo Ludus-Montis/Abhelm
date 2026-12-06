@@ -146,4 +146,6 @@ Columns:
 `util`, `utils`, `helper`, `helpers`, `common`, `manager`, `data`, `info`, `process`,
 `handle`, `base`, `stuff`, `misc`, `foo`, `bar`, `baz`. A narrowly scoped method (e.g.
 `process` on a type whose name says what it processes, never called by that short name
-from outside) is the only exception.
+from outside) is the only exception. Mark it on the line above the item with
+`// glossary-exception: <reason>`; clippy checks bindings and `cargo xtask banned-names`
+checks items and file names.

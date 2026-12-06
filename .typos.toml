@@ -1,0 +1,20 @@
+# typos: spelling in code and docs (Decision 0009-4).
+
+[files]
+# Check .claude/ and .github/ too.
+ignore-hidden = false
+extend-exclude = [
+  ".git/",
+  "target/",
+  "Cargo.lock",
+  # The owner's early notes, kept verbatim.
+  "docs/notes/early-notes.md",
+]
+
+[default.extend-words]
+# The terminal UI library named by Decision 0002-1.
+ratatui = "ratatui"
+# Level of detail, as in "sim LOD".
+LOD = "LOD"
+# A common spelling, used by the hook messages.
+unparseable = "unparseable"

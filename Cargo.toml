@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "frontends/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+abhelm-api = { path = "crates/abhelm-api" }
+abhelm-content = { path = "crates/abhelm-content" }
+abhelm-perception = { path = "crates/abhelm-perception" }
+abhelm-sim = { path = "crates/abhelm-sim" }
+
+# Lint policy: Decision 0009-3. Every crate inherits this with `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Allow-list. Each entry says why; keep it short (Decision 0009-3).
+# Most functions that return a value would be flagged, burying the ones that matter.
+must_use_candidate = "allow"
+# Denied in the sim, perception and api crates' own tables (spec 0003 step 2); elsewhere a
+# HashMap or a long function is fine.
+disallowed_types = "allow"
+too_many_lines = "allow"
+
+[profile.release]
+# Integer overflow is a bug in the sim, never a wrap (Decision 0009-4).
+overflow-checks = true
