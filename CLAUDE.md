@@ -18,6 +18,9 @@ This file points to the rules; it doesn't copy them. The process is `docs/proces
   (a hook blocks them). Don't poll CI: subscribe to the PR's activity and stop.
 - **Name the architectural pattern** in every spec step (`**Pattern:**`) and every PR
   (`## Architecture`): what, why, alternatives (Decision 0002-17).
+- **Name from the glossary** (`docs/reference/glossary.md`): look a concept up before
+  naming it; add a missing term in the same PR. No generic names, no unit suffixes:
+  units are types (Decisions 0009-1, 0009-2).
 - **The frontend never sees truth.** Frontends depend only on `abhelm-api`. Sim code
   follows `docs/process/sim-rules.md`: determinism, rules over cases, order independence,
   bounded work.
@@ -54,5 +57,6 @@ Also: `/capture` (an idea becomes an issue), `/decision` (draft one), `/find-dec
 | Work, questions, "remind me when…" | GitHub issues; Priority on the Project |
 | Process: workflow, gates, sim rules, docs | `docs/process/` |
 | Docs index | `docs/index.md` |
+| Glossary (project language) | `docs/reference/glossary.md` |
 | Agents | `.claude/agents/` (step-reviewer, rubric-judge) |
 | Related repos (read-only references) | `Ludus-Montis/world-building` (lore, Erden), `Ludus-Montis/Abbrew` (TTRPG stats) |

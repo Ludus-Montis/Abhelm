@@ -29,7 +29,8 @@ here (checked by `xtask docs` from infrastructure step 4).
 - [Specs](../specs/README.md): format; [infrastructure spec](../specs/0003-infrastructure.md)
 
 ## Reference
-None yet: API and data-format references arrive with the code.
+- [Glossary](reference/glossary.md): the project language; check it before naming anything
+- API and data-format references arrive with the code.
 
 ## How-to and tutorials
 None yet.

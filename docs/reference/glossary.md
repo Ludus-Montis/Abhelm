@@ -1,0 +1,122 @@
+# Glossary: the project language
+
+The words Abhelm uses for its concepts, in design, code, data and docs (Decision 0009-1).
+
+**Before naming anything new** (a type, module, field, function, content key or data file),
+look the concept up here and use its term. If it isn't here, add it **in the same PR**.
+Where a design doc uses a different word, the glossary wins, and the doc gets fixed when
+next touched.
+
+Columns:
+- **In code:** the identifier forms (`TypeName`, `field_name`, `module`). Forms marked
+  *proposed* are not in code yet; the first PR that uses a term confirms or changes its
+  form here.
+- **Side:** `truth` (sim-internal, never reaches a frontend), `belief` (what a character
+  holds; may reach a frontend through `abhelm-api`), `both` (exists on each side as two
+  types), or `n/a`.
+- **Avoid:** words that mean the same thing and must not be used for it.
+
+## Architecture
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Truth | The actual state of the world, held only by the sim | `abhelm-sim` types | truth | real, actual, ground state | 01, 08 |
+| Belief | What a character holds to be so; may be wrong, faded or missing | `abhelm-perception` types | belief | knowledge state, view model | 01, 08 |
+| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` (proposed) | belief | world view, snapshot, render state | 08 |
+| Command | A request from a frontend to the sim (move, attack, craft, ask…) | `Command` (proposed) | n/a | input, action request, message | 08 |
+| Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
+| Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
+| RNG stream | A system's own seeded random source | `RngStream` (proposed) | truth | rng, random | 08 |
+| Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
+| Snapshot | A serialised copy of the whole world state, versioned | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
+| Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
+| Digest | A hash of a run's end state, compared for determinism | `digest` (proposed) | n/a | checksum | spec 0003 |
+
+## Time
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Tick | The sim's atomic unit of time (length decided in #4; 0.1 s recommended) | `Tick`, `Ticks` (proposed) | truth | turn, frame, step (step is a clock mode) | 03 |
+| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
+| Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
+| Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
+| Resolve | The instant an action takes effect | `Resolve` (proposed) | truth | hit, apply | 03 |
+| Recovery | The phase after an action before the actor is ready again | `Recovery` (proposed) | both | cooldown (a cooldown is per ability) | 03 |
+| Telegraph | A perceived sign of another actor's wind-up, gated by knowledge | `Telegraph` (proposed) | belief | tell, warning | 03 |
+| Clock mode | How the frontend advances ticks: step, or continuous with auto-pause | `ClockMode::{Step, Continuous}` (proposed) | n/a | game speed | 03 |
+| Auto-pause | Continuous mode stopping on an interrupt (hostile seen, damage, dialogue) | `auto_pause` (proposed) | n/a | | 03 |
+| Foresight | A rare power that simulates a fork of the state ahead and shows it | `Foresight` (proposed) | belief | prediction (predictions are telegraphs) | 03 |
+
+## Perception and knowledge
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Fact | One unit of belief: a subject, an aspect and a depth, with clarity, evidence and trust | `Fact` (proposed) | belief | memory, info, data | 02 |
+| Subject | What a fact is about; sits in a taxonomy (`Beast → Canine → Wolf → Grey wolf`) | `Subject`, `SubjectId` (proposed) | both | topic, entity type | 02 |
+| Aspect | One facet of a subject, defined per subject type (Recognition, Behaviour, Anatomy…) | `Aspect` (proposed) | belief | category, field | 02 |
+| Depth | How far into an aspect the character knows (about 0–4) | `Depth` (proposed) | belief | level, rank (rank is a stat term) | 02 |
+| Clarity | How well a fact is still held, 0–1, decaying on a forgetting curve | `Clarity` (proposed) | belief | strength, freshness | 02 |
+| Stability | How resistant a fact is to fading; past a threshold it is retained | `stability` (proposed) | belief | | 02 |
+| End state | Where a fact settles: retained, distorted or forgotten | `EndState::{Retained, Distorted, Forgotten}` (proposed) | belief | | 02 |
+| Trace | What a forgotten fact leaves, making relearning faster | `trace` (proposed) | belief | residue | 02 |
+| Evidence | How the character came by a fact: heard/read → seen → experienced | `Evidence::{Heard, Seen, Experienced}` (proposed) | belief | source (a source is who or what told you) | 02 |
+| Source | Who or what a heard or read fact came from; its reliability is itself learned | `Source` (proposed) | belief | origin | 02 |
+| Trust | How far the character relies on a fact; from evidence, source reliability, testing, contradiction, reflection | `Trust` (proposed) | belief | confidence, certainty | 02 |
+| Misbelief | A fact held with trust that is false in truth | (a fact whose content differs from truth) | belief | lie, error | 02 |
+| Perception gate | Learning needs perceiving why: you learn only what you can perceive | (rule) | n/a | | 02 |
+| Absorption capacity | How much new learning a character can take in before mental fatigue | `absorption` (proposed) | truth | XP cap | 02 |
+| Mental fatigue | Rolling cost of learning that rest relieves | `mental_fatigue` (proposed) | truth | tiredness | 02 |
+| Technique | Procedural skill grown by practice (a craft, a strike) | `Technique` (proposed) | truth | skill (too broad), ability | 02, 04 |
+| Proficiency | Broad competence that grows by use | `Proficiency` (proposed) | truth | level | 02 |
+| Score, Rank | The stat split from Abbrew: Score grows by use; Rank is its banded tier | `Score`, `Rank` (proposed) | truth | | 02 |
+| Sight, Memory, Record | The map's three layers: what is seen now, what is remembered, what is written | `MapLayer::{Sight, Memory, Record}` (proposed) | belief | fog of war | 01 |
+| Journal | The character's written record: notes, maps, recipes; restores clarity when read | `Journal` (proposed) | belief | log (the game log is different), notebook | 01, 02 |
+| Game log | The text log of what the character perceives happening | `GameLog` (proposed) | belief | console, event log (that is truth) | 02 |
+| Descriptor | Words shown for a belief at its depth and clarity ("a huge lizard") | `Descriptor` (proposed) | belief | label, name | 01, 04 |
+
+## Body and physical model
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Body plan | A template graph of parts for a family of creatures (biped, quadruped…) | `BodyPlan` (proposed) | truth | skeleton, rig | 05 |
+| Part | A node in a body: has tissue layers and functions, connects to other parts | `Part` (proposed) | truth | limb (a limb is a kind of part), bone | 05 |
+| Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
+| Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |
+| Connection | How parts link in the body graph | `Connection` (proposed) | truth | joint (a joint is one kind) | 05 |
+| Wound | Damage to tissue layers of a part | `Wound` (proposed) | both | injury, hp loss | 05 |
+| Condition | The perceived state of a creature's body ("limping") | `Condition` (proposed) | belief | health bar | 01, 05 |
+| Contact feature | The part of an object that meets a target (edge, point, face) | `ContactFeature` (proposed) | truth | | 05 |
+| Handling | How an object is held and used; "weapon" is a use, not a type | `Handling` (proposed) | truth | weapon type | 05 |
+| Material | Physical properties of a substance (density, hardness…), SI units | `Material` (proposed) | truth | | 04, 05 |
+
+## Crafting
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Pattern | Knowing the right form of an item (geometry, proportions) | `Pattern` (proposed) | belief | recipe, blueprint | 04 |
+| Appraisal | Judging an item's quality | `Appraisal` (proposed) | belief | inspect | 04 |
+| Auto-resolve | Resolving a craft or minigame without playing it | `auto_resolve` (proposed) | n/a | skip | 04 |
+
+## World
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Overworld | The planet-scale map | `Overworld` (proposed) | truth | world map | 06 |
+| Detail map | A local map generated on demand and persisted as diffs | `DetailMap` (proposed) | truth | level, zone, chunk | 06 |
+| Objective | A world-state goal a quest asks for | `Objective` (proposed) | truth | quest step | 06 |
+| Carrier | Someone or something that holds a piece of critical knowledge; there are always two or more | `Carrier` (proposed) | truth | quest giver | 06 |
+| Lead | A pointer from one carrier towards another or an objective | `Lead` (proposed) | belief | hint, clue | 06 |
+| Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
+| Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
+
+## Units (Decision 0009-2)
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Quantity types | SI quantities as newtypes; the set is settled in #4 | e.g. `Metres`, `Kilograms`, `Newtons`, `Ticks` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2 |
+
+## Banned names (Decision 0009-1)
+`util`, `utils`, `helper`, `helpers`, `common`, `manager`, `data`, `info`, `process`,
+`handle`, `base`, `stuff`, `misc`, `foo`, `bar`, `baz`. A narrowly scoped method (e.g.
+`process` on a type whose name says what it processes, never called by that short name
+from outside) is the only exception.

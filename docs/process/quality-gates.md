@@ -11,9 +11,19 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Check | Tool | Status |
 |---|---|---|
 | Format | `cargo fmt --check` (+ rustfmt after each agent edit) | step 1 (hook live) |
-| Lint | `cargo clippy --all-targets -- -D warnings` | step 1 |
-| Tests | `cargo nextest run` in CI; locally only the test being written | step 1 (hook live) |
-| Supply chain | `cargo-deny`, Dependabot | step 1 |
+| Lint | `cargo clippy --all-targets --locked -- -D warnings`, with workspace `[lints]`: `unsafe_code` forbidden, `clippy::pedantic`, generic names disallowed (Decision 0009-3) | step 1 |
+| No panics in sim/perception/api | clippy deny `unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`, `dbg_macro`, `print_*`, `float_cmp` (tests exempt); `missing_docs` in `abhelm-api` | step 2 |
+| Tests | `cargo nextest run --locked` in CI; locally only the test being written | step 1 (hook live) |
+| Doc tests and rustdoc | `cargo test --doc`; `RUSTDOCFLAGS=-D warnings cargo doc --no-deps` | step 1 |
+| Dependency hygiene | `cargo-deny` (licences, advisories, bans), `cargo machete` (unused deps), Dependabot | step 1 |
+| Spelling, TOML | `typos`; `taplo fmt --check` | step 1 |
+| Python and workflows | `ruff` + unittest for `.claude/hooks/` and `ci/`; `actionlint` | step 1 (tests live locally) |
+| Overflow | `overflow-checks = true` in the release profile | step 1 |
+| Units in the API | `xtask api-units`: no bare float public fields in `abhelm-api` (Decision 0009-2) | step 2 |
+| Names in the glossary | `xtask glossary` (advisory): public item names in api/perception not in `docs/reference/glossary.md` (Decision 0009-1) | step 4 |
+| Mutation testing | `cargo-mutants` on changed sim code, nightly and on a `mutants` label; advisory comment | step 13 |
+| Local pre-commit | `.pre-commit-config.yaml`: fmt, clippy, typos, taplo, ruff, hook tests, commit message, branch name (Decision 0009-5) | step 1 |
+| Agent stops green | Claude `Stop` hook: fmt and clippy on crates with changed `.rs` files | live (inactive until the workspace exists) |
 | Truth/belief split | `xtask arch-check`: crate dependency allow-list (frontends → `abhelm-api` only) | step 2 |
 | No unordered iteration in sim | clippy `disallowed_types` (HashMap/HashSet) in sim crates | step 2 |
 | Size | `clippy::too_many_lines` (40) + `xtask size-check` (300-line files), sim/perception/api crates | step 2 |
@@ -33,6 +43,8 @@ Status column: **live** = enforced today; **step N** = built by that step of
 
 Thresholds apply to the sim, perception and api crates. Frontends, tools and spikes are
 reported but don't fail (Decision 0002-12). Changing a threshold needs a Decision.
+
+Property tests (`proptest`) are the standard for rules (`docs/process/sim-rules.md`).
 
 ## Judgement (AI review)
 - **`step-reviewer`** agent (in session, before the PR is marked ready): the diff against

@@ -55,13 +55,34 @@ Meaningful world events go to an append-only log. It feeds history, journals, de
 replays, the showcase and the devlog. Snapshots are serde, with a save-format version from
 the first save.
 
+## Names and units (all code)
+- **Name from the glossary** (`docs/reference/glossary.md`, Decision 0009-1). Before
+  naming a type, module, field, function, content key or data file, look the concept up
+  and use its term and identifier form. If it isn't there, add it in the same PR. Rust's
+  casing conventions (snake_case, UpperCamelCase, SCREAMING_SNAKE_CASE) are enforced by
+  the compiler's lints.
+- **Units are types** (Decision 0009-2): physical quantities and time are newtypes, never
+  bare floats with a unit suffix. `abhelm-api` has no bare float public fields.
+
+## Errors, not panics (sim, perception, api)
+No `unwrap`, `expect`, `panic!`, `todo!`, `unimplemented!`, unchecked indexing or
+`dbg!`/`print!` outside tests (Decision 0009-3). Return a `Result` with a specific error
+type, or make the invalid state unrepresentable. A justified exception uses
+`#[expect(lint, reason = "…")]`, never `allow`. `unsafe` is forbidden everywhere.
+
+## Tests for rules
+A rule (decay curves, wound resolution, scheduling order) gets `proptest` properties
+alongside example tests: invariants such as "clarity never rises without contact" or
+"swapping creation order changes no outcome" (Decision 0009-4). Mutation testing
+(`cargo-mutants`) reports code that tests execute without asserting on.
+
 ## Code organisation (all code)
 - **One concern per file:** its purpose is one noun phrase with no "and". At most 300
   lines per file and 40 per function in the sim crates (Decision 0002-12).
 - **Context locality:** a routine change to one feature should mean opening at most about
   two files.
-- **Grep-discoverable names:** no generic `util`, `helper`, `common`, `manager`, `data`,
-  `process` or `handle` outside a narrow scope.
+- **Grep-discoverable names:** no generic names (the banned list in the glossary;
+  clippy `disallowed-names` checks them).
 - **No cross-cutting helpers:** a helper lives beside its only caller. Once three modules
   need it, it moves to its own precisely named module, never `utils`.
 - **SOLID, mechanically:** new behaviour plugs into an extension point rather than editing

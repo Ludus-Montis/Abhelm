@@ -25,3 +25,8 @@ Kept by hand until `xtask decisions` generates and checks it (infrastructure ste
 | [0002-18](0002-18-related-repos.md) | Related repositories are read-only references | accepted |
 | [0002-19](0002-19-workflow.md) | The workflow: triage, slices, cascade and auto mode | accepted |
 | [0002-20](0002-20-data-only-bot-prs.md) | Data-only bot PRs may merge themselves | accepted |
+| [0009-1](0009-1-project-glossary.md) | A shared project glossary governs names | accepted |
+| [0009-2](0009-2-units-in-types.md) | Physical quantities are types, not suffixed floats | accepted |
+| [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
+| [0009-4](0009-4-extra-checks.md) | Docs, hygiene, property tests and mutation testing | accepted |
+| [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
