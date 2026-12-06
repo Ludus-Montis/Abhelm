@@ -1,7 +1,8 @@
 # Decision index
 
 One line per Decision. Read the index, then only the Decisions you need.
-Kept by hand until `xtask decisions` generates and checks it (infrastructure step 4).
+Generated and checked by `cargo xtask decisions` (spec 0003 step 4): don't edit it by hand;
+run the task and copy the index it prints.
 
 | Decision | Title | Status |
 |---|---|---|

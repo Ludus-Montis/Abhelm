@@ -20,7 +20,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Python and workflows | `ruff` + unittest for `.claude/hooks/` and `ci/`; `actionlint` | step 1 (tests live locally) |
 | Overflow | `overflow-checks = true` in the release profile | step 1 |
 | Units in the API | `xtask api-units`: no bare float public fields in `abhelm-api` (Decision 0009-2) | live |
-| Names in the glossary | `xtask glossary` (advisory): public item names in api/perception not in `docs/reference/glossary.md` (Decision 0009-1) | step 4 |
+| Names in the glossary | `xtask glossary` (advisory): public item name words in api/perception not in the glossary's Term or In code column, in the job summary and one PR comment (`docs.yml`, Decision 0009-1) | live |
 | Mutation testing | `cargo-mutants` on the sim, perception and api crates (`.cargo/mutants.toml`): nightly on `main`, and on the changed code of a PR labelled `mutants`, as an advisory sticky comment (`ci/mutants/`) | step 13 |
 | Local pre-commit | `.pre-commit-config.yaml`: fmt, clippy, typos, taplo, ruff, hook tests, commit message, branch name (Decision 0009-5) | step 1 |
 | Agent stops green | Claude `Stop` hook: fmt and clippy on crates with changed `.rs` files | live (inactive until the workspace exists) |
@@ -29,10 +29,10 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Size | `clippy::too_many_lines` (40) + `xtask size-check` (300-line files), sim/perception/api crates | live |
 | Coverage | `cargo llvm-cov` ≥ 90% per crate and on changed lines, sim/perception/api crates (`xtask metrics`) | live |
 | Gate 1 trend | `xtask metrics` (`metrics.yml`): tests, coverage, warnings, size vs `main`; sticky PR comment; fails on regression unless the PR body has a `Metrics drop: <reason>` line | live |
-| Conventional commits, branch, PR title | `pr-lint` | step 4 (branch hook live) |
-| Architecture section present | `pr-lint` checks the PR body's `## Architecture` is filled | step 4 |
-| Decisions append-only, index current | `xtask decisions` | step 4 |
-| Docs index, no orphans | `xtask docs` | step 4 |
+| Conventional commits, branch, PR title | `pr-lint.yml`: `xtask pr-lint` (title, branch) and `committed` (each commit) | live |
+| Architecture and Documentation filled | `xtask pr-lint` fails when the PR body's `## Architecture` or `### Documentation` is empty or the template placeholder | live |
+| Decisions append-only, index current | `xtask decisions` (`docs.yml`): against the PR base, no Decision edited beyond its superseded line or deleted; `INDEX.md` is generated (it prints the expected index) | live |
+| Docs index, no orphans | `xtask docs` (`docs.yml`): `docs/index.md` links resolve; every page under `docs/` is reachable from it | live |
 | Golden runs | `insta` snapshots: scenario (seed + commands) → end state | step 6 |
 | Determinism digest | same scenario twice → same hash | step 6 |
 | Order independence | swapped-order scenario trial | step 6 |
@@ -53,8 +53,11 @@ Property tests (`proptest`) are the standard for rules (`docs/process/sim-rules.
 - **`rubric-judge`** agent (in session, after the reviewer approves): architecture-pattern
   fit, general rule over special case, order independence, bounded work, and Decision
   fidelity. Its JSON goes in the PR body.
-- **Claude review in CI** (step 10): an independent review when a PR is marked ready, and
-  `@claude` on issues and PRs.
+- **Claude review in CI** (`claude-review` workflow): an independent review when a PR is
+  marked ready, against `.github/claude-review-prompt.md` (these gates and the rubric-judge
+  criteria). It leaves one sticky comment and one verdict label, `ai-review:approve` or
+  `ai-review:changes`, the record a future auto-merge Decision will weigh. `@claude` on
+  issues and PRs answers the mention. Without the owner's secret, both pass with a notice.
 
 ## Architecture pattern: required
 Every spec step has a `**Pattern:**` line, and every PR has an `## Architecture` section.

@@ -341,7 +341,9 @@ Scenarios:
 - Step 1: workspace skeleton and base CI (#16).
 - Step 2: architecture gates: `xtask arch-check`, `size-check`, `api-units`; strict lint tables in sim, perception and api (#46).
 - Step 3: Gate 1 metrics: `xtask metrics`, `metrics-comment` and `metrics.yml` (coverage, sticky comment, `main` baseline artifact).
+- Step 4: PR lint, Decisions and docs checks: `xtask pr-lint`, `decisions`, `docs`, `glossary` (advisory); `pr-lint.yml`, `docs.yml`; generated `INDEX.md`.
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
 - Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
+- Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).
 - Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)
 - Step 13: mutation testing (`.cargo/mutants.toml`, `mutants` workflow, `ci/mutants/`).

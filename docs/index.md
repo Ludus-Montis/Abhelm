@@ -1,7 +1,7 @@
 # Abhelm documentation
 
 Organised by [Diátaxis](https://diataxis.fr). Every page under `docs/` is reachable from
-here (checked by `xtask docs` from infrastructure step 4).
+here (checked by `cargo xtask docs`).
 
 ## Start here
 - [Pitch](pitch.md): what Abhelm is, its pillars and horizons

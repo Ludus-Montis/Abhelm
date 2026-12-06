@@ -1,0 +1,62 @@
+# PR lint (spec 0003 step 4): the title is a Conventional Commit, the head branch a
+# Conventional Branch, the body's Architecture and Documentation sections are filled
+# (`cargo xtask pr-lint`), and every commit passes `committed` (committed.toml).
+# The title and body are read from the event file, never interpolated into a shell.
+name: pr-lint
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # As in .pre-commit-config.yaml.
+  COMMITTED_VERSION: 1.1.12
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: xtask-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - run: cargo xtask pr-lint "$GITHUB_EVENT_PATH"
+
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      # The PR's own commits, not the merge commit GitHub makes for the run.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cargo/bin/committed
+          key: committed-${{ env.COMMITTED_VERSION }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v committed || cargo +stable install --locked committed --version "$COMMITTED_VERSION"
+      # Each non-merge commit: merging main into a PR branch is how it is brought up to date
+      # (never a force-push), and the squash merge drops those merge commits.
+      - name: committed
+        run: |
+          status=0
+          for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            git log -1 --format=%B "$sha" | committed --commit-file - || { echo "in $sha"; status=1; }
+          done
+          exit "$status"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
