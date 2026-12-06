@@ -7,6 +7,10 @@
 mod api_units;
 mod arch_check;
 mod banned_names;
+mod decisions;
+mod docs_check;
+mod glossary;
+mod pr_lint;
 mod size_check;
 
 use std::fmt::Display;
@@ -19,6 +23,10 @@ Tasks:
   api-units [root]     fail on a bare float public field in abhelm-api (Decision 0009-2)
   arch-check [root]    fail on a crate dependency outside its allow-list (spec 0003 step 2)
   banned-names [root]  fail on an item or file with a generic name (Decision 0009-1)
+  decisions [root] [base]  fail on an edited or deleted Decision, or a stale INDEX.md
+  docs [root]          fail on a broken link in docs/index.md or an orphaned page
+  glossary [root]      report public api/perception name words not in the glossary
+  pr-lint <event.json> fail on a PR title, branch or body that breaks the PR rules
   size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)";
 
 fn main() -> ExitCode {
@@ -36,6 +44,10 @@ fn main() -> ExitCode {
         Some("api-units") => run_api_units(&root),
         Some("arch-check") => run_arch_check(&root),
         Some("banned-names") => run_banned_names(&root),
+        Some("decisions") => decisions::run(&root, args.next().as_deref().map(Path::new)),
+        Some("docs") => docs_check::run(&root),
+        Some("glossary") => glossary::run(&root),
+        Some("pr-lint") => pr_lint::run(&root),
         Some("size-check") => run_size_check(&root),
         Some(task) => {
             eprintln!("unknown task: {task}\n\n{USAGE}");
