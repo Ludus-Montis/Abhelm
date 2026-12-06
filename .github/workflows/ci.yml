@@ -1,5 +1,7 @@
 # The test runner (CLAUDE.md): every PR and every push to main.
 # Spec 0003 step 1; Decisions 0009-3, 0009-4.
+# GitHub-owned actions only, like the repository's other workflows; tools are installed
+# with cargo or pip at pinned versions.
 name: CI
 
 on:
@@ -17,21 +19,29 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  NEXTEST_VERSION: 0.9.152
+  DENY_VERSION: 0.22.3
+  MACHETE_VERSION: 0.10.1
 
 jobs:
   fmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - run: rustup toolchain install
       - run: cargo fmt --all --check
 
   clippy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: clippy-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # clippy's disallowed-names covers bindings; items and files are checked here (#15).
       - run: cargo xtask banned-names
@@ -39,12 +49,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@v2
+      - uses: actions/cache@v4
         with:
-          tool: cargo-nextest
+          path: |
+            ~/.cargo/registry
+            target
+          key: test-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-nextest
+          key: nextest-${{ env.NEXTEST_VERSION }}
+      - run: command -v cargo-nextest || cargo install --locked cargo-nextest --version "$NEXTEST_VERSION"
       - run: cargo nextest run --workspace --locked --no-tests=pass
       - run: cargo test --workspace --doc --locked
 
@@ -53,55 +70,64 @@ jobs:
     env:
       RUSTDOCFLAGS: -D warnings
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: doc-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: cargo doc --workspace --no-deps --document-private-items --locked
 
   deny:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - uses: actions/cache@v4
         with:
-          command: --locked check
+          path: ~/.cargo/bin/cargo-deny
+          key: deny-${{ env.DENY_VERSION }}
+      - run: command -v cargo-deny || cargo install --locked cargo-deny --version "$DENY_VERSION"
+      - run: cargo deny --locked check
 
   machete:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: taiki-e/install-action@v2
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - uses: actions/cache@v4
         with:
-          tool: cargo-machete
+          path: ~/.cargo/bin/cargo-machete
+          key: machete-${{ env.MACHETE_VERSION }}
+      - run: command -v cargo-machete || cargo install --locked cargo-machete --version "$MACHETE_VERSION"
       - run: cargo machete
 
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: crate-ci/typos@v1.53.0
-      - uses: taiki-e/install-action@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          tool: taplo
+          python-version: "3.13"
+      - run: pip install typos==1.53.0 taplo==0.9.3
+      - run: typos
       - run: taplo fmt --check
 
   tooling:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - uses: astral-sh/ruff-action@v3
-        with:
-          args: check
-      - name: Hook unittests
+      - run: pip install ruff==0.17.6 actionlint-py==1.7.12.25
+      - run: ruff check
+      - name: Python unittests
         run: |
           # Each directory holding tests is its own top level (no packages).
           for dir in $(find .claude/hooks ci -name 'test_*.py' -printf '%h\n' 2>/dev/null | sort -u); do
             python -m unittest discover -s "$dir" -p 'test_*.py'
           done
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: actionlint
       - run: actionlint
