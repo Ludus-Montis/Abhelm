@@ -331,4 +331,4 @@ Scenarios:
 - Given the label is absent, then the PR job doesn't run.
 
 ## Built
-<none yet>
+- Step 1: workspace skeleton and base CI (PR pending).

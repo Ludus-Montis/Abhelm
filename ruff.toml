@@ -1,0 +1,6 @@
+# ruff: lint for the Python tooling in .claude/hooks/ and ci/ (Decision 0009-4).
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
