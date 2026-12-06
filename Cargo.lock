@@ -12,9 +12,6 @@ dependencies = [
 [[package]]
 name = "abhelm-content"
 version = "0.1.0"
-dependencies = [
- "abhelm-sim",
-]
 
 [[package]]
 name = "abhelm-glyph"
