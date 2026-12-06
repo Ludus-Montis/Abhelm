@@ -109,6 +109,13 @@ Columns:
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
 
+## Process
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
+| Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
+
 ## Units (Decision 0009-2)
 
 | Term | Meaning | In code | Side | Avoid | Source |
