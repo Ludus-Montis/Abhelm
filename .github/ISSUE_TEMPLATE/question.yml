@@ -1,0 +1,22 @@
+name: Open question or reminder
+description: A design or process question to settle later, or a "remind me when…".
+labels: [needs-triage, question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: Standalone - the next reader has none of the conversation.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options known so far
+  - type: input
+    id: raise
+    attributes:
+      label: Raise when
+      description: The trigger for bringing it back (a spec, a feature, a date, "next design round").
+    validations:
+      required: true
