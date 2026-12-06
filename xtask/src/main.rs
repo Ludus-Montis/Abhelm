@@ -7,6 +7,7 @@
 mod api_units;
 mod arch_check;
 mod banned_names;
+mod metrics;
 mod size_check;
 
 use std::fmt::Display;
@@ -19,12 +20,17 @@ Tasks:
   api-units [root]     fail on a bare float public field in abhelm-api (Decision 0009-2)
   arch-check [root]    fail on a crate dependency outside its allow-list (spec 0003 step 2)
   banned-names [root]  fail on an item or file with a generic name (Decision 0009-1)
+  metrics <run> [--root <dir>] [--baseline <metrics.json>]
+                       Gate 1: compare a run with the main baseline (Decision 0002-9)
+  metrics-comment <comments.json>
+                       print the id of the PR's Gate 1 comment, if there is one
   size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)";
 
 fn main() -> ExitCode {
-    let mut args = std::env::args().skip(1);
-    let task = args.next();
-    let root = args.next().map_or_else(
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let task = arguments.first().cloned();
+    let rest = arguments.get(1..).unwrap_or_default();
+    let root = rest.first().map_or_else(
         || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."),
         PathBuf::from,
     );
@@ -36,6 +42,8 @@ fn main() -> ExitCode {
         Some("api-units") => run_api_units(&root),
         Some("arch-check") => run_arch_check(&root),
         Some("banned-names") => run_banned_names(&root),
+        Some("metrics") => metrics::run(rest),
+        Some("metrics-comment") => metrics::sticky(rest),
         Some("size-check") => run_size_check(&root),
         Some(task) => {
             eprintln!("unknown task: {task}\n\n{USAGE}");
