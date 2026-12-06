@@ -25,22 +25,44 @@ Each step's PR follows `/implement-step`. A gate is trusted only after it has be
 fail: every check step includes a test or fixture that makes it fail for the right reason.
 
 ## Decisions
-Decisions 0002-1 to 0002-20 (`docs/decisions/INDEX.md`).
+Decisions 0002-1 to 0002-20 and 0009-1 to 0009-5 (`docs/decisions/INDEX.md`).
 
 ## Steps
 
 ### Step 1: Workspace skeleton and base CI
 **Needs:** none
-**Touches:** `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `deny.toml`, `.gitignore`, `crates/`, `frontends/`, `xtask/`, `.github/workflows/ci.yml`, `.github/dependabot.yml`
+**Touches:** `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`, `.typos.toml`, `taplo.toml`, `.pre-commit-config.yaml`, `ruff.toml`, `.gitignore`, `crates/`, `frontends/`, `xtask/`, `.github/workflows/ci.yml`, `.github/dependabot.yml`
 **Pattern:** Cargo workspace with layered crates (ports and adapters: `abhelm-api` is the port, frontends are adapters). Alternatives: a single crate with modules (can't enforce the truth/belief split at compile time).
 **Priority:** P0
 **Commit type:** chore
 
 Empty library crates `abhelm-sim`, `abhelm-perception`, `abhelm-api` and `abhelm-content`;
 binary crates `abhelm-glyph` and `abhelm-headless` under `frontends/`; an `xtask` binary.
-Pinned stable toolchain with rustfmt and clippy. `ci.yml` runs fmt, clippy `-D warnings`,
-`cargo nextest run` and `cargo deny check`, with caching. No ECS, content format or engine
+Pinned stable toolchain with rustfmt and clippy. No ECS, content format or engine
 dependency (Decision 0002-14).
+
+Quality baseline (Decisions 0009-1, 0009-3, 0009-4, 0009-5):
+- Workspace `[lints]`, inherited by every crate (`[lints] workspace = true`):
+  `unsafe_code = "forbid"`, and `clippy::pedantic` at warn with a commented allow-list.
+- `clippy.toml`: `disallowed-names` (the glossary's banned list) and the test allowances
+  (`allow-unwrap-in-tests`, `allow-expect-in-tests`, `allow-panic-in-tests`,
+  `allow-indexing-slicing-in-tests`).
+- `[profile.release] overflow-checks = true`.
+- `ci.yml`, every cargo call `--locked`, with caching:
+  - fmt
+  - clippy `-D warnings`
+  - `cargo nextest run`
+  - `cargo test --doc`
+  - `RUSTDOCFLAGS=-D warnings cargo doc --no-deps`
+  - `cargo deny check`, `cargo machete`
+  - `typos`, `taplo fmt --check`
+  - a `tooling` job: `ruff check` plus the unittests for `.claude/hooks/` (and `ci/` once
+    it exists), and `actionlint`
+- `.pre-commit-config.yaml`:
+  - on pre-commit: fmt, clippy, typos, taplo, ruff, and the hook unittests when
+    `.claude/hooks/` changes
+  - on commit-msg: `committed` and a branch-name check
+  - the environment setup script already runs `pre-commit install` once this file exists
 
 Scenarios:
 - Given the workspace, when CI runs on a PR, then fmt, clippy, nextest and deny all run and
@@ -49,13 +71,20 @@ Scenarios:
   throwaway commit, then reverted.)
 - Given `abhelm-glyph`, when its dependencies are listed, then it depends on `abhelm-api`
   and not on `abhelm-sim`.
+- Given a function named `helper` or an `unsafe` block in any crate, when clippy runs, then
+  it fails. (Throwaway commits, then reverted.)
+- Given a misspelt word in a doc comment, when typos runs, then it fails.
+- Given a broken intra-doc link, when the doc job runs, then it fails.
+- Given an unused dependency, when machete runs, then it fails.
+- Given a staged `.rs` file with bad formatting, when committing locally, then pre-commit
+  stops the commit.
 
 Done when: CI green; one smoke test per crate. Then propose a cloud environment setup
 script for the toolchain (environment tools).
 
 ### Step 2: Architecture gates
 **Needs:** step 1
-**Touches:** `xtask/src/arch_check.rs`, `xtask/src/size_check.rs`, `xtask/tests/`, `clippy.toml`, `crates/*/src/lib.rs` (lint attributes), `.github/workflows/ci.yml`
+**Touches:** `xtask/src/arch_check.rs`, `xtask/src/size_check.rs`, `xtask/src/api_units.rs`, `xtask/tests/`, `clippy.toml`, `crates/*/Cargo.toml` (lint tables), `.github/workflows/ci.yml`
 **Pattern:** Fitness functions (architecture rules as executable checks), with the dependency allow-list as a data table in the xtask. Alternatives: cargo-deny bans (can't express per-crate allow-lists); review only.
 **Priority:** P0
 **Commit type:** chore
@@ -66,6 +95,16 @@ per the design in 08). `clippy.toml` sets `disallowed-types` (std HashMap and Ha
 `too-many-lines-threshold = 40`, applied as deny in the sim, perception and api crates.
 `xtask size-check` fails on a file over 300 lines in those crates.
 
+The panic policy (Decision 0009-3) applies to the same three crates, in their lint
+tables:
+- deny `unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
+  `dbg_macro`, `print_stdout`, `print_stderr` and `float_cmp`
+- warn `allow_attributes`, so exemptions use `#[expect(…, reason)]`
+- `missing_docs` denied in `abhelm-api`
+
+`xtask api-units` (Decision 0009-2) fails on a public field of type `f32`/`f64` in
+`abhelm-api`. It parses the crate with `syn`.
+
 Scenarios:
 - Given a fixture workspace where a frontend depends on `abhelm-sim`, when arch-check runs,
   then it fails and names the edge.
@@ -73,7 +112,12 @@ Scenarios:
 - Given a 301-line file in `abhelm-sim`, when size-check runs, then it fails; in a frontend,
   it only reports.
 
-Done when: `xtask/tests/` holds the three fixtures, red then green.
+- Given `.unwrap()` in non-test code in `abhelm-sim`, when clippy runs, then it fails; in a
+  `#[test]`, it passes.
+- Given `pub depth: f32` on an `abhelm-api` struct, when api-units runs, then it fails;
+  `pub depth: Metres` passes.
+
+Done when: `xtask/tests/` holds the fixtures, red then green.
 
 ### Step 3: Coverage and Gate 1 metrics
 **Needs:** step 1
@@ -98,7 +142,7 @@ Scenarios:
 
 ### Step 4: PR lint, Decisions and docs checks
 **Needs:** step 1
-**Touches:** `xtask/src/decisions.rs`, `xtask/src/docs_check.rs`, `xtask/tests/`, `.github/workflows/pr-lint.yml`, `.github/workflows/docs.yml`, `docs/decisions/INDEX.md`, `committed.toml`
+**Touches:** `xtask/src/decisions.rs`, `xtask/src/docs_check.rs`, `xtask/src/glossary.rs`, `xtask/tests/`, `.github/workflows/pr-lint.yml`, `.github/workflows/docs.yml`, `docs/decisions/INDEX.md`, `committed.toml`
 **Pattern:** Fitness functions again, with the PR body parsed as a document of required sections. Alternatives: a commitlint Node toolchain (adds Node for one check).
 **Priority:** P1
 **Commit type:** chore
@@ -109,6 +153,10 @@ sections are filled (the template's placeholder text counts as empty). `xtask de
 fails when a diff edits an existing Decision beyond rule 4 of `docs/decisions/README.md`,
 or deletes one, and regenerates `INDEX.md`, failing when it differs. `xtask docs` checks that
 `docs/index.md` links resolve and that no page under `docs/` is orphaned.
+`xtask glossary` (Decision 0009-1, advisory) lists the public items of `abhelm-api` and
+`abhelm-perception` whose name words don't appear in `docs/reference/glossary.md`'s terms
+or "In code" column. It reports them in the job summary and a PR comment, and doesn't fail
+the build.
 
 Scenarios:
 - Given a PR titled "Update stuff", when pr-lint runs, then it fails.
@@ -116,6 +164,9 @@ Scenarios:
 - Given a diff that changes the Rationale of Decision 0002-3, when decisions runs, then it
   fails; given one that adds only a `> Superseded by` line, it passes.
 - Given a new Decision not in INDEX.md, then it fails and prints the expected line.
+- Given a new public type `CreatureManager` in `abhelm-api`, when glossary runs, then it
+  reports `Manager` as not in the glossary (and clippy's disallowed names don't catch
+  compound names, which is why this check exists).
 
 ### Step 5: GitHub sync and Project status
 **Needs:** none
@@ -258,6 +309,26 @@ pipeline into a Playtests tab, each with its report (what it learned, where it g
 Scenarios:
 - Given a recorded playtest script, when capture runs, then its clip and report appear on
   the Playtests tab.
+
+### Step 13: Mutation testing
+**Needs:** step 1
+**Touches:** `.github/workflows/mutants.yml`, `.cargo/mutants.toml`
+**Pattern:** Scheduled advisory job with a sticky PR comment (same shape as Gate 1). Alternatives: per-PR blocking (too slow), local only (forgotten).
+**Priority:** P2
+**Commit type:** chore
+
+`cargo-mutants` runs on the sim, perception and api crates (Decision 0009-4):
+- **nightly** on `main`: the whole of those crates, with results kept for the Metrics tab
+- **on a PR labelled `mutants`**: only changed code (`--in-diff`), with one sticky comment
+  (`<!-- mutants -->`) listing missed mutants by file and line
+
+It is advisory: it never fails a PR. A missed mutant is a test that runs code without
+asserting on its result. The comment says so, and links the line.
+
+Scenarios:
+- Given a function whose result no test asserts, when mutants runs on its PR, then the
+  comment lists the surviving mutant.
+- Given the label is absent, then the PR job doesn't run.
 
 ## Built
 <none yet>
