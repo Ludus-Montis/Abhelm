@@ -188,9 +188,9 @@ Scenarios:
 - Given no App secret, when project-status runs, then it passes with a notice.
 
 ### Step 6: Headless scenario runner and run harness
-**Needs:** step 1, design round 1 (issue #4)
+**Needs:** step 1, spec 0004 steps 6 and 7 (design round 1, issue #4)
 **Touches:** `frontends/abhelm-headless/`, `crates/abhelm-api/src/`, `scenarios/`, `tests/`
-**Pattern:** Decided with design round 1: expected command pattern for inputs, plus a pure step function `(state, commands, seed) → state`.
+**Pattern:** Expected command pattern plus a step function `(state, commands) → state` with the seed in the state, as built by spec 0004 steps 6–7 (Decisions 0004-5, 0004-8). Alternatives: in Decision 0004-5.
 **Priority:** P0 once design round 1 is done
 **Commit type:** feat
 

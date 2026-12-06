@@ -137,8 +137,7 @@ result. That's needed for:
 - Replays, bug reproduction, and headless automated testing.
 
 ## Open questions
-- Is the tick length 0.1 s? (Recommended; there's no cost to fine ticks with an
-  event scheduler.)
+- ~~Is the tick length 0.1 s?~~ Settled: 1 ms, content in seconds (Decision 0004-3).
 - Typical action durations need a first-pass table.
 - What are the default interrupt rules in continuous mode?
 - What does a timed prompt do when several enemies attack at once? (The notes say
