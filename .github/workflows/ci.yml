@@ -1,7 +1,8 @@
 # The test runner (CLAUDE.md): every PR and every push to main.
 # Spec 0003 step 1; Decisions 0009-3, 0009-4.
-# Every action is pinned to a full commit SHA, its release tag in the comment; dependabot
-# proposes updates. The organisation allowlists the non-GitHub actions used here.
+# GitHub-owned actions only, each pinned to a full commit SHA (its release tag in the
+# comment; dependabot proposes updates). Tools are installed with cargo or pip at
+# pinned versions.
 name: CI
 
 on:
@@ -18,7 +19,12 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # No global RUSTFLAGS: clippy's -D warnings already denies compiler warnings.
+  # No global RUSTFLAGS: it would also apply to `cargo install` of the tools below.
+  # clippy's -D warnings already denies compiler warnings. The tools build on the latest
+  # stable (`cargo +stable install`): they may need a newer compiler than the pinned one.
+  NEXTEST_VERSION: 0.9.152
+  DENY_VERSION: 0.22.3
+  MACHETE_VERSION: 0.10.1
 
 jobs:
   fmt:
@@ -33,7 +39,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: clippy-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # clippy's disallowed-names covers bindings; items and files are checked here (#15).
       - run: cargo xtask banned-names
@@ -43,10 +54,18 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          tool: cargo-nextest@0.9.152
+          path: |
+            ~/.cargo/registry
+            target
+          key: test-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cargo/bin/cargo-nextest
+          key: nextest-${{ env.NEXTEST_VERSION }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
       - run: cargo nextest run --workspace --locked --no-tests=pass
       - run: cargo test --workspace --doc --locked
 
@@ -57,34 +76,49 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: doc-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: cargo doc --workspace --no-deps --document-private-items --locked
 
   deny:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      - run: rustup toolchain install
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          command: --locked check
+          path: ~/.cargo/bin/cargo-deny
+          key: deny-${{ env.DENY_VERSION }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-deny || cargo +stable install --locked cargo-deny --version "$DENY_VERSION"
+      - run: cargo deny --locked check
 
   machete:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - run: rustup toolchain install
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          tool: cargo-machete@0.10.1
+          path: ~/.cargo/bin/cargo-machete
+          key: machete-${{ env.MACHETE_VERSION }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-machete || cargo +stable install --locked cargo-machete --version "$MACHETE_VERSION"
       - run: cargo machete
 
   hygiene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
-          tool: taplo@0.10.0
+          python-version: "3.13"
+      - run: pip install typos==1.53.0 taplo==0.9.3
+      - run: typos
       - run: taplo fmt --check
 
   tooling:
@@ -94,16 +128,12 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
-      - uses: astral-sh/ruff-action@4919ec5cf1f49eff0871dbcea0da843445b837e6 # v3.6.1
-        with:
-          args: check
+      - run: pip install ruff==0.17.6 actionlint-py==1.7.12.25
+      - run: ruff check
       - name: Python unittests
         run: |
           # Each directory holding tests is its own top level (no packages).
           for dir in $(find .claude/hooks ci -name 'test_*.py' -printf '%h\n' 2>/dev/null | sort -u); do
             python -m unittest discover -s "$dir" -p 'test_*.py'
           done
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
-        with:
-          tool: actionlint@1.7.12
       - run: actionlint
