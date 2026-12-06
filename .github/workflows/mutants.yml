@@ -40,6 +40,7 @@ jobs:
             ~/.cargo/bin/cargo-mutants
             ~/.cargo/bin/cargo-nextest
           key: mutants-tools-${{ env.MUTANTS_VERSION }}-${{ env.NEXTEST_VERSION }}
+      # The tools build on the latest stable (they may need a newer compiler than the pinned one).
       - run: rustup toolchain install stable --profile minimal
       - run: command -v cargo-mutants || cargo +stable install --locked cargo-mutants --version "$MUTANTS_VERSION"
       - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
@@ -85,6 +86,7 @@ jobs:
             ~/.cargo/bin/cargo-mutants
             ~/.cargo/bin/cargo-nextest
           key: mutants-tools-${{ env.MUTANTS_VERSION }}-${{ env.NEXTEST_VERSION }}
+      # The tools build on the latest stable (they may need a newer compiler than the pinned one).
       - run: rustup toolchain install stable --profile minimal
       - run: command -v cargo-mutants || cargo +stable install --locked cargo-mutants --version "$MUTANTS_VERSION"
       - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"

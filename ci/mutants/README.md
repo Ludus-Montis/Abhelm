@@ -12,7 +12,8 @@ that code without asserting on its result. Advisory: it never fails a PR.
 Which crates: `examine_globs` in `.cargo/mutants.toml`. The workflow:
 `.github/workflows/mutants.yml`. The comment: `mutants_report.py` reads
 `mutants.out/outcomes.json` (as cargo-mutants 27.1 writes it). Adding the label starts a
-run; each push while it is on starts another, which edits the same comment.
+run; each push while it is on starts another, which edits the same comment. A PR from a
+fork gets no comment: its token can't write to the PR.
 
 Tests: `python3 -m unittest discover -s ci/mutants -p "test_*.py"`.
 
