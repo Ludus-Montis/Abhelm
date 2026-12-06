@@ -13,7 +13,7 @@ SPEC = """# Spec 0003: Project infrastructure
 ## Steps
 ### Step 5: GitHub sync and Project status
 **Needs:** none
-**Priority:** P1
+**Priority:** P3
 **Commit type:** chore
 
 ### Step 11: Priority sync
@@ -60,7 +60,7 @@ class PrioritySyncTest(unittest.TestCase):
         self.assertEqual(client.labels[21], ["implementation", "priority:p1"])
         step_11 = text.split("### Step 11")[1]
         self.assertIn("**Priority:** P1", step_11)
-        self.assertIn("**Priority:** P1", text.split("### Step 11")[0])
+        self.assertIn("**Priority:** P3", text.split("### Step 11")[0])
 
     def test_second_run_changes_nothing(self):
         items = [step_item(21, "0003-11", "P1", labels=["priority:p1"])]
