@@ -35,3 +35,6 @@ print_stderr = "deny"
 float_cmp = "deny"
 # Exemptions use `#[expect(…, reason = "…")]`, which fails once it is no longer needed.
 allow_attributes = "warn"
+
+[dev-dependencies]
+proptest = "1.12.0"

@@ -2,3 +2,5 @@
 //!
 //! Empty until design round 1 (#4) settles the core tech (Decision 0002-14). Sim code
 //! follows `docs/process/sim-rules.md`.
+
+pub mod random;

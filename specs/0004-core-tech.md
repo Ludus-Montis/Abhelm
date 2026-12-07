@@ -357,3 +357,4 @@ Done when: `tests/core_tech_showcase.rs` goes red to green, and the showcase cap
 the scenario.
 
 ## Built
+- Step 3: keyed random draws: `abhelm_sim::random` (`RngStream`, `draw`, `draw_unit`, `draw_range`), SplitMix64 mixing pinned by a known-answer test.
