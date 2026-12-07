@@ -30,11 +30,12 @@ Columns:
 | Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` (proposed) | truth | roll, rand | 0004-6 |
 | Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
 | Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
-| World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` (proposed) | truth | registry, store, ECS | 0004-1 |
-| Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` (proposed) | truth | handle, key, index | 0004-1 |
-| Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound (proposed) | truth | property, attribute (traits are data, not components) | 0004-1 |
-| Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (proposed) | truth | action request, delta | 0004-2 |
-| Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `apply` in `resolution` (proposed) | truth | update, tick (a tick is time) | 0004-2 |
+| World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` | truth | registry, store, ECS | 0004-1 |
+| Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` | truth | handle, key, index | 0004-1 |
+| Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound; `ComponentRef` (a borrow from `World::get`) | truth | property, attribute (traits are data, not components) | 0004-1 |
+| Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (the type parameter of `resolution::gather`; each rule names its own, e.g. `Move`) | truth | action request, delta | 0004-2 |
+| Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `gather_then_apply` in `resolution`; a rule's `apply` closure | truth | update, tick (a tick is time) | 0004-2 |
+| Actor | An entity that takes actions on the clock; a resolution batch is a set of actors | `actor`, `actors` | truth | agent, unit, mover | 03, 0004-2 |
 | Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition` (proposed) | n/a | breakpoint | 0004-5 |
 | Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (proposed) | n/a | input log, macro | 0004-5 |
 | Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` (proposed) | truth | log line | 0004-8 |

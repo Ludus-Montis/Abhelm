@@ -5,7 +5,8 @@
 //! `abhelm-api` is the port, and frontends see only the port (Decision 0002-1,
 //! `docs/design/08-architecture-implications.md`). Every dependency kind counts, dev and
 //! build included: a frontend's tests must not see truth either. External crates are
-//! cargo-deny's concern.
+//! cargo-deny's concern, except the few confined to one crate below (the storage library
+//! stays behind its facade, Decision 0004-1).
 
 use std::path::Path;
 use std::process::Command;
@@ -13,13 +14,16 @@ use std::process::Command;
 use serde_json::Value;
 
 /// The workspace crates each named crate may depend on.
-const ALLOW_LIST: [(&str, &[&str]); 5] = [
-    ("abhelm-sim", &[]),
+const ALLOW_LIST: [(&str, &[&str]); 6] = [
+    ("abhelm-storage", &[]),
+    ("abhelm-sim", &["abhelm-storage"]),
     ("abhelm-content", &[]),
     ("abhelm-perception", &["abhelm-sim"]),
     ("abhelm-api", &["abhelm-perception"]),
     ("xtask", &[]),
 ];
+/// External crates only the named workspace crates may depend on.
+const CONFINED: [(&str, &[&str]); 1] = [("hecs", &["abhelm-storage"])];
 /// The directory whose crates are frontends.
 const FRONTENDS: &str = "frontends";
 /// The workspace crates a frontend may depend on.
@@ -33,6 +37,12 @@ pub enum Violation {
         from: String,
         to: String,
         allowed: &'static [&'static str],
+    },
+    /// `from` depends on `to`, an external crate confined to `owners`.
+    Confined {
+        from: String,
+        to: String,
+        owners: &'static [&'static str],
     },
     /// A crate that is neither in the allow-list table nor a frontend.
     Unlisted { name: String },
@@ -58,6 +68,15 @@ pub fn check(root: &Path) -> Result<Vec<Violation>, String> {
             continue;
         };
         for dependency in &member.dependencies {
+            if let Some(owners) = confined_to(dependency)
+                && !owners.contains(&member.name.as_str())
+            {
+                violations.push(Violation::Confined {
+                    from: member.name.clone(),
+                    to: dependency.clone(),
+                    owners,
+                });
+            }
             if names.contains(&dependency.as_str()) && !allowed.contains(&dependency.as_str()) {
                 violations.push(Violation::Edge {
                     from: member.name.clone(),
@@ -70,6 +89,13 @@ pub fn check(root: &Path) -> Result<Vec<Violation>, String> {
     violations.sort();
     violations.dedup();
     Ok(violations)
+}
+
+fn confined_to(dependency: &str) -> Option<&'static [&'static str]> {
+    CONFINED
+        .iter()
+        .find(|(name, _)| *name == dependency)
+        .map(|(_, owners)| *owners)
 }
 
 fn allow_list(member: &Member) -> Option<&'static [&'static str]> {

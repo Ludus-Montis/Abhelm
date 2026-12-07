@@ -357,3 +357,4 @@ Done when: `tests/core_tech_showcase.rs` goes red to green, and the showcase cap
 the scenario.
 
 ## Built
+- Step 1: storage facade (`abhelm-storage`: `World`, `EntityId`, `Component`) and gather/apply resolution (`abhelm-sim::resolution`); arch-check confines `hecs` to `abhelm-storage`.

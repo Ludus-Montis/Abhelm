@@ -22,7 +22,8 @@ cargo xtask                    # project tasks and checks
 pre-commit install             # local checks on commit (Decision 0009-5)
 ```
 
-Layout: `crates/` holds the simulation (`abhelm-sim`), perception, the frontend port
+Layout: `crates/` holds the simulation (`abhelm-sim`), its storage facade (`abhelm-storage`,
+the only crate that may name the storage library), perception, the frontend port
 (`abhelm-api`) and content; `frontends/` holds the binaries, which depend on `abhelm-api`
 only (`cargo xtask arch-check` enforces the layering); `xtask/` holds the project's checks. CI (`.github/workflows/ci.yml`) runs the tests;
 `.github/workflows/metrics.yml` posts the Gate 1 metrics on each PR (`cargo xtask metrics`).
