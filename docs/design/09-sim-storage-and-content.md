@@ -1,8 +1,8 @@
 # 09 — Sim Storage & Content
 
 **Status:** Decided in design round 1 (issue #4): storage is hecs behind the
-`abhelm-storage` facade (Decision 0004-1); content is strict JSON with a generated schema,
-templates and traits (Decision 0004-7); the tick is 1 ms (Decision 0004-3). Simulation
+`abhelm-storage` facade (Decision 0004-1); content is strict JSON with a generated schema
+and traits (Decision 0004-7), composed by reference with no templates (Decision 0078-1); the tick is 1 ms (Decision 0004-3). Simulation
 granularity is open in #18. This doc keeps the options and the limits each accepts.
 
 ## What "storage" decides
@@ -117,8 +117,10 @@ Rules join the stores they need through the facade.
 - **Authors:** the owner by hand, AI agents, generators and a designer tool (as Breach's
   designer), and modders later. So the format must be strict, directly serializable, and
   validated with precise errors.
-- **Reuse:** templates with overrides (`Grey wolf ← Canine ← Beast`), plus traits added and
-  removed as data (`fiendish` confers `fire affinity 2` and `fire natural attacks`).
+- **Reuse:** by reference, not inheritance (Decision 0078-1). Templates with overrides
+  (`Grey wolf ← Canine ← Beast`) were the first choice and were superseded. Traits are
+  added and removed as data (`fiendish` confers `fire affinity 2` and `fire natural
+  attacks`), and anatomy is reused through body plans (Decision 0078-3).
 - **Format options:** JSON (native to a web designer and JSON Schema; noisy by hand), RON
   (Rust-native enums, pleasant by hand; no schema ecosystem, and a designer needs a
   converter), TOML (familiar; poor for nested graphs such as body plans).

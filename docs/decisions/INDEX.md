@@ -32,7 +32,7 @@ run the task and copy the index it prints.
 | [0004-4](0004-4-quantities-f64-newtypes.md) | Physical quantities are f64 newtypes; time is integer ticks | accepted |
 | [0004-5](0004-5-sim-entry-contract.md) | The sim entry contract: seed in state, advance in place | accepted |
 | [0004-6](0004-6-keyed-random-draws.md) | Random numbers are keyed draws, not stateful streams | accepted |
-| [0004-7](0004-7-content-json-schema-templates-traits.md) | Content is strict JSON with a generated schema, templates and traits | accepted |
+| [0004-7](0004-7-content-json-schema-templates-traits.md) | Content is strict JSON with a generated schema, templates and traits | superseded |
 | [0004-8](0004-8-event-log-and-snapshots.md) | A typed event log and versioned JSON snapshots | accepted |
 | [0009-1](0009-1-project-glossary.md) | A shared project glossary governs names | accepted |
 | [0009-2](0009-2-units-in-types.md) | Physical quantities are types, not suffixed floats | accepted |
@@ -42,3 +42,6 @@ run the task and copy the index it prints.
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
 | [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | accepted |
 | [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | accepted |
+| [0078-1](0078-1-content-composes-by-reference.md) | Content composes by reference, with no template inheritance | accepted |
+| [0078-2](0078-2-traits-on-any-holder.md) | Traits are listed on any holder, expanded at spawn, and queried both ways | accepted |
+| [0078-3](0078-3-body-plans-copied-forms-derived.md) | A body plan is a starting graph; forms are derived, not stored | accepted |
