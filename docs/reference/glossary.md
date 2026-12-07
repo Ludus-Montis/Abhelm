@@ -141,6 +141,13 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
+| Content file | One JSON file under `content/`: a section per kind of entry, each mapping ids to entries | `ContentFile` | n/a | asset, data file | 0004-7 |
+| Raw content | Content as deserialised, before references are resolved and fields checked | `RawContent`, `RawCreature` (`raw`) | n/a | unparsed data | 0004-7 |
+| Sourced entry | A content entry together with the file it is defined in | `Sourced<T>` | n/a | located, tagged | 0004-7 |
+| Content error | One load error with its file and JSON path; a load collects them all | `ContentError`, `ContentErrorKind`, `ContentErrors` | n/a | validation failure | 0004-7 |
+| JSON path | Where in a content file something is, as `$.creatures.grey_wolf.wind_up` | `JsonPath` | n/a | pointer, location | 0004-7 |
+| Dangling reference | A reference to an entry id that doesn't exist; a load error | `ContentErrorKind::DanglingReference` | n/a | broken link | 0004-7 |
+| Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
 | Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
 | Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
@@ -148,7 +155,7 @@ Columns:
 | Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
 | Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
-| Checked content | Content after references are resolved and checked; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
+| Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
