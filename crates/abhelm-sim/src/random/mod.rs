@@ -46,6 +46,8 @@ pub fn draw_range(
     range: Range<u64>,
 ) -> Option<u64> {
     let len = range.end.checked_sub(range.start).filter(|len| *len > 0)?;
+    // `scaled >> 64` is below `len`, so the conversion and the addition never fail; the
+    // checked forms only keep the panic lints quiet.
     let scaled = u128::from(draw(seed, stream, tick, salt)) * u128::from(len);
     let offset = u64::try_from(scaled >> 64).ok()?;
     range.start.checked_add(offset)
