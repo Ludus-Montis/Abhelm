@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/content-file.schema.json",
   "creatures": {
     "beast": {
       "description": "A beast.",

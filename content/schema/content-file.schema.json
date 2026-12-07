@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "CreatureId": {
+      "description": "A creature entry's id, the key it is listed under in `creatures`.",
+      "type": "string"
+    },
+    "RawCreature": {
+      "additionalProperties": false,
+      "description": "A creature entry as authored. Every field may be left to its `parent` template.",
+      "properties": {
+        "description": {
+          "default": null,
+          "description": "A line describing the creature.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The template this entry inherits from, if any."
+        },
+        "recovery": {
+          "description": "The recovery after the creature's action.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "wind_up": {
+          "description": "The wind-up of the creature's action.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One content file's shape: a section per kind of entry.",
+  "properties": {
+    "$schema": {
+      "default": null,
+      "description": "The schema this file is written against, for editors; the loader ignores it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "creatures": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RawCreature"
+      },
+      "description": "The creature entries, by id.",
+      "type": "object"
+    }
+  },
+  "title": "Content file",
+  "type": "object"
+}

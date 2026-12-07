@@ -19,7 +19,7 @@ const ALLOW_LIST: [(&str, &[&str]); 6] = [
     ("abhelm-content", &["abhelm-quantities"]),
     ("abhelm-perception", &["abhelm-sim"]),
     ("abhelm-api", &["abhelm-perception", "abhelm-quantities"]),
-    ("xtask", &[]),
+    ("xtask", &["abhelm-content"]),
 ];
 /// The directory whose crates are frontends.
 const FRONTENDS: &str = "frontends";

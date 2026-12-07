@@ -150,7 +150,7 @@ Columns:
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
 | Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
 | Checked content | Content after flattening and checks; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
-| Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
+| Content schema | The JSON Schema generated from the content types; content files name it in `$schema` | `content/schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
 

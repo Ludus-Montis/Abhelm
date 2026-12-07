@@ -14,6 +14,7 @@ mod error;
 mod file;
 pub mod flatten;
 pub mod raw;
+pub mod schema;
 
 pub use checked::{CheckedContent, CheckedCreature};
 pub use error::{ContentError, ContentErrorKind, ContentErrors, JsonPath};
