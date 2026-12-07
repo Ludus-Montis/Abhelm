@@ -137,3 +137,25 @@ fn reversed_file_order_gives_equal_checked_content() {
     assert_eq!(load(&files), load(&reversed));
     assert!(load(&files).is_ok());
 }
+
+#[test]
+fn reversed_file_order_gives_equal_errors() {
+    let files = vec![
+        file(
+            "content/creatures/a.json",
+            r#"{ "creatures": { "a": { "parent": "b", "description": "x", "wind_up": 1.0, "recovery": 1.0 } } }"#,
+        ),
+        file(
+            "content/creatures/b.json",
+            r#"{ "creatures": { "b": { "parent": "a" }, "c": { "parent": "missing" } } }"#,
+        ),
+        file(
+            "content/creatures/z.json",
+            r#"{ "creatures": { "a": { "description": "duplicate" } } }"#,
+        ),
+    ];
+    let mut reversed = files.clone();
+    reversed.reverse();
+
+    assert_eq!(errors_of(&files), errors_of(&reversed));
+}

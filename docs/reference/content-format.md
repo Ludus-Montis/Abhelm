@@ -45,3 +45,7 @@ flattened.
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
 each with its file and JSON path (`content/creatures/a.json $.creatures.beast.colour: …`).
 The result doesn't depend on the order the files are given in.
+
+A file that fails to parse contributes no entries. An entry elsewhere that names one of its
+entries as `parent` is then reported as a dangling reference too, so fix malformed files
+first.
