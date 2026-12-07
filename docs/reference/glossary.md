@@ -141,6 +141,16 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
+| Content entry | One authored record in a content section (a creature, a trait); has an entry id and an entry key. Not a live sim entity | `*Entry`, `Raw*`/`Checked*` types (proposed) | n/a | entity (a live sim thing), record, definition, item (a game thing) | 0088-1 |
+| Entry id | A content entry's identity: a random v4 UUID minted once by `cargo xtask content new` and stored as `"id"`; every reference is written as one | `EntryId`, `*Id` wrapping `Uuid` (proposed), `"id"` | n/a | guid, handle, entity id (a live entity) | 0088-1 |
+| Entry key | A content entry's readable name (`grey_wolf`), its map key in its section; unique within its namespace | `EntryKey` (proposed) | n/a | id, slug, name (display) | 0088-1 |
+| Namespace | The name of a package (`base`); prefixes its entry keys | `Namespace` (proposed), `"namespace"` | n/a | prefix, scope, mod id | 0088-2 |
+| Namespaced key | `namespace:entry key` (`base:grey_wolf`); derived, never written in an entry; used in errors, `explain`, `content id` and locale files | `NamespacedKey` (proposed) | n/a | full id, qualified id | 0088-1 |
+| Package | A folder of content under `content/<namespace>/` with a manifest; `base` ships the game, mods are packages | `Package` (proposed), `content/<ns>/` | n/a | mod (a package not shipped with the game), plugin, bundle, pack | 0088-2 |
+| Package manifest | A package's `package.json`: `namespace`, `version`, `depends_on`; load order is derived from it | `PackageManifest` (proposed) | n/a | load order list, mod info | 0088-2 |
+| Override | A package's whole replacement of a dependency's entry, written in its `overrides` section by entry id; keeps the target's entry id and key | `overrides` section, `Override` (proposed) | n/a | patch, shadow, replace (as nouns) | 0088-2 |
+| Shadowed definition | A definition of an entry that an override replaced; listed by `explain` | (in `Provenance`, proposed) | n/a | hidden, overwritten | 0088-2 |
+| Display name | An entry's truth-side name in a locale file (`base:grey_wolf.name`); never what a character perceives a thing as | `DisplayNames` (proposed), `content/<ns>/locale/<lang>.json` | truth | label, title; perceived name (belief, #79) | 0088-3 |
 | Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
 | Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |

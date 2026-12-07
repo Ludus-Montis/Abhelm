@@ -121,6 +121,10 @@ Rules join the stores they need through the facade.
   (`Grey wolf ← Canine ← Beast`) were the first choice and were superseded. Traits are
   added and removed as data (`fiendish` confers `fire affinity 2` and `fire natural
   attacks`), and anatomy is reused through body plans (Decision 0078-3).
+- **Identity:** each entry has a minted UUID entry id, written in every reference, and a
+  readable entry key, unique within its package's namespace (`base:grey_wolf`). Packages
+  declare their dependencies, which give the load order, and may override a dependency's
+  entry only whole. Display names live in locale files (Decisions 0088-1 to 0088-3).
 - **Format options:** JSON (native to a web designer and JSON Schema; noisy by hand), RON
   (Rust-native enums, pleasant by hand; no schema ecosystem, and a designer needs a
   converter), TOML (familiar; poor for nested graphs such as body plans).
