@@ -37,8 +37,9 @@ Every key is required.
 
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).
-2. **Checked:** references resolved, every required field present, seconds converted to
-   ticks (`Ticks::try_from_seconds`).
+2. **Checked:** every required field present, seconds converted to ticks
+   (`Ticks::try_from_seconds`). References are resolved here too once an entry holds one
+   (traits, from spec 0004 step 9); a creature holds none yet.
 
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
 each with its file and JSON path (`content/creatures/a.json $.creatures.wolf.colour: …`).
