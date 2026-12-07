@@ -97,7 +97,7 @@ Only the owner:
 - authorises or supersedes a Decision
 - closes an issue directly (a PR closes one with `Closes #N` when the owner merges it)
 - changes repository settings, rulesets, secrets, labels or milestones (labels and
-  milestones are `github-sync`'s job)
+  milestones are `github-sync`'s job; a PR's own are `pr-filing`'s, Decision 0071-1)
 - starts fully auto mode, and changes a cascade's standing rules
 
 `.claude/hooks/guard_gh_api.py` and the deny list in `.claude/settings.json` enforce the

@@ -7,6 +7,8 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # Dependabot's token can't write labels, so pr-filing needs them set here (Decision 0071-1).
+    labels: [chore, area:infra]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -14,3 +16,5 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # Dependabot's token can't write labels, so pr-filing needs them set here (Decision 0071-1).
+    labels: [chore, area:infra]

@@ -1,6 +1,6 @@
 """The small REST client sync.py and priority_sync.py use (ported from Breach): list and
 create labels, milestones and issues, close and comment on an issue, add a sub-issue, add
-and remove an issue's labels, list a PR's changed files; nothing more."""
+and remove an issue's labels, set its milestone, list a PR's changed files; nothing more."""
 
 import json
 import re
@@ -53,9 +53,7 @@ class GitHubClient:
         return {m["title"]: m["number"] for m in self._list("milestones?state=all")}
 
     def create_milestone(self, title):
-        return self._request("POST", f"{self.base}/milestones", {"title": title})[0][
-            "number"
-        ]
+        return self._request("POST", f"{self.base}/milestones", {"title": title})[0]["number"]
 
     def list_issue_records(self):
         """Every issue (not PR), open or closed, once."""
@@ -93,9 +91,7 @@ class GitHubClient:
 
     def add_sub_issue(self, parent, child):
         if child not in self._ids:
-            self._ids[child] = self._request("GET", f"{self.base}/issues/{child}")[0][
-                "id"
-            ]
+            self._ids[child] = self._request("GET", f"{self.base}/issues/{child}")[0]["id"]
         self._request(
             "POST",
             f"{self.base}/issues/{parent}/sub_issues",
@@ -103,9 +99,7 @@ class GitHubClient:
         )
 
     def add_labels(self, number, names):
-        self._request(
-            "POST", f"{self.base}/issues/{number}/labels", {"labels": list(names)}
-        )
+        self._request("POST", f"{self.base}/issues/{number}/labels", {"labels": list(names)})
 
     def remove_label(self, number, name):
         self._request(
@@ -113,8 +107,10 @@ class GitHubClient:
             f"{self.base}/issues/{number}/labels/{urllib.parse.quote(name, safe='')}",
         )
 
+    def set_milestone(self, number, milestone):
+        """An issue's or a PR's milestone, by milestone number."""
+        self._request("PATCH", f"{self.base}/issues/{number}", {"milestone": milestone})
+
     def pull_files(self, number):
         """(filename, patch) per changed file; patch is None for a binary or huge diff."""
-        return [
-            (f["filename"], f.get("patch")) for f in self._list(f"pulls/{number}/files")
-        ]
+        return [(f["filename"], f.get("patch")) for f in self._list(f"pulls/{number}/files")]
