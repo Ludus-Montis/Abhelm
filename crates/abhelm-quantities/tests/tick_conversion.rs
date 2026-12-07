@@ -53,3 +53,17 @@ proptest! {
         prop_assert!(end >= Tick(start));
     }
 }
+
+proptest! {
+    #[test]
+    fn whole_milliseconds_convert_exactly(count in 0..=1_000_000_u64) {
+        #[expect(clippy::cast_precision_loss, reason = "exact below 2^53")]
+        let seconds = Seconds(count as f64 * TICK_LENGTH.0);
+        prop_assert_eq!(Ticks::try_from_seconds(seconds), Ok(Ticks(count)));
+    }
+
+    #[test]
+    fn a_non_zero_duration_never_becomes_zero_ticks(seconds in 1e-12..1e6_f64) {
+        prop_assert_ne!(Ticks::try_from_seconds(Seconds(seconds)), Ok(Ticks(0)));
+    }
+}
