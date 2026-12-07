@@ -16,6 +16,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Tests | `cargo nextest run --locked` in CI; locally only the test being written | step 1 (hook live) |
 | Doc tests and rustdoc | `cargo test --doc`; `RUSTDOCFLAGS=-D warnings cargo doc --no-deps` | step 1 |
 | Dependency hygiene | `cargo-deny` (licences, advisories, bans), `cargo machete` (unused deps), Dependabot | step 1 |
+| Security advisories on `main` | Daily `cargo deny check advisories`; keeps one `security` issue (`ci/security/`) | live |
 | Spelling, TOML | `typos`; `taplo fmt --check` | step 1 |
 | Python and workflows | `ruff` + unittest for `.claude/hooks/` and `ci/`; `actionlint` | step 1 (tests live locally) |
 | Overflow | `overflow-checks = true` in the release profile | step 1 |
