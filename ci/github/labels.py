@@ -45,6 +45,7 @@ FIXED = [
     ("handoff", "f9d0c4", "Parked; waiting to be picked up (/handoff)"),
     ("cascade", "fef2c0", "A cascade's record: steps run back to back (/cascade)"),
     ("mutants", "c5def5", "Run mutation testing on this PR's changed code (advisory)"),
+    ("security", "b60205", "A RustSec advisory against a locked crate (daily check)"),
     # The Claude review in CI's verdict (spec 0003 step 10, Decision 0002-16).
     ("ai-review:approve", "0e8a16", "Claude review in CI: approve"),
     ("ai-review:changes", "e99695", "Claude review in CI: changes needed"),
