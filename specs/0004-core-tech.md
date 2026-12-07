@@ -359,3 +359,4 @@ the scenario.
 ## Built
 - Step 2: `abhelm-quantities` with `Tick`, `Ticks`, `Seconds`, `TICK_LENGTH` and `Ticks::try_from_seconds`; on the `arch-check` allow-list for sim, content and api.
 - Step 8: `abhelm-content` loads `content/` in raw → flattened → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), with `parent` templates and every error collected with its file and JSON path; format in `docs/reference/content-format.md`.
+- Step 9: `abhelm-content` loads a `traits` section into `CheckedContent::traits`, a `TraitRegistry` (`TraitId`, `TraitLevel`, `CheckedTrait`, `confers`); conferral cycles (`TraitCycle`) and dangling conferrals are load errors; `TraitRegistry::expand` returns the closure, highest level winning. Modifiers and creatures listing traits are not built yet.
