@@ -1,7 +1,8 @@
 //! `cargo xtask pr-lint <event.json>`: reads a `pull_request` event (`$GITHUB_EVENT_PATH`)
 //! and fails when the title isn't a Conventional Commit, the head branch isn't a
 //! Conventional Branch, or the body's required sections are empty (spec 0003 step 4,
-//! `docs/process/workflow.md`). The template's placeholder text counts as empty. Commits
+//! `docs/process/workflow.md`). The template's placeholder text counts as empty. A PR
+//! Dependabot opened on its own branch skips the body check. Commits
 //! themselves are checked by `committed` in the same workflow.
 
 use std::path::Path;
@@ -17,6 +18,9 @@ const BRANCH_PREFIXES: [&str; 6] = [
 ];
 /// The sections a PR body must fill (Decision 0002-17, `docs/process/documentation.md`).
 const REQUIRED_SECTIONS: [&str; 2] = ["## Architecture", "### Documentation"];
+/// Dependabot's login. Its PRs carry its own body (release notes), not the template, so the
+/// sections aren't required of them (Decision 0002-20); title and branch still are.
+const DEPENDABOT: &str = "dependabot[bot]";
 
 /// Every reason the PR fails, in title, branch, body order.
 pub fn check(event: &Path) -> Result<Vec<String>, String> {
@@ -32,6 +36,8 @@ pub fn check(event: &Path) -> Result<Vec<String>, String> {
     let title = field("/title").ok_or("the event has no pull_request.title")?;
     let branch = field("/head/ref").ok_or("the event has no pull_request.head.ref")?;
     let body = field("/body").unwrap_or_default();
+    let by_dependabot =
+        field("/user/login") == Some(DEPENDABOT) && branch.starts_with("dependabot/");
 
     let mut problems = Vec::new();
     if !is_conventional_commit(title) {
@@ -45,7 +51,7 @@ pub fn check(event: &Path) -> Result<Vec<String>, String> {
         ));
     }
     for heading in REQUIRED_SECTIONS {
-        if !section_is_filled(body, heading) {
+        if !by_dependabot && !section_is_filled(body, heading) {
             problems.push(format!(
                 "`{heading}` is empty or the template placeholder: fill it in"
             ));
