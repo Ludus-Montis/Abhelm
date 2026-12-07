@@ -110,9 +110,13 @@ fn schema_rejects_an_unknown_field_as_the_loader_does() {
 }"#;
     let instance: Value = serde_json::from_str(text).expect("JSON");
     let validator = jsonschema::validator_for(&committed_schema()).expect("the schema compiles");
+    let errors: Vec<String> = validator
+        .iter_errors(&instance)
+        .map(|error| error.to_string())
+        .collect();
     assert!(
-        !validator.is_valid(&instance),
-        "the schema accepts an unknown field"
+        errors.iter().any(|error| error.contains("colour")),
+        "the schema accepts an unknown field: {errors:?}"
     );
 
     let file = ContentFile {
