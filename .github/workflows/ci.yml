@@ -52,6 +52,8 @@ jobs:
       - run: cargo xtask arch-check
       - run: cargo xtask size-check
       - run: cargo xtask api-units
+      # The committed content schema must match the content types (spec 0004 step 10).
+      - run: cargo xtask schema --check
 
   test:
     runs-on: ubuntu-latest

@@ -154,7 +154,7 @@ Columns:
 | Trait expansion | The traits an entity lists, closed under conferral; re-run when a trait is gained or lost | `TraitRegistry::expand` | truth | resolve, flatten (flatten is for templates) | 0004-7 |
 | Trait conferral cycle | A chain of conferrals that leads back to its start; a load error | `ContentErrorKind::TraitCycle` | n/a | loop | 0004-7 |
 | Checked content | Content after flattening and checks; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
-| Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
+| Content schema | The JSON Schema generated from the content types; content files name it in `$schema` | `content/schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
 

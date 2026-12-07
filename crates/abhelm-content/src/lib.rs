@@ -15,6 +15,7 @@ mod error;
 mod file;
 pub mod flatten;
 pub mod raw;
+pub mod schema;
 pub mod traits;
 
 pub use checked::{CheckedContent, CheckedCreature};

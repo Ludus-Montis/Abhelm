@@ -8,6 +8,7 @@ mod registry;
 
 use std::collections::BTreeMap;
 
+use schemars::JsonSchema;
 use serde::Deserialize;
 
 pub use check::check;
@@ -15,7 +16,7 @@ pub use expand::UnregisteredTrait;
 pub use registry::{CheckedTrait, TraitRegistry};
 
 /// A trait's id, the key it is listed under in `traits`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
 #[serde(transparent)]
 pub struct TraitId(pub String);
 
@@ -27,12 +28,12 @@ impl From<&str> for TraitId {
 
 /// How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two
 /// levels, the higher wins.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
 #[serde(transparent)]
 pub struct TraitLevel(pub u32);
 
 /// A trait entry as authored.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RawTrait {
     /// A line describing the trait.

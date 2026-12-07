@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/content-file.schema.json",
   "traits": {
     "fiendish": {
       "description": "Touched by a fiend.",

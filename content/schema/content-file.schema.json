@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "CreatureId": {
+      "description": "A creature entry's id, the key it is listed under in `creatures`.",
+      "type": "string"
+    },
+    "RawCreature": {
+      "additionalProperties": false,
+      "description": "A creature entry as authored. Every field may be left to its `parent` template.",
+      "properties": {
+        "description": {
+          "default": null,
+          "description": "A line describing the creature.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The template this entry inherits from, if any."
+        },
+        "recovery": {
+          "description": "The recovery after the creature's action.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "wind_up": {
+          "description": "The wind-up of the creature's action.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "RawTrait": {
+      "additionalProperties": false,
+      "description": "A trait entry as authored.",
+      "properties": {
+        "confers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TraitLevel"
+          },
+          "description": "The traits held by whatever holds this one, each at its level.",
+          "type": "object"
+        },
+        "description": {
+          "description": "A line describing the trait.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
+    "TraitLevel": {
+      "description": "How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two\nlevels, the higher wins.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One content file's shape: a section per kind of entry.",
+  "properties": {
+    "$schema": {
+      "default": null,
+      "description": "The schema this file is written against, for editors; the loader ignores it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "creatures": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RawCreature"
+      },
+      "description": "The creature entries, by id.",
+      "type": "object"
+    },
+    "traits": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RawTrait"
+      },
+      "description": "The trait entries, by id.",
+      "type": "object"
+    }
+  },
+  "title": "Content file",
+  "type": "object"
+}
