@@ -1,7 +1,6 @@
 # Content format
 
 Content is strict JSON under `content/`, loaded by `abhelm-content` (Decision 0004-7).
-Traits arrive with spec 0004 step 9.
 
 ## Files
 A content file is a JSON object with one section per kind of entry. Each section maps an
@@ -41,6 +40,36 @@ After changing a content type, run `cargo xtask schema` and commit the result. C
 
 Every key may be left to the template chain, but each must be given somewhere in it.
 
+## Traits (`traits`)
+
+| Key | Type | After checking | Meaning |
+|---|---|---|---|
+| `description` | string | `String` | A line describing the trait |
+| `confers` | map of trait id → level (optional) | `BTreeMap<TraitId, TraitLevel>` | The traits held by whatever holds this one |
+
+```json
+{
+  "traits": {
+    "fiendish": {
+      "description": "Touched by a fiend.",
+      "confers": { "fire_affinity": 2, "fire_natural_attacks": 1 }
+    }
+  }
+}
+```
+
+A level is a whole number. A conferred trait is held at the level `confers` gives,
+whatever the conferrer's own level. Every conferred id must be a registered trait (else a
+dangling reference at `$.traits.<id>.confers.<other>`), and no chain of conferrals may lead
+back to its start (else a trait conferral cycle naming it, `a → b → a`, at the cycle's
+least id). Traits take no `parent`. Modifiers in `confers` are not in the format yet.
+
+**Expansion** (`TraitRegistry::expand`) takes the traits an entity lists, each with a
+level, and returns every trait it holds: the listed ones and, transitively, what each
+confers. A trait that arrives more than once is held at its highest level, so the order
+doesn't matter. Gaining or losing a trait at runtime is expanding the changed list again:
+a conferred trait goes with its conferrer unless it is listed or conferred another way.
+
 ## Templates
 An entry that names a `parent` takes every field of the parent's flattened entry, then
 overrides it with its own. Chains may be any length (`grey_wolf` ← `canine` ← `beast`).
@@ -51,7 +80,8 @@ flattened.
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).
 2. **Flattened:** templates resolved down each `parent` chain.
-3. **Checked:** every field present, seconds converted to ticks (`Ticks::try_from_seconds`).
+3. **Checked:** every field present, seconds converted to ticks (`Ticks::try_from_seconds`),
+   trait conferrals resolved and acyclic.
 
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
 each with its file and JSON path (`content/creatures/a.json $.creatures.beast.colour: …`).

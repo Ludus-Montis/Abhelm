@@ -45,6 +45,33 @@
         }
       },
       "type": "object"
+    },
+    "RawTrait": {
+      "additionalProperties": false,
+      "description": "A trait entry as authored.",
+      "properties": {
+        "confers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TraitLevel"
+          },
+          "description": "The traits held by whatever holds this one, each at its level.",
+          "type": "object"
+        },
+        "description": {
+          "description": "A line describing the trait.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
+    "TraitLevel": {
+      "description": "How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two\nlevels, the higher wins.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -64,6 +91,13 @@
         "$ref": "#/$defs/RawCreature"
       },
       "description": "The creature entries, by id.",
+      "type": "object"
+    },
+    "traits": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RawTrait"
+      },
+      "description": "The trait entries, by id.",
       "type": "object"
     }
   },

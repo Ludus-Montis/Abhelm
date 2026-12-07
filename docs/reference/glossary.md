@@ -147,8 +147,12 @@ Columns:
 | JSON path | Where in a content file something is, as `$.creatures.grey_wolf.wind_up` | `JsonPath` | n/a | pointer, location | 0004-7 |
 | Dangling reference | A reference to an entry id that doesn't exist; a load error | `ContentErrorKind::DanglingReference` | n/a | broken link | 0004-7 |
 | Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
-| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
-| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
+| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `RawTrait`, `CheckedTrait`, `TraitId`, `traits` section | truth | perk, feat, tag | 0004-7 |
+| Trait level | How strongly a trait is held (`fire_affinity 2`); where a trait arrives twice, the higher wins | `TraitLevel` | truth | rank, tier (rank is a stat term) | 0004-7 |
+| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (traits only so far) | truth | grants, implies | 0004-7 |
+| Trait registry | Every checked trait by id; built by a load, so its conferrals resolve and are acyclic | `TraitRegistry` (`traits`) | truth | trait table, catalogue | 0004-7 |
+| Trait expansion | The traits an entity lists, closed under conferral; re-run when a trait is gained or lost | `TraitRegistry::expand` | truth | resolve, flatten (flatten is for templates) | 0004-7 |
+| Trait conferral cycle | A chain of conferrals that leads back to its start; a load error | `ContentErrorKind::TraitCycle` | n/a | loop | 0004-7 |
 | Checked content | Content after flattening and checks; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema generated from the content types; content files name it in `$schema` | `content/schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7 |
 

@@ -90,7 +90,7 @@ fn chain<'a>(
 
 /// The cycle rotated to start at its least id, with that id repeated at the end, so the
 /// same cycle reads the same from whichever entry found it.
-fn canonical_cycle(mut members: Vec<CreatureId>) -> Vec<CreatureId> {
+pub(crate) fn canonical_cycle<Id: Ord + Clone>(mut members: Vec<Id>) -> Vec<Id> {
     let least = members
         .iter()
         .enumerate()

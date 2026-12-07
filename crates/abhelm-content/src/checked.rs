@@ -7,6 +7,7 @@ use abhelm_quantities::{Seconds, Ticks};
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::raw::{CreatureId, RawCreature, Sourced};
+use crate::traits::TraitRegistry;
 
 /// A creature as the sim receives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +25,8 @@ pub struct CheckedCreature {
 pub struct CheckedContent {
     /// The creatures.
     pub creatures: BTreeMap<CreatureId, CheckedCreature>,
+    /// The trait registry.
+    pub traits: TraitRegistry,
 }
 
 /// Checks every flattened creature; those that fail are left out and their errors pushed.
