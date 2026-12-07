@@ -1,4 +1,4 @@
-# ci/github: GitHub sync, Project status, PR filing and Priority sync
+# ci/github: GitHub sync, Project status, PR filing, milestones and Priority sync
 
 Stdlib Python, ported from Breach's `ci/github/` (spec 0003 step 5, Decision 0002-7). Tests:
 `python3 -m unittest discover -s ci/github -p "test_*.py"` (CI runs them on a PR that
@@ -43,6 +43,16 @@ removed and a milestone someone set stays. It fails when there is no type, when 
 issues are in two milestones and the PR has none, or when its token can't write (a fork's;
 Dependabot's labels come from `.github/dependabot.yml` so it writes nothing). The owner makes
 `filing` a required check.
+
+## milestones (`milestones.py`)
+Run by `.github/workflows/milestones.yml` when an issue closes, reopens, or joins or leaves a
+milestone, when a milestone closes, and by hand (Decision 0076-1). A `Spec NNNN: ...`
+milestone closes when it holds issues and none is open, and reopens when one is. A milestone
+the owner closed early stays closed, and a run by hand never reopens one. When a spec's
+milestone closes and the spec has a `**Showcase scenario:**`, one issue labelled `playtest`
+opens with the scenario, the `cargo run -p abhelm-headless -- <scenario>` lines and the
+prompts, known by `<!-- playtest: spec NNNN -->`. Other milestones (a release's) are left
+alone; `release.yml` cuts a release only from a version-titled milestone (Decision 0076-2).
 
 ## priority-sync (`priority_sync.py`)
 Run by `.github/workflows/priority-sync.yml` daily and by hand (spec 0003 step 11,

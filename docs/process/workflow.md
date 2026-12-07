@@ -71,8 +71,9 @@ then merges. **The merge is Gate 2.**
   `design` issue for the next round. The PR merges as specified, or the owner closes it.
 
 ### 7. Reflection
-- **End of each slice:** when its milestone closes, a playtest issue opens with the run
-  command and prompts. The owner's notes go to `docs/playtests/` and feed the next round.
+- **End of each slice:** when its last step issue closes, its milestone closes and a
+  `playtest` issue opens with the showcase scenario, the run command and prompts (Decision
+  0076-1). The owner's notes go to `docs/playtests/` and feed the next round.
 - **Agent playtester** (once H1 has a loop): plays the slice's scenarios headless through
   the command/perception API. Its runs appear as replay videos on the site's Playtests
   tab, with a report of what it learned and where it got stuck.

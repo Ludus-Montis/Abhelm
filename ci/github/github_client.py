@@ -1,6 +1,7 @@
 """The small REST client sync.py and priority_sync.py use (ported from Breach): list and
 create labels, milestones and issues, close and comment on an issue, add a sub-issue, add
-and remove an issue's labels, set its milestone, list a PR's changed files; nothing more."""
+and remove an issue's labels, set its milestone, read and open or close a milestone, list a PR's changed files;
+nothing more."""
 
 import json
 import re
@@ -106,6 +107,20 @@ class GitHubClient:
             "DELETE",
             f"{self.base}/issues/{number}/labels/{urllib.parse.quote(name, safe='')}",
         )
+
+    def get_milestone(self, number):
+        m = self._request("GET", f"{self.base}/milestones/{number}")[0]
+        return {key: m[key] for key in ("number", "title", "state", "open_issues", "closed_issues")}
+
+    def list_spec_milestones(self):
+        return [
+            {key: m[key] for key in ("number", "title", "state", "open_issues", "closed_issues")}
+            for m in self._list("milestones?state=all")
+            if m["title"].startswith("Spec ")
+        ]
+
+    def set_milestone_state(self, number, state):
+        self._request("PATCH", f"{self.base}/milestones/{number}", {"state": state})
 
     def set_milestone(self, number, milestone):
         """An issue's or a PR's milestone, by milestone number."""
