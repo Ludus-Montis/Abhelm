@@ -1,6 +1,7 @@
 # 05 — Anatomy & the Physical Model
 
-**Status:** Leaning. This is a large-scope area, so it needs a simple first version.
+**Status:** Leaning. This is a large-scope area, so it needs a simple first version. The
+shape of body plans in content is set by Decision 0078-3.
 
 ## Your position (from the notes)
 - Dynamic wound resolution: skin, muscle and bone, with joints and organs as
@@ -29,8 +30,12 @@ Use SI units in the sim (metres, kilograms, seconds, joules). Relative words
   chest).
 - **Functions:** locomotion, manipulation, sight, hearing, respiration,
   circulation, cognition, digestion, and so on.
-- **Templates:** humanoid, quadruped, serpent, avian, insectoid. Creature
-  definitions inherit from a template and modify it. All of this is data, not code.
+- **Body plans:** humanoid, quadruped, serpent, avian, insectoid. A creature entry
+  names one, and it is copied into the creature at spawn. Traits applied to the whole
+  creature or to named parts make the variant (`canine` throughout, `draconic` on two
+  legs). Mutation then changes the creature's own body. "Quadruped" is a classification
+  derived from the current body, not a stored identity (Decision 0078-3; open questions
+  in #81). All of this is data, not code.
 
 ### Life is function thresholds, not organs
 A creature lives while its **required functions** stay above thresholds, for

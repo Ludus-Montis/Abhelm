@@ -71,8 +71,9 @@ then merges. **The merge is Gate 2.**
   `design` issue for the next round. The PR merges as specified, or the owner closes it.
 
 ### 7. Reflection
-- **End of each slice:** when its milestone closes, a playtest issue opens with the run
-  command and prompts. The owner's notes go to `docs/playtests/` and feed the next round.
+- **End of each slice:** when its last step issue closes, its milestone closes and a
+  `playtest` issue opens with the showcase scenario, the run command and prompts (Decision
+  0076-1). The owner's notes go to `docs/playtests/` and feed the next round.
 - **Agent playtester** (once H1 has a loop): plays the slice's scenarios headless through
   the command/perception API. Its runs appear as replay videos on the site's Playtests
   tab, with a report of what it learned and where it got stuck.
@@ -97,7 +98,7 @@ Only the owner:
 - authorises or supersedes a Decision
 - closes an issue directly (a PR closes one with `Closes #N` when the owner merges it)
 - changes repository settings, rulesets, secrets, labels or milestones (labels and
-  milestones are `github-sync`'s job)
+  milestones are `github-sync`'s job; a PR's own are `pr-filing`'s, Decision 0071-1)
 - starts fully auto mode, and changes a cascade's standing rules
 
 `.claude/hooks/guard_gh_api.py` and the deny list in `.claude/settings.json` enforce the

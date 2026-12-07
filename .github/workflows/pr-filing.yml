@@ -1,0 +1,31 @@
+name: pr-filing
+
+# Decision 0071-1. Files each PR: the type, area, horizon and priority labels and the
+# milestone of the issues it closes, a type label from its Conventional Commit title, and
+# area labels from the paths it changes (ci/github/pr_filing.py). It adds what is missing,
+# never removes a label or moves a milestone someone set, and fails while the PR can't be
+# filed. Make `filing` a required check on main. A Dependabot or fork PR gets a read-only
+# token: Dependabot's labels come from .github/dependabot.yml, so it needs no write.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-filing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  filing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: File the PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/github/pr_filing.py
