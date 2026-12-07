@@ -125,6 +125,7 @@ Columns:
 | Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
 | Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
 | Filing | The labels and milestone a PR carries: inherited from the issues it closes, its type from its title, its areas from its paths (Decision 0071-1) | `Filing`, `filing`, `pr_filing.py` (`ci/github/`) | n/a | PR metadata, tagging | 0071-1 |
+| Playtest issue | The one issue labelled `playtest` that opens when a spec's milestone closes, carrying its showcase scenario, how to run it and the prompts (Decision 0076-1) | `playtest_issue`, `playtest_marker` (`ci/github/milestones.py`) | n/a | review ticket, QA issue | 0076-1 |
 | Gate 1 metrics | The mechanical trend for one run: tests, line coverage per crate, clippy warnings, files over the size limit (Decision 0002-9) | `Metrics`, `metrics` (`xtask/src/metrics.rs`) | n/a | stats, progress log | spec 0003 |
 | Baseline | The Gate 1 metrics of the latest push to `main`, kept as the `gate1-metrics` artifact, that a PR is compared with | `baseline` | n/a | reference, previous | spec 0003 |
 | Regression | A Gate 1 metric worse than the baseline: a removed test, lower coverage, more warnings or long files | `Standing::Regressed` | n/a | drop, decline | spec 0003 |

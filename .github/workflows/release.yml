@@ -1,5 +1,11 @@
-# Regenerates CHANGELOG.md from Conventional Commits with git-cliff (Decision 0002-8)
-# and proposes it through a PR for the owner to merge. Never edit CHANGELOG.md by hand.
+# Regenerates CHANGELOG.md from Conventional Commits with git-cliff (Decision 0002-8) and
+# proposes it through a PR for the owner to merge. Never edit CHANGELOG.md by hand.
+#
+# A release is cut by hand (workflow_dispatch, with or without a version) or by closing a
+# milestone titled as a version (`v0.1.0` or `0.1.0`). A spec's milestone (`Spec NNNN: ...`)
+# closing is not a release (Decision 0076-2). GitHub-owned actions only, pinned to a full
+# commit SHA; git-cliff comes from PyPI at a pinned version. A PR opened with GITHUB_TOKEN
+# starts no checks: push to its branch, or close and reopen it, to run them.
 name: release
 
 on:
@@ -20,11 +26,16 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  GIT_CLIFF_VERSION: 2.14.2
+
 jobs:
   changelog:
+    # A spec's milestone never starts it; any other title is checked as a version below.
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.milestone.title, 'Spec ')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -36,6 +47,11 @@ jobs:
         run: |
           version="${INPUT_VERSION:-$MILESTONE_TITLE}"
           version="${version#v}"
+          if [ -n "$version" ] && ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::\`$version\` is not a version (MAJOR.MINOR.PATCH); no release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ -n "$version" ]; then
             echo "args=--tag v$version" >> "$GITHUB_OUTPUT"
             echo "label=v$version" >> "$GITHUB_OUTPUT"
@@ -45,21 +61,41 @@ jobs:
           fi
 
       - name: Generate CHANGELOG.md
-        uses: orhun/git-cliff-action@v4
-        with:
-          config: cliff.toml
-          args: --verbose ${{ steps.version.outputs.args }}
+        if: steps.version.outputs.skip != 'true'
         env:
-          OUTPUT: CHANGELOG.md
+          ARGS: ${{ steps.version.outputs.args }}
+        run: |
+          pip install "git-cliff==$GIT_CLIFF_VERSION"
+          # shellcheck disable=SC2086 # ARGS is empty or `--tag vX.Y.Z`
+          git-cliff --config cliff.toml --verbose $ARGS --output CHANGELOG.md
 
       - name: Open the changelog PR
-        uses: peter-evans/create-pull-request@v8
-        with:
-          branch: chore/changelog-${{ steps.version.outputs.label }}
-          commit-message: "chore(release): update the changelog for ${{ steps.version.outputs.label }}"
-          title: "chore(release): update the changelog for ${{ steps.version.outputs.label }}"
-          body: |
-            Regenerated `CHANGELOG.md` with git-cliff from Conventional Commits (Decision 0002-8).
-            Review the sections, then merge. Tagging the release is the owner's call.
-          add-paths: CHANGELOG.md
-          delete-branch: true
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ steps.version.outputs.label }}
+        run: |
+          if git diff --quiet -- CHANGELOG.md && git ls-files --error-unmatch CHANGELOG.md >/dev/null 2>&1; then
+            echo "CHANGELOG.md is unchanged; no PR."
+            exit 0
+          fi
+          branch="chore/changelog-$LABEL"
+          title="chore(release): update the changelog for $LABEL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add CHANGELOG.md
+          git commit -m "$title"
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --title "$title" --body "Regenerated \`CHANGELOG.md\` with git-cliff from Conventional Commits (Decision 0002-8).
+          Review the sections, then merge. Tagging the release is the owner's call.
+
+          ## Architecture
+          None: a generated changelog (Decision 0002-8).
+
+          ### Documentation
+          - README: N/A
+          - Docs: CHANGELOG.md, generated
+          - Decisions: N/A"
+          fi
