@@ -357,3 +357,4 @@ Done when: `tests/core_tech_showcase.rs` goes red to green, and the showcase cap
 the scenario.
 
 ## Built
+- Step 2: `abhelm-quantities` with `Tick`, `Ticks`, `Seconds`, `TICK_LENGTH` and `Ticks::try_from_seconds`; on the `arch-check` allow-list for sim, content and api.

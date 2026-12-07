@@ -45,7 +45,7 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks` (proposed) | truth | turn, frame, step (step is a clock mode) | 03 |
+| Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks`, `TICK_LENGTH` (`abhelm-quantities`) | truth | turn, frame, step (step is a clock mode) | 03 |
 | Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
 | Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
@@ -147,8 +147,9 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
-| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds` (proposed) | n/a | `secs`, `duration_s` | 0004-3 |
+| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
+| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |
 
 ## Project process
 
