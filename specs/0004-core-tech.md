@@ -295,8 +295,9 @@ Decision 0004-7.
 **Priority:** P1
 **Commit type:** feat
 **Land again:** PR #70 built this, but merged into PR #65's branch, which closed.
-Cherry-pick its commit (`4ba629a`) onto step 8. Decision 0078-2 adds that a trait may both
-confer and carry modifiers, and that any trait may be gained or lost.
+Cherry-pick its commit from branch `feature/staged-content-loading` onto step 8.
+Decision 0078-2 adds that a trait may both confer and carry modifiers, and that any trait
+may be gained or lost.
 
 A `Trait` has an id, a description, and `confers` (trait ids with levels, plus modifiers).
 Expansion takes a set of `(TraitId, level)` and returns the closure. Where the same trait
@@ -324,7 +325,7 @@ or designer support). Decision 0004-7.
 **Priority:** P1
 **Commit type:** feat
 **Land again:** PR #69 built this, but merged into PR #65's branch, which closed.
-Cherry-pick its commit (`01e9462`) onto step 8.
+Cherry-pick its commit from branch `feature/staged-content-loading` onto step 8.
 
 `cargo xtask schema` writes `content/schema/*.schema.json`. `cargo xtask schema --check`
 fails on a difference. Content files reference their schema (`$schema`).
