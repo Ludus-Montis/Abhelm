@@ -35,23 +35,24 @@ Decisions 0004-1 to 0004-8 (`docs/decisions/INDEX.md`):
 - 0004-4: `f64` quantity newtypes
 - 0004-5: the entry contract
 - 0004-6: keyed draws
-- 0004-7: JSON content with a schema, templates and traits
+- 0004-7: JSON content with a schema, templates and traits (templates superseded by
+  0078-1: content composes by reference; spec 0078)
 - 0004-8: event log, snapshots and digest
 
 ## Qualitative answers
-- **General rule:** every step adds a mechanism, not a case. Traits, templates and stop
+- **General rule:** every step adds a mechanism, not a case. Traits, references and stop
   conditions are rules over every entry of their kind. There are no special cases.
 - **Order independence:**
   - `EntityId` has no `Ord`.
   - Rules gather from one state, then apply by rule and keyed draw.
-  - Trait expansion and template flattening don't depend on file or list order.
+  - Trait expansion and reference resolution don't depend on file or list order.
   - Steps 1 and 11 test this with the swapped-order and thread-count trials.
 - **Bounded work:**
   - The scheduler does O(log n) per event.
   - The gather phase visits only the actors ready at the current tick.
   - Continuous effects are lazy (Decision 0004-3), never visited per tick.
-  - Content checks are linear in the content, with template chains and trait expansion
-    bounded by cycle rejection.
+  - Content checks are linear in the content, with trait expansion bounded by cycle
+    rejection.
 - **Truth/belief:** everything here is truth-side and lives in `abhelm-storage`,
   `abhelm-sim` and `abhelm-content`. Only `StopCondition` and `Command` reach
   `abhelm-api`. `advance` returns perceived output, never `World`.
@@ -251,31 +252,35 @@ Scenarios:
 
 Done when: `crates/abhelm-sim/tests/snapshot.rs` goes red to green.
 
-### Step 8: Staged content loading with templates
+### Step 8: Staged content loading
 **Needs:** step 2
 **Touches:** `crates/abhelm-content/src/`, `crates/abhelm-content/tests/staged_loading.rs`, `content/`
-**Pattern:** *Parse, don't validate:* raw → flattened → checked types, with errors
-collected per stage. *Prototype inheritance* for templates. Alternatives considered:
-serde-only validation (references unchecked); references only, no templates
-(repetition). Decision 0004-7.
+**Pattern:** *Parse, don't validate:* raw → checked types, with errors collected per stage.
+Entries *compose by reference*; there are no templates (Decision 0078-1, which supersedes
+0004-7's templates). Alternatives considered: serde-only validation (references unchecked);
+single-parent templates (built in PR #65, closed: they hide sources and can't express
+diamonds); mixins (conflict rules). Decisions 0004-7, 0078-1.
 **Priority:** P1
 **Commit type:** feat
 
-Content types derive serde with `deny_unknown_fields`. An entry may name a `parent`; it is
-flattened by field override down the chain. Checks:
+Content types derive serde with `deny_unknown_fields`. An entry has no `parent`; every field
+it needs is its own. Checks:
 - references resolve
 - `Seconds` convert to `Ticks` (step 2's error is reported with the entry's path)
-- template chains are acyclic
+- every required field is present
 
 All errors are collected, each with its file and JSON path. The sim receives only
-`Checked*` types.
+`Checked*` types. PR #65 (closed) has the raw and checked stages, the error collection and
+the format reference. Reuse them without `flatten.rs`, `parent`, and the template glossary
+rows.
 
 Scenarios:
-- Given `grey_wolf` with parent `canine`, which has parent `beast`, when loaded, then
-  `grey_wolf` has `beast`'s fields with `canine`'s and its own overrides applied.
-- Given an unknown field and a dangling reference in two files, when loaded, then both errors
-  are reported, each with its file and JSON path.
-- Given a template cycle `a → b → a`, then the load fails naming the cycle.
+- Given `grey_wolf` with its description and timings, when loaded, then the checked
+  creature has them, with seconds converted to ticks.
+- Given an entry with a `parent` key, then the load reports an unknown field at
+  `$.creatures.<id>.parent`.
+- Given an unknown field and a missing required field in two files, when loaded, then both
+  errors are reported, each with its file and JSON path.
 - Given the same files listed in reversed order, then the checked content is equal.
 
 Done when: `crates/abhelm-content/tests/staged_loading.rs` goes red to green.
@@ -289,6 +294,9 @@ types or components (code per trait); flat trait lists without conferral (repeti
 Decision 0004-7.
 **Priority:** P1
 **Commit type:** feat
+**Land again:** PR #70 built this, but merged into PR #65's branch, which closed.
+Cherry-pick its commit (`4ba629a`) onto step 8. Decision 0078-2 adds that a trait may both
+confer and carry modifiers, and that any trait may be gained or lost.
 
 A `Trait` has an id, a description, and `confers` (trait ids with levels, plus modifiers).
 Expansion takes a set of `(TraitId, level)` and returns the closure. Where the same trait
@@ -315,6 +323,8 @@ is stale. Alternatives considered: a hand-written schema (drifts); no schema (no
 or designer support). Decision 0004-7.
 **Priority:** P1
 **Commit type:** feat
+**Land again:** PR #69 built this, but merged into PR #65's branch, which closed.
+Cherry-pick its commit (`01e9462`) onto step 8.
 
 `cargo xtask schema` writes `content/schema/*.schema.json`. `cargo xtask schema --check`
 fails on a difference. Content files reference their schema (`$schema`).
@@ -330,7 +340,7 @@ Scenarios:
 Done when: `xtask/tests/schema.rs` goes red to green.
 
 ### Step 11: Showcase: two wolves on one clock
-**Needs:** steps 6, 7, 9; spec 0003 step 6
+**Needs:** steps 6, 7, 9; spec 0003 step 6; spec 0078 step 1
 **Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `tests/core_tech_showcase.rs`
 **Pattern:** *Golden-run scenario* (a seed plus a command script, with a snapshot of the
 end state). It shows the slice end to end. Alternatives considered: unit tests only (no
@@ -339,9 +349,9 @@ showcase for Gate 2).
 **Commit type:** feat
 
 **Showcase scenario:**
-- `grey_wolf` and `fiendish_wolf` load from content. `fiendish_wolf` is a template
-  override of `grey_wolf` that adds `fiendish`, and it repeats a shorter action (0.8 s
-  against 1.2 s).
+- `grey_wolf` and `fiendish_wolf` load from content. Neither names a parent
+  (Decision 0078-1). `fiendish_wolf` lists `fiendish` (spec 0078 step 1) and has a shorter
+  action (0.8 s against 1.2 s).
 - The controlled character waits 6 s. The event log shows `Spawned` with the expanded traits,
   then the two wolves' `ActionResolved` events interleaved on one clock, including the
   simultaneous batch at 2.4 s.

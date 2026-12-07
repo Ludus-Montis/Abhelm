@@ -87,7 +87,8 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Body plan | A template graph of parts for a family of creatures (biped, quadruped…) | `BodyPlan` (proposed) | truth | skeleton, rig | 05 |
+| Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `BodyPlan` (proposed) | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
+| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `Classification` (proposed) | both | form tag, type, race | 0078-3 |
 | Part | A node in a body: has tissue layers and functions, connects to other parts | `Part` (proposed) | truth | limb (a limb is a kind of part), bone | 05 |
 | Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
 | Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |
@@ -140,10 +141,14 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Template | A content entry another entry names as `parent`, inheriting its fields with overrides | `parent` field (proposed) | n/a | base, prototype, class | 0004-7 |
+| Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
+| Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
 | Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
-| Checked content | Content after flattening and checks; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
+| Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
+| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
+| Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
+| Checked content | Content after references are resolved and checked; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
