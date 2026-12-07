@@ -27,9 +27,25 @@ pr_lint tests.
 
 /// Writes a `pull_request` event and runs pr-lint on it.
 fn lint(test: &str, title: &str, branch: &str, body: &str) -> std::process::Output {
+    lint_by(test, "owner", title, branch, body)
+}
+
+/// As `lint`, with the PR opened by `author`.
+fn lint_by(
+    test: &str,
+    author: &str,
+    title: &str,
+    branch: &str,
+    body: &str,
+) -> std::process::Output {
     let root = fixture(test);
     let event = serde_json::json!({
-        "pull_request": { "title": title, "body": body, "head": { "ref": branch } }
+        "pull_request": {
+            "title": title,
+            "body": body,
+            "head": { "ref": branch },
+            "user": { "login": author }
+        }
     });
     write(&root, "event.json", &event.to_string());
     xtask("pr-lint", &root.join("event.json"))
@@ -94,4 +110,38 @@ fn the_unfilled_template_fails_on_both_sections() {
     let report = report(&output);
     assert!(report.contains("## Architecture"), "{output:?}");
     assert!(report.contains("### Documentation"), "{output:?}");
+}
+
+/// Dependabot writes its own body: release notes, no Architecture or Documentation.
+const DEPENDABOT_BODY: &str = "Bumps [actions/upload-artifact](https://github.com/actions/upload-artifact) from 4.6.2 to 7.0.2.
+<details><summary>Release notes</summary>notes</details>
+";
+
+#[test]
+fn a_dependabot_pr_passes_without_the_template_sections() {
+    // Given a PR Dependabot opened on its own branch, with its own body
+    let output = lint_by(
+        "pr_dependabot",
+        "dependabot[bot]",
+        "chore(deps): Bump actions/upload-artifact from 4.6.2 to 7.0.2",
+        "dependabot/github_actions/actions/upload-artifact-7.0.2",
+        DEPENDABOT_BODY,
+    );
+    // Then the body sections aren't required (Decision 0002-20: bot PRs)
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn a_person_on_a_dependabot_branch_still_fills_the_sections() {
+    // Given a PR a person opened on a dependabot/ branch
+    let output = lint_by(
+        "pr_dependabot_person",
+        "owner",
+        "chore(deps): bump a crate by hand",
+        "dependabot/cargo/serde-1.0.0",
+        DEPENDABOT_BODY,
+    );
+    // Then the sections are still required
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(report(&output).contains("## Architecture"), "{output:?}");
 }
