@@ -137,3 +137,18 @@ fn every_actor_gathers_from_the_same_state() {
         vec![(a, Position { x: 1, y: 0 }), (b, Position { x: 1, y: 0 })]
     );
 }
+
+/// `gather` returns the intents in the order of `actors`, whatever the thread count.
+#[test]
+fn gather_keeps_the_order_of_the_actors() {
+    let mut world = World::new();
+    let actors: Vec<EntityId> = (0..64).map(|_| world.spawn()).rev().collect();
+    for threads in [1, 4] {
+        let gathered = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .expect("a thread pool")
+            .install(|| abhelm_sim::resolution::gather(&world, &actors, |_, actor| actor));
+        assert_eq!(gathered, actors, "on {threads} threads");
+    }
+}
