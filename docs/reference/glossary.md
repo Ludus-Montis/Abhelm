@@ -137,10 +137,19 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Template | A content entry another entry names as `parent`, inheriting its fields with overrides | `parent` field (proposed) | n/a | base, prototype, class | 0004-7 |
+| Content file | One JSON file under `content/`: a section per kind of entry, each mapping ids to entries | `ContentFile` | n/a | asset, data file | 0004-7 |
+| Template | A content entry another entry names as `parent`, inheriting its fields with overrides | `parent` field, `RawCreature::overridden_by` | n/a | base, prototype, class | 0004-7 |
+| Template cycle | A `parent` chain that leads back to an entry already in it; a load error | `ContentErrorKind::TemplateCycle` | n/a | loop, circular inheritance | 0004-7 |
+| Raw content | Content as deserialised, before templates are resolved | `RawContent`, `RawCreature` (`raw`) | n/a | unparsed data | 0004-7 |
+| Flattened content | Raw content with each entry's template chain resolved by field override | `flatten` | n/a | merged, resolved | 0004-7 |
+| Sourced entry | A content entry together with the file it is defined in | `Sourced<T>` | n/a | located, tagged | 0004-7 |
+| Content error | One load error with its file and JSON path; a load collects them all | `ContentError`, `ContentErrorKind`, `ContentErrors` | n/a | validation failure | 0004-7 |
+| JSON path | Where in a content file something is, as `$.creatures.grey_wolf.wind_up` | `JsonPath` | n/a | pointer, location | 0004-7 |
+| Dangling reference | A reference to an entry id that doesn't exist; a load error | `ContentErrorKind::DanglingReference` | n/a | broken link | 0004-7 |
+| Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
 | Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
-| Checked content | Content after flattening and checks; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
+| Checked content | Content after flattening and checks; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
