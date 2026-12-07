@@ -1,6 +1,6 @@
 [package]
 name = "abhelm-content"
-description = "Loads game content (the format is settled in design round 1)."
+description = "Loads game content in stages (raw, flattened, checked); the sim receives only checked content."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +8,10 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+abhelm-quantities.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_path_to_error = "0.1"
 
 [lints]
 workspace = true

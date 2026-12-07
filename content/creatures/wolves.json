@@ -1,0 +1,18 @@
+{
+  "creatures": {
+    "beast": {
+      "description": "A beast.",
+      "wind_up": 0.6,
+      "recovery": 0.6
+    },
+    "canine": {
+      "parent": "beast",
+      "description": "A canine.",
+      "wind_up": 0.4
+    },
+    "grey_wolf": {
+      "parent": "canine",
+      "description": "A grey wolf."
+    }
+  }
+}
