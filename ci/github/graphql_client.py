@@ -1,6 +1,6 @@
 """The small GraphQL client project_status.py uses: read a PR, find a Project's Status field,
 find, add and set an item (spec 0003 step 5, ported from Breach); read each issue's Priority
-(priority_sync.py, step 11); nothing more. One instance
+(priority_sync.py, step 11); read a PR's filing (pr_filing.py, Decision 0071-1); nothing more. One instance
 per token: GITHUB_TOKEN reads the PR, the App's token writes the Project."""
 
 import json
@@ -16,6 +16,24 @@ query($owner: String!, $repo: String!, $number: Int!) {
       isDraft
       labels(first: 100) { nodes { name } }
       closingIssuesReferences(first: 50) { nodes { id } }
+    }
+  }
+}"""
+
+PULL_REQUEST_FILING = """
+query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      title
+      labels(first: 100) { nodes { name } }
+      milestone { number title }
+      closingIssuesReferences(first: 50) {
+        nodes {
+          number
+          labels(first: 100) { nodes { name } }
+          milestone { number title }
+        }
+      }
     }
   }
 }"""
@@ -94,26 +112,35 @@ class ProjectClient:
         return body["data"]
 
     def pull_request(self, owner, repo, number):
-        pr = self._query(PULL_REQUEST, owner=owner, repo=repo, number=number)[
-            "repository"
-        ]["pullRequest"]
+        pr = self._query(PULL_REQUEST, owner=owner, repo=repo, number=number)["repository"]["pullRequest"]
         return {
             "id": pr["id"],
             "draft": pr["isDraft"],
             "labels": [label["name"] for label in pr["labels"]["nodes"]],
+            "closing": [issue["id"] for issue in pr["closingIssuesReferences"]["nodes"]],
+        }
+
+    def pull_request_filing(self, owner, repo, number):
+        """What pr_filing.py reads: the title, labels, milestone and closing issues."""
+        pr = self._query(PULL_REQUEST_FILING, owner=owner, repo=repo, number=number)["repository"]["pullRequest"]
+        return {
+            "title": pr["title"],
+            "labels": [label["name"] for label in pr["labels"]["nodes"]],
+            "milestone": pr["milestone"],
             "closing": [
-                issue["id"] for issue in pr["closingIssuesReferences"]["nodes"]
+                {
+                    "number": issue["number"],
+                    "labels": [label["name"] for label in issue["labels"]["nodes"]],
+                    "milestone": issue["milestone"],
+                }
+                for issue in pr["closingIssuesReferences"]["nodes"]
             ],
         }
 
     def project(self, owner, number):
-        project = (
-            self._query(PROJECT, owner=owner, number=number)["repositoryOwner"] or {}
-        ).get("projectV2")
+        project = (self._query(PROJECT, owner=owner, number=number)["repositoryOwner"] or {}).get("projectV2")
         if not project or not project.get("field"):
-            raise SystemExit(
-                f"No Project {owner}/{number} with a Status field the App can read."
-            )
+            raise SystemExit(f"No Project {owner}/{number} with a Status field the App can read.")
         field = project["field"]
         return {
             "id": project["id"],
@@ -124,14 +151,10 @@ class ProjectClient:
     def item_id(self, project_id, content_id):
         node = self._query(ITEMS, id=content_id)["node"] or {}
         items = (node.get("projectItems") or {}).get("nodes", [])
-        return next(
-            (item["id"] for item in items if item["project"]["id"] == project_id), None
-        )
+        return next((item["id"] for item in items if item["project"]["id"] == project_id), None)
 
     def add_item(self, project_id, content_id):
-        return self._query(ADD_ITEM, project=project_id, content=content_id)[
-            "addProjectV2ItemById"
-        ]["item"]["id"]
+        return self._query(ADD_ITEM, project=project_id, content=content_id)["addProjectV2ItemById"]["item"]["id"]
 
     def set_status(self, project_id, item_id, field_id, option_id):
         self._query(
@@ -146,12 +169,9 @@ class ProjectClient:
         """Each of repo's issues on the Project: number, body, labels and Priority (or None)."""
         items, after = [], None
         while True:
-            project = (
-                self._query(PRIORITIES, owner=owner, number=number, after=after)[
-                    "repositoryOwner"
-                ]
-                or {}
-            ).get("projectV2")
+            project = (self._query(PRIORITIES, owner=owner, number=number, after=after)["repositoryOwner"] or {}).get(
+                "projectV2"
+            )
             if not project:
                 raise SystemExit(f"No Project {owner}/{number} the App can read.")
             page = project["items"]

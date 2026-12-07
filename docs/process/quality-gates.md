@@ -32,6 +32,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Gate 1 trend | `xtask metrics` (`metrics.yml`): tests, coverage, warnings, size vs `main`; sticky PR comment; fails on regression unless the PR body has a `Metrics drop: <reason>` line | live |
 | Conventional commits, branch, PR title | `pr-lint.yml`: `xtask pr-lint` (title, branch) and `committed` (each commit) | live |
 | Architecture and Documentation filled | `xtask pr-lint` fails when the PR body's `## Architecture` or `### Documentation` is empty or the template placeholder; a PR Dependabot opened on its `dependabot/` branch is exempt (Decision 0002-20) | live |
+| PR filed: labels and milestone | `pr-filing.yml`: `ci/github/pr_filing.py` inherits the closing issues' labels and milestone, adds a type from the title and areas from the paths, and fails an unfileable PR (Decision 0071-1) | live |
 | Decisions append-only, index current | `xtask decisions` (`docs.yml`): against the PR base, no Decision edited beyond its superseded line or deleted; `INDEX.md` is generated (it prints the expected index) | live |
 | Docs index, no orphans | `xtask docs` (`docs.yml`): `docs/index.md` links resolve; every page under `docs/` is reachable from it | live |
 | Golden runs | `insta` snapshots: scenario (seed + commands) → end state | step 6 |

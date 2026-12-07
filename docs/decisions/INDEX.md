@@ -39,3 +39,4 @@ run the task and copy the index it prints.
 | [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
 | [0009-4](0009-4-extra-checks.md) | Docs, hygiene, property tests and mutation testing | accepted |
 | [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
+| [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
