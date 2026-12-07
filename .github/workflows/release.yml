@@ -53,7 +53,7 @@ jobs:
           OUTPUT: CHANGELOG.md
 
       - name: Open the changelog PR
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/changelog-${{ steps.version.outputs.label }}
           commit-message: "chore(release): update the changelog for ${{ steps.version.outputs.label }}"
