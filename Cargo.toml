@@ -13,6 +13,7 @@ publish = false
 abhelm-api = { path = "crates/abhelm-api" }
 abhelm-content = { path = "crates/abhelm-content" }
 abhelm-perception = { path = "crates/abhelm-perception" }
+abhelm-quantities = { path = "crates/abhelm-quantities" }
 abhelm-sim = { path = "crates/abhelm-sim" }
 abhelm-storage = { path = "crates/abhelm-storage" }
 # The storage library: only `abhelm-storage` may name it (Decision 0004-1, arch-check).

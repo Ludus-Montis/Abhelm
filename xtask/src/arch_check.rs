@@ -14,12 +14,13 @@ use std::process::Command;
 use serde_json::Value;
 
 /// The workspace crates each named crate may depend on.
-const ALLOW_LIST: [(&str, &[&str]); 6] = [
+const ALLOW_LIST: [(&str, &[&str]); 7] = [
     ("abhelm-storage", &[]),
-    ("abhelm-sim", &["abhelm-storage"]),
-    ("abhelm-content", &[]),
+    ("abhelm-quantities", &[]),
+    ("abhelm-sim", &["abhelm-storage", "abhelm-quantities"]),
+    ("abhelm-content", &["abhelm-quantities"]),
     ("abhelm-perception", &["abhelm-sim"]),
-    ("abhelm-api", &["abhelm-perception"]),
+    ("abhelm-api", &["abhelm-perception", "abhelm-quantities"]),
     ("xtask", &[]),
 ];
 /// External crates only the named workspace crates may depend on.

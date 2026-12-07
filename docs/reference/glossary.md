@@ -46,7 +46,7 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks` (proposed) | truth | turn, frame, step (step is a clock mode) | 03 |
+| Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks`, `TICK_LENGTH` (`abhelm-quantities`) | truth | turn, frame, step (step is a clock mode) | 03 |
 | Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
 | Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
@@ -88,7 +88,8 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Body plan | A template graph of parts for a family of creatures (biped, quadruped…) | `BodyPlan` (proposed) | truth | skeleton, rig | 05 |
+| Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `BodyPlan` (proposed) | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
+| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `Classification` (proposed) | both | form tag, type, race | 0078-3 |
 | Part | A node in a body: has tissue layers and functions, connects to other parts | `Part` (proposed) | truth | limb (a limb is a kind of part), bone | 05 |
 | Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
 | Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |
@@ -125,6 +126,8 @@ Columns:
 |---|---|---|---|---|---|
 | Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
 | Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
+| Filing | The labels and milestone a PR carries: inherited from the issues it closes, its type from its title, its areas from its paths (Decision 0071-1) | `Filing`, `filing`, `pr_filing.py` (`ci/github/`) | n/a | PR metadata, tagging | 0071-1 |
+| Playtest issue | The one issue labelled `playtest` that opens when a spec's milestone closes, carrying its showcase scenario, how to run it and the prompts (Decision 0076-1) | `playtest_issue`, `playtest_marker` (`ci/github/milestones.py`) | n/a | review ticket, QA issue | 0076-1 |
 | Gate 1 metrics | The mechanical trend for one run: tests, line coverage per crate, clippy warnings, files over the size limit (Decision 0002-9) | `Metrics`, `metrics` (`xtask/src/metrics.rs`) | n/a | stats, progress log | spec 0003 |
 | Baseline | The Gate 1 metrics of the latest push to `main`, kept as the `gate1-metrics` artifact, that a PR is compared with | `baseline` | n/a | reference, previous | spec 0003 |
 | Regression | A Gate 1 metric worse than the baseline: a removed test, lower coverage, more warnings or long files | `Standing::Regressed` | n/a | drop, decline | spec 0003 |
@@ -132,24 +135,30 @@ Columns:
 | Line coverage | Lines run by the tests out of the lines that can run, from lcov | `LineCoverage` | n/a | code coverage percentage | spec 0003 |
 | Missed mutant | A change `cargo-mutants` made to the code that no test noticed: a test runs that code without asserting on its result | `missed_mutants`, `MISSED` (`ci/mutants/`) | n/a | surviving mutant, escaped mutant | spec 0003 |
 | Sticky comment | The one PR comment a check keeps and edits in place, known by its hidden marker line (e.g. `<!-- mutants -->`, `<!-- gate1-metrics -->`) | `MARKER` (`ci/mutants/`, `xtask/src/metrics.rs`) | n/a | bot comment, status comment | spec 0003 |
+| Advisory | A RustSec security advisory against a crate version in `Cargo.lock`; `cargo-deny` fails on one, and the daily advisory check keeps one `security` issue for them | `Finding`, `findings`, `advisory_id` (`ci/security/`) | n/a | vulnerability report, CVE (for the advisory itself) | `ci/security/README.md` |
 | Verdict label | The one label the Claude review in CI leaves on a PR, `ai-review:approve` or `ai-review:changes`, from its review's last `Verdict:` line | `VERDICT_LABELS`, `verdict_labels` (`ci/review/`) | n/a | review status, AI label | spec 0003 |
 
 ## Content
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Template | A content entry another entry names as `parent`, inheriting its fields with overrides | `parent` field (proposed) | n/a | base, prototype, class | 0004-7 |
+| Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
+| Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
 | Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
-| Checked content | Content after flattening and checks; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
+| Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
+| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
+| Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
+| Checked content | Content after references are resolved and checked; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
-| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds` (proposed) | n/a | `secs`, `duration_s` | 0004-3 |
+| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
+| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |
 
 ## Project process
 

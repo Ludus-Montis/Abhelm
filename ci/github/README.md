@@ -1,4 +1,4 @@
-# ci/github: GitHub sync, Project status and Priority sync
+# ci/github: GitHub sync, Project status, PR filing, milestones and Priority sync
 
 Stdlib Python, ported from Breach's `ci/github/` (spec 0003 step 5, Decision 0002-7). Tests:
 `python3 -m unittest discover -s ci/github -p "test_*.py"` (CI runs them on a PR that
@@ -31,6 +31,28 @@ left to the Project's built-in workflows (Done). Option names ignore case.
 **The owner's setup:** a GitHub App with Projects read and write on the owner's account,
 installed there; repo variables `PROJECT_APP_ID`, `PROJECT_OWNER`, `PROJECT_NUMBER` and the
 secret `PROJECT_APP_PRIVATE_KEY`. Until they are set, the job prints a notice and passes.
+
+## pr-filing (`pr_filing.py`)
+Run by `.github/workflows/pr-filing.yml` when a PR is opened, edited, reopened, pushed to or
+marked ready (Decision 0071-1). It files the PR: the type, `area:*`, `horizon:*` and
+`priority:*` labels and the milestone of each issue it closes; with no inherited type, a
+type from the Conventional Commit title (`feat` → `enhancement`, `fix` → `bug`, `docs` →
+`design`, others → `chore`); and the `area:*` of each changed path (`AREA_FROM_PATH`; a path
+matching none is `area:infra`, a root `*.md` is `area:docs`). It only adds: no label is
+removed and a milestone someone set stays. It fails when there is no type, when the closing
+issues are in two milestones and the PR has none, or when its token can't write (a fork's;
+Dependabot's labels come from `.github/dependabot.yml` so it writes nothing). The owner makes
+`filing` a required check.
+
+## milestones (`milestones.py`)
+Run by `.github/workflows/milestones.yml` when an issue closes, reopens, or joins or leaves a
+milestone, when a milestone closes, and by hand (Decision 0076-1). A `Spec NNNN: ...`
+milestone closes when it holds issues and none is open, and reopens when one is. A milestone
+the owner closed early stays closed, and a run by hand never reopens one. When a spec's
+milestone closes and the spec has a `**Showcase scenario:**`, one issue labelled `playtest`
+opens with the scenario, the `cargo run -p abhelm-headless -- <scenario>` lines and the
+prompts, known by `<!-- playtest: spec NNNN -->`. Other milestones (a release's) are left
+alone; `release.yml` cuts a release only from a version-titled milestone (Decision 0076-2).
 
 ## priority-sync (`priority_sync.py`)
 Run by `.github/workflows/priority-sync.yml` daily and by hand (spec 0003 step 11,

@@ -1,5 +1,7 @@
 # Decision 0004-7: Content is strict JSON with a generated schema, templates and traits
 
+> Superseded by Decision 0078-1 on 2026-12-07.
+
 - **Status:** accepted
 - **Date:** 2026-12-06
 - **Issue:** #4
