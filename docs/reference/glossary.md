@@ -22,8 +22,8 @@ Columns:
 |---|---|---|---|---|---|
 | Truth | The actual state of the world, held only by the sim | `abhelm-sim` types | truth | real, actual, ground state | 01, 08 |
 | Belief | What a character holds to be so; may be wrong, faded or missing | `abhelm-perception` types | belief | knowledge state, view model | 01, 08 |
-| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` (proposed) | belief | world view, snapshot, render state | 08 |
-| Command | A request from a frontend to the sim (move, attack, craft, ask…) | `Command` (proposed) | n/a | input, action request, message | 08 |
+| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` in `abhelm-api` (empty until perception is built) | belief | world view, snapshot, render state | 08 |
+| Command | A request from a frontend to the sim (move, attack, craft, ask…), for the controlled character | `abhelm_api::Command` (`Wait`); the sim's twin `abhelm_sim::sim::Command` (`Act(Action)`) | both | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
 | RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
@@ -36,8 +36,14 @@ Columns:
 | Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (the type parameter of `resolution::gather`; each rule names its own, e.g. `Move`) | truth | action request, delta | 0004-2 |
 | Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `gather_then_apply` in `resolution`; a rule's `apply` closure | truth | update, tick (a tick is time) | 0004-2 |
 | Actor | An entity that takes actions on the clock; a resolution batch is a set of actors | `actor`, `actors` | truth | agent, unit, mover | 03, 0004-2 |
-| Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition` (proposed) | n/a | breakpoint | 0004-5 |
-| Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (proposed) | n/a | input log, macro | 0004-5 |
+| Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition::{NeedsDecision, TicksElapsed, UntilTick}` in `abhelm-api`, twinned in `abhelm_sim::sim` | both | breakpoint | 0004-5 |
+| Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (`entries`, `run`) in `abhelm-api` | n/a | input log, macro | 0004-5 |
+| Port | What a frontend drives the world through: commands in, perceived output out; depends on no truth crate | `Port` trait in `abhelm-api` | n/a | interface, facade, gateway | 0039-1 |
+| Sim port | The adapter that implements the port over the sim, mapping between the port's types and the sim's | `SimPort` in `abhelm_perception::sim_port` | truth | bridge, wrapper | 0039-1 |
+| Advance | One call that applies commands and runs the world until a stop condition holds; also what it returns (why and when it stopped) | `advance`, `Advance` in `abhelm-api`; `Sim::advance`, `Advance` in `abhelm_sim::sim` | both | step, update, tick | 0004-5 |
+| Stop reason | Why an advance returned | `StopReason::{NeedsDecision, TicksElapsed, TickReached, NoControlledCharacter}` | both | exit code, status | 0004-5 |
+| Sim | One run's whole state: world, clock, event log and seed | `Sim` in `abhelm_sim::sim` | truth | game, engine, state | 0004-5 |
+| Controlled character | The character the player's commands are for; the run needs a decision when its action ends | `Sim::controlled` | truth | player, avatar, hero | 03, 0004-5 |
 | Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` | truth | log line | 0004-8 |
 | Tick before last | A refused event-log append: its tick is earlier than the log's last entry (the log stays in tick order) | `TickBeforeLast` | truth | out of order error, invalid tick | 0004-8 |
 | Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
@@ -51,7 +57,9 @@ Columns:
 | Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` in `abhelm_sim::scheduler` | truth | turn manager, game loop | 03, 08 |
 | Batch | Every actor ready at one tick, popped together by the scheduler and resolved by one gather/apply; a set, its order means nothing | `Batch` (`tick`, `actors`), `Scheduler::next_batch` | truth | turn, group, wave | 03, 0004-2 |
 | Tick overflow | A span that would make an instant pass the last tick; refused as an error, never a panic or a wrap | `Tick::checked_add` (`abhelm-quantities`), `TickOverflow` (`abhelm_sim::scheduler`) | truth | wraparound, max time | 0009-3 |
-| Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
+| Action | Something an actor does over time | `Action::Wait` in `abhelm_sim::action` | both | move (a move is one kind of action) | 03 |
+| Wait | An action of doing nothing for a span | `Action::Wait`, `Command::Wait` | both | idle, pass, skip | 0004-5 |
+| Repeat action | Placeholder until speed derivation: the action a non-controlled actor takes again each time it is ready | `RepeatAction` (a component) | truth | loop, default action | spec 0004 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
 | Resolve | The instant an action takes effect | `Resolve` (proposed) | truth | hit, apply | 03 |
 | Recovery | The phase after an action before the actor is ready again | `Recovery` (proposed) | both | cooldown (a cooldown is per ability) | 03 |
