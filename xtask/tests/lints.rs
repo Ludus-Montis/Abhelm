@@ -15,7 +15,25 @@ fn copy(root: &Path, relative: &str) -> String {
     })
 }
 
-/// A one-crate workspace holding the real `abhelm-sim` manifest and `source` as its lib.
+/// `manifest` without its dependency tables: the fixture checks the lint tables alone, and
+/// holds none of the crates the sim depends on.
+fn without_dependencies(manifest: &str) -> String {
+    let mut kept = String::new();
+    let mut in_dependencies = false;
+    for line in manifest.lines() {
+        if line.starts_with('[') {
+            in_dependencies = line.ends_with("dependencies]");
+        }
+        if !in_dependencies {
+            kept.push_str(line);
+            kept.push('\n');
+        }
+    }
+    kept
+}
+
+/// A one-crate workspace holding the real `abhelm-sim` manifest (its lint tables, without
+/// dependencies) and `source` as its lib.
 fn sim(test: &str, source: &str) -> PathBuf {
     let root = fixture(test);
     let manifest = copy(&root, "Cargo.toml");
@@ -28,13 +46,15 @@ fn sim(test: &str, source: &str) -> PathBuf {
         "Cargo.toml",
         &manifest.replace(members, "members = [\"crates/abhelm-sim\"]"),
     );
-    for file in [
-        "clippy.toml",
-        "rust-toolchain.toml",
-        "crates/abhelm-sim/Cargo.toml",
-    ] {
+    for file in ["clippy.toml", "rust-toolchain.toml"] {
         write(&root, file, &copy(&root, file));
     }
+    let sim_manifest = "crates/abhelm-sim/Cargo.toml";
+    write(
+        &root,
+        sim_manifest,
+        &without_dependencies(&copy(&root, sim_manifest)),
+    );
     write(&root, "crates/abhelm-sim/src/lib.rs", source);
     root
 }

@@ -103,3 +103,30 @@ fn the_repository_passes() {
     let output = xtask("arch-check", &repository());
     assert!(output.status.success(), "{output:?}");
 }
+
+#[test]
+fn the_sim_depending_on_hecs_fails_and_names_the_edge() {
+    let storage = ("crates/abhelm-storage", &[][..]);
+    let sim = ("crates/abhelm-sim", &["abhelm-storage"][..]);
+    let root = workspace("sim_to_hecs", &[storage, sim]);
+    let manifest = root.join("crates/abhelm-sim/Cargo.toml");
+    let mut text = std::fs::read_to_string(&manifest).expect("the fixture manifest");
+    text.push_str("hecs = \"0.10\"\n");
+    write(&root, "crates/abhelm-sim/Cargo.toml", &text);
+    let output = xtask("arch-check", &root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(report(&output).contains("abhelm-sim -> hecs"), "{output:?}");
+}
+
+#[test]
+fn storage_depending_on_hecs_passes() {
+    let storage = ("crates/abhelm-storage", &[][..]);
+    let sim = ("crates/abhelm-sim", &["abhelm-storage"][..]);
+    let root = workspace("storage_to_hecs", &[storage, sim]);
+    let manifest = root.join("crates/abhelm-storage/Cargo.toml");
+    let mut text = std::fs::read_to_string(&manifest).expect("the fixture manifest");
+    text.push_str("hecs = \"0.10\"\n");
+    write(&root, "crates/abhelm-storage/Cargo.toml", &text);
+    let output = xtask("arch-check", &root);
+    assert!(output.status.success(), "{output:?}");
+}
