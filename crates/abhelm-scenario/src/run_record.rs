@@ -43,6 +43,8 @@ pub fn run(scenario: &Scenario) -> Result<RunRecord, ScenarioError> {
         .run(&mut port as &mut dyn Port, Tick(scenario.last_tick))
         .map_err(ScenarioError::Advance)?;
     let sim = port.sim();
+    // Bound: O(events × actors), once after the run, never per tick; a scenario holds a
+    // handful of actors. `EntityId` has no `Ord` and `HashMap` is denied, so no keyed map.
     let mut resolutions_by_actor = vec![Vec::new(); actors.len()];
     for logged in sim.event_log().read(..) {
         if let WorldEvent::ActionResolved { actor } = logged.event
