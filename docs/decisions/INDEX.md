@@ -39,6 +39,7 @@ run the task and copy the index it prints.
 | [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
 | [0009-4](0009-4-extra-checks.md) | Docs, hygiene, property tests and mutation testing | accepted |
 | [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
+| [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
 | [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | accepted |
 | [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | accepted |
