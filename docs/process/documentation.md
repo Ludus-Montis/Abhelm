@@ -7,7 +7,7 @@ agent has to remember it.
 |---|---|---|
 | Orientation | `README.md` ([Standard Readme](https://github.com/RichardLitt/standard-readme)) | Checked in the PR's Documentation block when install, usage or layout changes |
 | Changelog | `CHANGELOG.md` | **Generated** from Conventional Commits by git-cliff when a milestone or release is cut (Decision 0002-8). Never hand-edited per PR |
-| Docs index | `docs/index.md` ([Diátaxis](https://diataxis.fr)) | `xtask docs` (step 4): every page reachable, no broken links |
+| Docs index | `docs/index.md` ([Diátaxis](https://diataxis.fr)) | `xtask docs`: every page reachable, no broken links in the index |
 | Decisions | `docs/decisions/` | Append-only; `INDEX.md` generated (`docs/decisions/README.md`) |
 | Specs | `specs/` | `specs/README.md`; steps become issues through `github-sync` |
 | Design explorations | `docs/design/` | Become Decisions as they settle; marked with their status |

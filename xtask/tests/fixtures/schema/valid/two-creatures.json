@@ -1,0 +1,1 @@
+{ "creatures": { "grey_wolf": { "description": "A grey wolf.", "wind_up": 0.4, "recovery": 0.6 }, "dire_wolf": { "description": "A dire wolf.", "wind_up": 0.5, "recovery": 0.7 } } }

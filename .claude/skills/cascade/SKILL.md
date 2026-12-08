@@ -46,8 +46,11 @@ A step is ready when:
 2. For **every** ready step (no cap), `create_session` with:
    - `source_url` `https://github.com/Ludus-Montis/abhelm` and `source_revision` the step's base
    - `title` `Cascade #C: spec NNNN step <id>`, `tags` `["cascade:<C>"]`
-   - `prompt` exactly `/implement-step #<step issue> (cascade #C)`, or
-     `/implement-step spec NNNN step <id> (cascade #C)` before github-sync exists
+   - `prompt` exactly `Run the implement-step skill with these arguments: /implement-step
+     #<step issue> (cascade #C)`, or `... /implement-step spec NNNN step <id> (cascade #C)`
+     when the step has no issue. `create_session` refuses a prompt that opens with `/`.
+     A stacked step adds: `This step is stacked on the unmerged PR #<n> (branch <base>):
+     branch from it and target it as the PR base.`
 3. Schedule a fallback check per step: `send_later` in about 150 minutes, with the message
    `Cascade #C: check step <id>, session <id>`.
 4. Comment `Started step <id>: <session link>` on the record, and move the step to

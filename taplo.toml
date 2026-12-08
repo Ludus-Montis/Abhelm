@@ -1,0 +1,8 @@
+# taplo: TOML formatting (Decision 0009-4). CI runs `taplo fmt --check`.
+exclude = ["target/**", "Cargo.lock"]
+
+[formatting]
+align_entries = false
+array_auto_collapse = true
+column_width = 100
+indent_string = "  "

@@ -1,0 +1,32 @@
+name: milestones
+
+# Decision 0076-1. A spec's milestone closes when its last issue closes and reopens when an
+# issue in it reopens or joins it; when it closes, the spec's playtest issue opens, once
+# (ci/github/milestones.py). A milestone the owner closes early stays closed. Only
+# `Spec NNNN: ...` milestones are touched: releases are apart (Decision 0076-2). By hand,
+# it reconciles every spec milestone without reopening any.
+
+on:
+  issues:
+    types: [closed, reopened, milestoned, demilestoned]
+  milestone:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: milestones
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Reconcile spec milestones
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/github/milestones.py

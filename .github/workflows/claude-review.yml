@@ -1,0 +1,119 @@
+# Claude review in CI (spec 0003 step 10, Decision 0002-16): an independent review next to
+# the in-session step-reviewer and rubric-judge.
+# - review: when a PR is marked ready, Claude reviews it read-only against
+#   .github/claude-review-prompt.md (read from the base commit, so a PR can't rewrite its
+#   own reviewer) and writes review.md. ci/review/claude_review.py turns that into one
+#   sticky comment (<!-- claude-review -->) and one verdict label, ai-review:approve or
+#   ai-review:changes: the record a future auto-merge Decision will weigh.
+# - mention: `@claude` in an issue, a PR comment or a review comment.
+# Without the owner's secret (issue #7) both jobs pass with a notice.
+name: claude-review
+
+on:
+  pull_request:
+    types: [ready_for_review]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  review:
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    concurrency:
+      group: claude-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: gate
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 ci/review/claude_review.py gate
+      - id: prompt
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PROMPT: .github/claude-review-prompt.md
+        run: |
+          # The base commit's prompt; the PR's own only when the base has none yet.
+          {
+            echo "text<<CLAUDE_REVIEW_PROMPT"
+            git show "$BASE_SHA:$PROMPT" 2>/dev/null || cat "$PROMPT"
+            echo "CLAUDE_REVIEW_PROMPT"
+          } >> "$GITHUB_OUTPUT"
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            ${{ steps.prompt.outputs.text }}
+
+            ## This PR
+            #${{ github.event.pull_request.number }} in ${{ github.repository }};
+            base ${{ github.event.pull_request.base.sha }}, head ${{ github.event.pull_request.head.sha }}.
+          claude_args: >-
+            --max-turns 40
+            --allowedTools "Read,Grep,Glob,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*)"
+      - id: verdict
+        if: steps.gate.outputs.enabled == 'true'
+        run: python3 ci/review/claude_review.py comment review.md > comment.md
+      - name: Post the review and its verdict label
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          LABEL: ${{ steps.verdict.outputs.label }}
+          OTHER_LABEL: ${{ steps.verdict.outputs.other_label }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- claude-review -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
+          fi
+          # Exactly one verdict label: drop the other (absent is fine), then add this one.
+          gh api -X DELETE "repos/$REPO/issues/$PR/labels/$OTHER_LABEL" > /dev/null 2>&1 || true
+          gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=$LABEL" > /dev/null
+
+  mention:
+    if: >-
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'issues' && contains(github.event.issue.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: gate
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 ci/review/claude_review.py gate
+      # Tag mode: answers the mention; the action itself checks the commenter can write.
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}

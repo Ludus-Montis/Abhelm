@@ -15,8 +15,12 @@ AI-First Development Kit.
 ## Determinism
 - The sim is `(state, commands, seed) → state`. Same inputs, same outputs, in the same
   binary.
-- Each system has its own seeded RNG stream, so adding a system doesn't reshuffle the
-  others' draws.
+- Random numbers are keyed draws, a pure hash of seed, stream, tick and salt (Decision
+  0004-6). Each system has its own stream label, so adding a system doesn't reshuffle the
+  others' draws, and draw order and threads never matter.
+- Rules over many actors gather intents from one state (in parallel if wanted), then apply
+  serially by rule (Decision 0004-2). Only `abhelm-storage` touches the storage library
+  (Decision 0004-1).
 - No unordered iteration in sim logic: no `HashMap`/`HashSet` iteration (use `BTreeMap`,
   or sorted or indexed collections); no wall-clock time, threads or float nondeterminism in
   outcomes.
@@ -47,7 +51,8 @@ creation order reversed must agree within noise.
 
 ## Data-driven content
 Body plans, tissues, materials, creatures and knowledge subjects live in data files,
-validated at load (the format is decided in design round 1, issue #4). Code holds rules,
+validated at load: strict JSON with a generated schema, templates and data-defined
+traits (Decision 0004-7). Code holds rules,
 not content tables.
 
 ## Event log and saves
@@ -78,7 +83,7 @@ alongside example tests: invariants such as "clarity never rises without contact
 
 ## Code organisation (all code)
 - **One concern per file:** its purpose is one noun phrase with no "and". At most 300
-  lines per file and 40 per function in the sim crates (Decision 0002-12).
+  lines per file and 40 per function in the sim crates (Decision 0093-1).
 - **Context locality:** a routine change to one feature should mean opening at most about
   two files.
 - **Grep-discoverable names:** no generic names (the banned list in the glossary;

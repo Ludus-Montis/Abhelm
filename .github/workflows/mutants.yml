@@ -1,0 +1,117 @@
+# Mutation testing (spec 0003 step 13, Decision 0009-4). Advisory: it never fails a PR.
+# A missed mutant is a test that runs code without asserting on its result.
+# - nightly on main: the sim, perception and api crates whole (.cargo/mutants.toml); the
+#   results are kept as an artifact for the Metrics tab.
+# - a PR labelled `mutants`: only the changed code (--in-diff), reported in one sticky
+#   comment (<!-- mutants -->, ci/mutants/mutants_report.py).
+name: mutants
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutants-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  MUTANTS_VERSION: 27.1.0
+  NEXTEST_VERSION: 0.9.152
+
+jobs:
+  nightly:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-mutants
+            ~/.cargo/bin/cargo-nextest
+          key: mutants-tools-${{ env.MUTANTS_VERSION }}-${{ env.NEXTEST_VERSION }}
+      # The tools build on the latest stable (they may need a newer compiler than the pinned one).
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-mutants || cargo +stable install --locked cargo-mutants --version "$MUTANTS_VERSION"
+      - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
+      # Exit code 2 means missed mutants: advisory, so the job still passes.
+      - run: cargo mutants --no-shuffle || [ $? -eq 2 ]
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Mutation testing (nightly)"
+            for kind in caught missed timeout unviable; do
+              echo "- $kind: $(wc -l < "mutants.out/$kind.txt" 2>/dev/null || echo 0)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutants-nightly
+          path: mutants.out
+          retention-days: 90
+          if-no-files-found: ignore
+
+  pr:
+    # Only with the label; adding some other label doesn't start it again.
+    if: >-
+      github.event_name == 'pull_request'
+      && contains(github.event.pull_request.labels.*.name, 'mutants')
+      && (github.event.action != 'labeled' || github.event.label.name == 'mutants')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-mutants
+            ~/.cargo/bin/cargo-nextest
+          key: mutants-tools-${{ env.MUTANTS_VERSION }}-${{ env.NEXTEST_VERSION }}
+      # The tools build on the latest stable (they may need a newer compiler than the pinned one).
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-mutants || cargo +stable install --locked cargo-mutants --version "$MUTANTS_VERSION"
+      - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
+      - name: Mutate the changed code
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff "$BASE_SHA"...HEAD > pr.diff
+          # Exit code 2 means missed mutants: reported below, never a failure.
+          cargo mutants --no-shuffle --in-diff pr.diff || [ $? -eq 2 ]
+      - name: Write the comment
+        env:
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 ci/mutants/mutants_report.py mutants.out/outcomes.json "$REPO" "$HEAD_SHA" > comment.md
+      - name: Post or update the sticky comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- mutants -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
+          fi

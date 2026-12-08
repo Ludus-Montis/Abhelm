@@ -1,0 +1,76 @@
+# The daily advisory check: `cargo deny check advisories` against `main` on a schedule, so a
+# RustSec advisory published while no PR is open still surfaces. It keeps one open issue
+# labelled `security` (ci/security/advisory_report.py writes its body), edits it while the
+# advisories stand, closes it once main is clear, and fails the run so the owner is told.
+# A PR that changes this workflow or ci/security/ runs the check without touching issues.
+# GitHub-owned actions only, pinned to a full commit SHA, as in ci.yml.
+name: Security
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/security.yml
+      - ci/security/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DENY_VERSION: 0.22.3
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-deny
+          key: deny-${{ env.DENY_VERSION }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: command -v cargo-deny || cargo +stable install --locked cargo-deny --version "$DENY_VERSION"
+      - name: Check advisories
+        # cargo-deny writes its JSON lines to stderr; the exit code is read from the report.
+        run: cargo +stable deny --locked --format json check advisories 2> deny.jsonl || true
+      - name: Report
+        run: |
+          python3 ci/security/advisory_report.py deny.jsonl \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > body.md
+          {
+            echo "## Advisory check"
+            if [ -s body.md ]; then tail -n +2 body.md; else echo "No advisories."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the security issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --state open --label security --search "security-advisories in:body" \
+            --json number --jq '.[0].number // empty')
+          if [ -s body.md ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file body.md
+            else
+              gh issue create --title "Security: RustSec advisories against locked crates" \
+                --label security --body-file body.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --reason completed \
+              --comment "The daily advisory check finds no advisories on main any more."
+          fi
+      - name: Fail on advisories
+        run: |
+          if [ -s body.md ]; then
+            echo "::error::RustSec advisories against locked crates; see the run summary."
+            exit 1
+          fi

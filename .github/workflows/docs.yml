@@ -1,0 +1,94 @@
+# Decisions and docs checks (spec 0003 step 4).
+# - `xtask decisions`: no Decision edited beyond its superseded marker or deleted, checked
+#   against the PR's base; INDEX.md is the generated index.
+# - `xtask docs`: docs/index.md links resolve; no page under docs/ is orphaned.
+# - `xtask glossary` (advisory, Decision 0009-1): public api/perception name words missing
+#   from the glossary, in the job summary and one PR comment kept up to date. Never fails.
+name: docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: xtask-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - run: cargo xtask docs
+      - name: Decisions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+            cargo xtask decisions . "$RUNNER_TEMP/base"
+          else
+            cargo xtask decisions
+          fi
+
+  glossary:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: xtask-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - name: Report
+        run: |
+          cargo xtask glossary > "$RUNNER_TEMP/glossary.txt"
+          {
+            echo "<!-- xtask-glossary -->"
+            echo "### Glossary (advisory, Decision 0009-1)"
+            if [ -s "$RUNNER_TEMP/glossary.txt" ]; then
+              echo "Public names with words not in docs/reference/glossary.md: rename, or add the term in this PR."
+              echo
+              sed 's/^/- /' "$RUNNER_TEMP/glossary.txt"
+            else
+              echo "Every public name word in abhelm-api and abhelm-perception is in the glossary."
+            fi
+          } > "$RUNNER_TEMP/glossary.md"
+          cat "$RUNNER_TEMP/glossary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment
+        if: github.event_name == 'pull_request'
+        # A fork's token can't comment; the summary still has the report.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- xtask-glossary -->"))][0].id // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F "body=@$RUNNER_TEMP/glossary.md"
+          elif [ -s "$RUNNER_TEMP/glossary.txt" ]; then
+            gh api "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/glossary.md"
+          fi

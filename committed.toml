@@ -1,0 +1,8 @@
+# committed: commit messages are Conventional Commits (docs/process/workflow.md).
+style = "conventional"
+subject_capitalized = false
+merge_commit = false
+# Squash titles carry a " (#N)" suffix; 72 leaves room.
+subject_length = 72
+# Long attribution lines (session links) are allowed in the body.
+line_length = 0

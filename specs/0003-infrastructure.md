@@ -73,6 +73,8 @@ Scenarios:
   and not on `abhelm-sim`.
 - Given a function named `helper` or an `unsafe` block in any crate, when clippy runs, then
   it fails. (Throwaway commits, then reverted.)
+  (Built: clippy's `disallowed-names` checks bindings only, so item and file names are
+  checked by `cargo xtask banned-names`, run in the clippy job and pre-commit; #15.)
 - Given a misspelt word in a doc comment, when typos runs, then it fails.
 - Given a broken intra-doc link, when the doc job runs, then it fails.
 - Given an unused dependency, when machete runs, then it fails.
@@ -91,7 +93,8 @@ script for the toolchain (environment tools).
 
 `xtask arch-check` reads `cargo metadata` and fails when a crate depends on one outside its
 allow-list (frontends → `abhelm-api` only; `abhelm-api` → perception, not sim internals,
-per the design in 08). `clippy.toml` sets `disallowed-types` (std HashMap and HashSet) and
+per the design in 08; since Decision 0039-1, `abhelm-api` → quantities only and
+perception → sim and api). `clippy.toml` sets `disallowed-types` (std HashMap and HashSet) and
 `too-many-lines-threshold = 40`, applied as deny in the sim, perception and api crates.
 `xtask size-check` fails on a file over 300 lines in those crates.
 
@@ -139,6 +142,11 @@ Scenarios:
 - Given coverage in `abhelm-sim` below 90%, when metrics runs, then it fails.
 - Given no change in metrics, when it runs twice, then the same comment is edited, not
   duplicated.
+
+A reason is a PR body line `Metrics drop: <reason>`; it lets any regression against the
+baseline pass (named in the comment), but never coverage under the 90% threshold, which
+changes only by a Decision. Coverage is enforced per crate, so the three crates together
+are too. *(Settled while building step 3, which the spec left open; the owner may revise.)*
 
 ### Step 4: PR lint, Decisions and docs checks
 **Needs:** step 1
@@ -188,9 +196,9 @@ Scenarios:
 - Given no App secret, when project-status runs, then it passes with a notice.
 
 ### Step 6: Headless scenario runner and run harness
-**Needs:** step 1, design round 1 (issue #4)
+**Needs:** step 1, spec 0004 steps 6 and 7 (design round 1, issue #4)
 **Touches:** `frontends/abhelm-headless/`, `crates/abhelm-api/src/`, `scenarios/`, `tests/`
-**Pattern:** Decided with design round 1: expected command pattern for inputs, plus a pure step function `(state, commands, seed) → state`.
+**Pattern:** Expected command pattern plus a step function `(state, commands) → state` with the seed in the state, as built by spec 0004 steps 6–7 (Decisions 0004-5, 0004-8). Alternatives: in Decision 0004-5.
 **Priority:** P0 once design round 1 is done
 **Commit type:** feat
 
@@ -331,4 +339,12 @@ Scenarios:
 - Given the label is absent, then the PR job doesn't run.
 
 ## Built
-<none yet>
+- Step 1: workspace skeleton and base CI (#16).
+- Step 2: architecture gates: `xtask arch-check`, `size-check`, `api-units`; strict lint tables in sim, perception and api (#46).
+- Step 3: Gate 1 metrics: `xtask metrics`, `metrics-comment` and `metrics.yml` (coverage, sticky comment, `main` baseline artifact).
+- Step 4: PR lint, Decisions and docs checks: `xtask pr-lint`, `decisions`, `docs`, `glossary` (advisory); `pr-lint.yml`, `docs.yml`; generated `INDEX.md`.
+- Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
+- Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
+- Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).
+- Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)
+- Step 13: mutation testing (`.cargo/mutants.toml`, `mutants` workflow, `ci/mutants/`).

@@ -22,23 +22,45 @@ Columns:
 |---|---|---|---|---|---|
 | Truth | The actual state of the world, held only by the sim | `abhelm-sim` types | truth | real, actual, ground state | 01, 08 |
 | Belief | What a character holds to be so; may be wrong, faded or missing | `abhelm-perception` types | belief | knowledge state, view model | 01, 08 |
-| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` (proposed) | belief | world view, snapshot, render state | 08 |
-| Command | A request from a frontend to the sim (move, attack, craft, ask…) | `Command` (proposed) | n/a | input, action request, message | 08 |
+| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` in `abhelm-api` (empty until perception is built) | belief | world view, snapshot, render state | 08 |
+| Command | A request from a frontend to the sim (move, attack, craft, ask…), for the controlled character | `abhelm_api::Command` (`Wait`); the sim's twin `abhelm_sim::sim::Command` (`Act(Action)`) | both | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
-| RNG stream | A system's own seeded random source | `RngStream` (proposed) | truth | rng, random | 08 |
-| Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
-| Snapshot | A serialised copy of the whole world state, versioned | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
+| RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
+| Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
+| Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` in `abhelm_sim::event_log`; `WorldEvent::{Spawned, Despawned, ActionResolved}` | truth | history list, journal (journal is the character's) | 08, 0004-8 |
+| Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version`, `SAVE_VERSION`, `Sim::snapshot`, `Sim::from_snapshot` in `abhelm_sim::snapshot` | truth | save state, dump | 08, 0004-8 |
+| Component registry | Every component kind a snapshot covers, by name, with how to export and import it | `ComponentRegistry` in `abhelm-storage` | truth | serializer table, type map | 0004-8 |
+| World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` | truth | registry, store, ECS | 0004-1 |
+| Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` | truth | handle, key, index | 0004-1 |
+| Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound; `ComponentRef` (a borrow from `World::get`) | truth | property, attribute (traits are data, not components) | 0004-1 |
+| Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (the type parameter of `resolution::gather`; each rule names its own, e.g. `Move`) | truth | action request, delta | 0004-2 |
+| Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `gather_then_apply` in `resolution`; a rule's `apply` closure | truth | update, tick (a tick is time) | 0004-2 |
+| Actor | An entity that takes actions on the clock; a resolution batch is a set of actors | `actor`, `actors` | truth | agent, unit, mover | 03, 0004-2 |
+| Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition::{NeedsDecision, TicksElapsed, UntilTick}` in `abhelm-api`, twinned in `abhelm_sim::sim` | both | breakpoint | 0004-5 |
+| Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (`entries`, `run`) in `abhelm-api` | n/a | input log, macro | 0004-5 |
+| Port | What a frontend drives the world through: commands in, perceived output out; depends on no truth crate | `Port` trait in `abhelm-api` | n/a | interface, facade, gateway | 0039-1 |
+| Sim port | The adapter that implements the port over the sim, mapping between the port's types and the sim's | `SimPort` in `abhelm_perception::sim_port` | truth | bridge, wrapper | 0039-1 |
+| Advance | One call that applies commands and runs the world until a stop condition holds; also what it returns (why and when it stopped) | `advance`, `Advance` in `abhelm-api`; `Sim::advance`, `Advance` in `abhelm_sim::sim` | both | step, update, tick | 0004-5 |
+| Stop reason | Why an advance returned | `StopReason::{NeedsDecision, TicksElapsed, TickReached, NoControlledCharacter}` | both | exit code, status | 0004-5 |
+| Sim | One run's whole state: world, clock, event log and seed | `Sim` in `abhelm_sim::sim` | truth | game, engine, state | 0004-5 |
+| Controlled character | The character the player's commands are for; the run needs a decision when its action ends | `Sim::controlled` | truth | player, avatar, hero | 03, 0004-5 |
+| Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` | truth | log line | 0004-8 |
+| Tick before last | A refused event-log append: its tick is earlier than the log's last entry (the log stays in tick order) | `TickBeforeLast` | truth | out of order error, invalid tick | 0004-8 |
 | Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
-| Digest | A hash of a run's end state, compared for determinism | `digest` (proposed) | n/a | checksum | spec 0003 |
+| Digest | A pinned hash (FNV-1a) of a snapshot's canonical bytes, compared for determinism | `digest` in `abhelm_sim::snapshot` | n/a | checksum | spec 0003, 0004-8 |
 
 ## Time
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Tick | The sim's atomic unit of time (length decided in #4; 0.1 s recommended) | `Tick`, `Ticks` (proposed) | truth | turn, frame, step (step is a clock mode) | 03 |
-| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
-| Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
+| Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks`, `TICK_LENGTH` (`abhelm-quantities`) | truth | turn, frame, step (step is a clock mode) | 03 |
+| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` in `abhelm_sim::scheduler` | truth | turn manager, game loop | 03, 08 |
+| Batch | Every actor ready at one tick, popped together by the scheduler and resolved by one gather/apply; a set, its order means nothing | `Batch` (`tick`, `actors`), `Scheduler::next_batch` | truth | turn, group, wave | 03, 0004-2 |
+| Tick overflow | A span that would make an instant pass the last tick; refused as an error, never a panic or a wrap | `Tick::checked_add` (`abhelm-quantities`), `TickOverflow` (`abhelm_sim::scheduler`) | truth | wraparound, max time | 0009-3 |
+| Action | Something an actor does over time | `Action::Wait` in `abhelm_sim::action` | both | move (a move is one kind of action) | 03 |
+| Wait | An action of doing nothing for a span | `Action::Wait`, `Command::Wait` | both | idle, pass, skip | 0004-5 |
+| Repeat action | Placeholder until speed derivation: the action a non-controlled actor takes again each time it is ready | `RepeatAction` (a component) | truth | loop, default action | spec 0004 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
 | Resolve | The instant an action takes effect | `Resolve` (proposed) | truth | hit, apply | 03 |
 | Recovery | The phase after an action before the actor is ready again | `Recovery` (proposed) | both | cooldown (a cooldown is per ability) | 03 |
@@ -81,7 +103,8 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Body plan | A template graph of parts for a family of creatures (biped, quadruped…) | `BodyPlan` (proposed) | truth | skeleton, rig | 05 |
+| Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `BodyPlan` (proposed) | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
+| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `Classification` (proposed) | both | form tag, type, race | 0078-3 |
 | Part | A node in a body: has tissue layers and functions, connects to other parts | `Part` (proposed) | truth | limb (a limb is a kind of part), bone | 05 |
 | Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
 | Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |
@@ -112,14 +135,91 @@ Columns:
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
 
+## Process
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
+| Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
+| Filing | The labels and milestone a PR carries: inherited from the issues it closes, its type from its title, its areas from its paths (Decision 0071-1) | `Filing`, `filing`, `pr_filing.py` (`ci/github/`) | n/a | PR metadata, tagging | 0071-1 |
+| Playtest issue | The one issue labelled `playtest` that opens when a spec's milestone closes, carrying its showcase scenario, how to run it and the prompts (Decision 0076-1) | `playtest_issue`, `playtest_marker` (`ci/github/milestones.py`) | n/a | review ticket, QA issue | 0076-1 |
+| Gate 1 metrics | The mechanical trend for one run: tests, line coverage per crate, clippy warnings, files over the size limit (Decision 0002-9) | `Metrics`, `metrics` (`xtask/src/metrics.rs`) | n/a | stats, progress log | spec 0003 |
+| Baseline | The Gate 1 metrics of the latest push to `main`, kept as the `gate1-metrics` artifact, that a PR is compared with | `baseline` | n/a | reference, previous | spec 0003 |
+| Regression | A Gate 1 metric worse than the baseline: a removed test, lower coverage, more warnings or long files | `Standing::Regressed` | n/a | drop, decline | spec 0003 |
+| Drop reason | The PR body line `Metrics drop: <reason>` that lets a regression pass | `DROP_REASON` | n/a | waiver, excuse | spec 0003 |
+| Line coverage | Lines run by the tests out of the lines that can run, from lcov | `LineCoverage` | n/a | code coverage percentage | spec 0003 |
+| Missed mutant | A change `cargo-mutants` made to the code that no test noticed: a test runs that code without asserting on its result | `missed_mutants`, `MISSED` (`ci/mutants/`) | n/a | surviving mutant, escaped mutant | spec 0003 |
+| Sticky comment | The one PR comment a check keeps and edits in place, known by its hidden marker line (e.g. `<!-- mutants -->`, `<!-- gate1-metrics -->`) | `MARKER` (`ci/mutants/`, `xtask/src/metrics.rs`) | n/a | bot comment, status comment | spec 0003 |
+| Advisory | A RustSec security advisory against a crate version in `Cargo.lock`; `cargo-deny` fails on one, and the daily advisory check keeps one `security` issue for them | `Finding`, `findings`, `advisory_id` (`ci/security/`) | n/a | vulnerability report, CVE (for the advisory itself) | `ci/security/README.md` |
+| Verdict label | The one label the Claude review in CI leaves on a PR, `ai-review:approve` or `ai-review:changes`, from its review's last `Verdict:` line | `VERDICT_LABELS`, `verdict_labels` (`ci/review/`) | n/a | review status, AI label | spec 0003 |
+| Nit | A small review finding about the change's own code or docs; left open at merge it becomes a follow-up issue labelled `tech-debt` (Decision 0057-1) | `Nit` (proposed) | n/a | minor, tech debt (that is the label, not the finding) | 0057-1 |
+| Doubt | A concern raised while a step is built about later work or an assumption later work must keep, such as a rubric-judge `doubts` entry; at merge it becomes a follow-up issue labelled `doubt` (Decision 0057-1) | `Doubt`, `doubts` (proposed) | n/a | concern, caveat, risk note | 0057-1 |
+| Follow-up issue | The issue the merge-time job raises for one open nit or doubt: a sub-issue of the PR's triggering issue, with exactly one type label (Decision 0057-1) | `follow_up_issue` (proposed) | n/a | debt ticket, todo issue | 0057-1 |
+| Triggering issue | The issue a PR closes first (`Closes #N`), which the PR's follow-up issues are sub-issues of (Decision 0057-1) | `triggering_issue` (proposed) | n/a | parent ticket, source issue | 0057-1 |
+| Review finding | One item a review raised on a PR: a step-review table row, a Claude review `### Findings` bullet, an unresolved review thread or a rubric-judge doubt; it is a nit or a doubt (Decision 0057-2) | `Finding`, `parse_findings` (proposed, `ci/followups/`) | n/a | comment, issue (for the finding itself) | 0057-2 |
+| Finding id | A review finding's id, taken from its place in its review: `S<round>.<n>` (step review), `C<n>` (Claude review), `D<n>` (rubric-judge doubt) (Decision 0057-2) | `finding_id` (proposed) | n/a | finding number, ref | 0057-2 |
+| Reply table | The implementing session's `### Replies` PR comment, `\| Id \| Response \|`, whose Response starts `Fixed in`, `Kept:`, `Recorded in` or `Later:` (Decision 0057-2) | `REPLIES_HEADING`, `open_findings` (proposed) | n/a | answers, response comment | 0057-2 |
+| Open finding | A review finding with no closing reply when its PR merges (no reply, `Later:`, or unreadable); it becomes a follow-up issue (Decision 0057-2) | `open_findings` (proposed) | n/a | unresolved nit, leftover | 0057-2 |
+
+## Content
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Content entry | One authored record in a content section (a creature, a trait); has an entry id and an entry key. Not a live sim entity | `*Entry`, `Raw*`/`Checked*` types (proposed) | n/a | entity (a live sim thing), record, definition, item (a game thing) | 0088-1 |
+| Entry id | A content entry's identity: a random v4 UUID minted once by `cargo xtask content new` and stored as `"id"`; every reference is written as one | `EntryId`, `*Id` wrapping `Uuid` (proposed), `"id"` | n/a | guid, handle, entity id (a live entity) | 0088-1 |
+| Entry key | A content entry's readable name (`grey_wolf`), its map key in its section; unique within its namespace | `EntryKey` (proposed) | n/a | id, slug, name (display) | 0088-1 |
+| Namespace | The name of a package (`base`); prefixes its entry keys | `Namespace` (proposed), `"namespace"` | n/a | prefix, scope, mod id | 0088-2 |
+| Namespaced key | `namespace:entry key` (`base:grey_wolf`); derived, never written in an entry; used in errors, `explain`, `content id` and locale files | `NamespacedKey` (proposed) | n/a | full id, qualified id | 0088-1 |
+| Package | A folder of content under `content/<namespace>/` with a manifest; `base` ships the game, mods are packages | `Package` (proposed), `content/<ns>/` | n/a | mod (a package not shipped with the game), plugin, bundle, pack | 0088-2 |
+| Package manifest | A package's `package.json`: `namespace`, `version`, `depends_on`; load order is derived from it | `PackageManifest` (proposed) | n/a | load order list, mod info | 0088-2 |
+| Override | A package's whole replacement of a dependency's entry, written in its `overrides` section by entry id; keeps the target's entry id and key | `overrides` section, `Override` (proposed) | n/a | patch, shadow, replace (as nouns) | 0088-2 |
+| Shadowed definition | A definition of an entry that an override replaced; listed by `explain` | (in `Provenance`, proposed) | n/a | hidden, overwritten | 0088-2 |
+| Display name | An entry's truth-side name in a locale file (`base:grey_wolf.name`); never what a character perceives a thing as | `DisplayNames` (proposed), `content/<ns>/locale/<lang>.json` | truth | label, title; perceived name (belief, #79) | 0088-3 |
+| Content file | One JSON file under `content/`: a section per kind of entry, each mapping ids to entries | `ContentFile` | n/a | asset, data file | 0004-7 |
+| Raw content | Content as deserialised, before references are resolved and fields checked | `RawContent`, `RawCreature` (`raw`) | n/a | unparsed data | 0004-7 |
+| Sourced entry | A content entry together with the file it is defined in | `Sourced<T>` | n/a | located, tagged | 0004-7 |
+| Content error | One load error with its file and JSON path; a load collects them all | `ContentError`, `ContentErrorKind`, `ContentErrors` | n/a | validation failure | 0004-7 |
+| JSON path | Where in a content file something is, as `$.creatures.grey_wolf.wind_up` | `JsonPath` | n/a | pointer, location | 0004-7 |
+| Dangling reference | A reference to an entry id that doesn't exist; a load error | `ContentErrorKind::DanglingReference` | n/a | broken link | 0004-7 |
+| Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
+| Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
+| Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
+| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `RawTrait`, `CheckedTrait`, `TraitId`, `traits` section | truth | perk, feat, tag | 0004-7 |
+| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers`, a `TraitSet` (traits only so far; modifiers wait for #67) | truth | grants, implies | 0004-7 |
+| Trait level | How strongly a trait is held (`fire_affinity 2`); where a trait arrives twice, the higher wins | `TraitLevel` | truth | rank, tier (rank is a stat term) | 0004-7 |
+| Trait registry | Every checked trait by id; built by a load, so its conferrals resolve and are acyclic | `TraitRegistry` (`CheckedContent::traits`) | truth | trait table, catalogue | 0004-7 |
+| Trait conferral cycle | A chain of conferrals that leads back to its start; a load error | `ContentErrorKind::TraitCycle` | n/a | loop | 0004-7 |
+| Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
+| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (levels now; the listed/conferred-by trace comes with `explain`) | truth | effective traits, all traits | 0078-2 |
+| Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
+| Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
+| Content schema | The JSON Schema of a content file: the valid authored shape, generated from the annotated raw content types | `schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7, 0105-1 |
+| Package schema | The JSON Schema of a package manifest (`package.json`) | `schema/package.schema.json` (proposed) | n/a | | 0105-3 |
+| Locale schema | The JSON Schema of a locale file (`locale/<lang>.json`) | `schema/locale.schema.json` (proposed) | n/a | | 0105-3 |
+| Schema agreement | The check that a schema and the loader give the same verdict on every fixture, and on every field removed or set to null | `xtask/tests/schema.rs` | n/a | raw schema test | 0105-1 |
+
 ## Units (Decision 0009-2)
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Quantity types | SI quantities as newtypes; the set is settled in #4 | e.g. `Metres`, `Kilograms`, `Newtons`, `Ticks` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2 |
+| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
+| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `RawSeconds` (as read from content), `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Zero duration | An authored duration of zero seconds; a load error, since every duration is above zero | `ContentErrorKind::ZeroDuration` | n/a | | 0105-1 |
+| Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |
+
+## Project process
+
+| Term | Meaning | In code | Side | Avoid | Source |
+|---|---|---|---|---|---|
+| Devlog entry | A fortnightly write-up of what happened and what we learned, drafted by `/devlog`, edited by the owner | `devlog/YYYY-MM-DD-slug.md`, `draft_entry` | n/a | blog post, report | spec 0003 |
+| Devlog source | Something a devlog entry cites, gathered since the last entry (merged PRs, Decisions, showcase captures, event-log stories) | `Source`, `MergedPullsSource`, `DecisionsSource` | n/a | feed, provider | spec 0003 |
+| Citation | One linked item a source contributes to a devlog entry | `Citation` | n/a | reference, entry (an entry is the whole file) | spec 0003 |
+| Changelog | `CHANGELOG.md`, generated by git-cliff from Conventional Commits when a release is cut | `cliff.toml` | n/a | release notes (hand-written) | 0002-8 |
 
 ## Banned names (Decision 0009-1)
 `util`, `utils`, `helper`, `helpers`, `common`, `manager`, `data`, `info`, `process`,
 `handle`, `base`, `stuff`, `misc`, `foo`, `bar`, `baz`. A narrowly scoped method (e.g.
 `process` on a type whose name says what it processes, never called by that short name
-from outside) is the only exception.
+from outside) is the only exception. Mark it on the line above the item with
+`// glossary-exception: <reason>`; clippy checks bindings and `cargo xtask banned-names`
+checks items and file names.

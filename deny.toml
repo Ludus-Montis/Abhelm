@@ -1,0 +1,30 @@
+# cargo-deny: licences, bans, advisories and sources (Decision 0009-4).
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+# Unicode-3.0: the Unicode data in `unicode-ident` (via syn, used by the xtask).
+# Zlib: `foldhash`, the hasher inside hecs's `hashbrown` (abhelm-storage, Decision 0004-1);
+# permissive, like MIT.
+allow = ["Apache-2.0", "MIT", "Unicode-3.0", "Zlib"]
+
+[licenses.private]
+# Workspace crates are not published; their licence is the workspace's.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace path dependencies carry no version; that is not a wildcard.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

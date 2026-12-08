@@ -1,6 +1,7 @@
 # 08 — Architecture Implications
 
-**Status:** Leaning. This is the bridge to the infrastructure planning session.
+**Status:** Core tech decided in design round 1 (Decisions 0004-1 to 0004-8; options in
+`09`). This is the bridge to the infrastructure planning session.
 
 These are the technical consequences of `01`–`07`. None of it fixes an engine
 choice.
@@ -25,6 +26,9 @@ Split the crates so the frontend **cannot** import truth types. For example:
 - `abhelm-sim` (truth and rules; internal)
 - `abhelm-perception` (belief types; public)
 - `abhelm-api` (commands plus a `PerceivedView`)
+
+Since Decision 0039-1 the layering is hexagonal: `abhelm-api` is the port and depends on
+no truth crate, and `abhelm-perception` is the adapter that implements it over the sim.
 
 The frontend depends only on `abhelm-api`. "Never leak truth" then becomes a property
 the compiler checks, not just a convention.

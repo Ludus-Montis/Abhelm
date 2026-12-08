@@ -13,8 +13,20 @@ not chosen yet). See [`docs/pitch.md`](docs/pitch.md).
 - Documentation index: [`docs/index.md`](docs/index.md)
 
 ## Install
-Nothing to build yet: the Rust workspace arrives with
-[infrastructure step 1](specs/0003-infrastructure.md).
+A Cargo workspace; `rust-toolchain.toml` pins the toolchain, so `rustup` fetches it.
+
+```sh
+cargo build --locked
+cargo run -p abhelm-glyph      # the glyph frontend (nothing to show yet)
+cargo xtask                    # project tasks and checks
+pre-commit install             # local checks on commit (Decision 0009-5)
+```
+
+Layout: `crates/` holds the simulation (`abhelm-sim`), its storage facade (`abhelm-storage`,
+the only crate that may name the storage library), perception, the frontend port
+(`abhelm-api`) and content; `frontends/` holds the binaries, which depend on `abhelm-api`
+only (`cargo xtask arch-check` enforces the layering); `xtask/` holds the project's checks. CI (`.github/workflows/ci.yml`) runs the tests;
+`.github/workflows/metrics.yml` posts the Gate 1 metrics on each PR (`cargo xtask metrics`).
 
 ## Contributing
 Work is tracked as GitHub issues and built through specs (`specs/`). Every change goes

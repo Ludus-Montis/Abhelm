@@ -1,7 +1,8 @@
 # Decision index
 
 One line per Decision. Read the index, then only the Decisions you need.
-Kept by hand until `xtask decisions` generates and checks it (infrastructure step 4).
+Generated and checked by `cargo xtask decisions` (spec 0003 step 4): don't edit it by hand;
+run the task and copy the index it prints.
 
 | Decision | Title | Status |
 |---|---|---|
@@ -16,7 +17,7 @@ Kept by hand until `xtask decisions` generates and checks it (infrastructure ste
 | [0002-9](0002-9-gate1-in-ci.md) | Gate 1 metrics are computed in CI and posted on the PR | accepted |
 | [0002-10](0002-10-gate2-review-and-showcase.md) | Gate 2 is the owner's review, made with the per-PR showcase | accepted |
 | [0002-11](0002-11-glyph-showcase.md) | Before an engine, the showcase is glyph replays | accepted |
-| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | accepted |
+| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | superseded |
 | [0002-13](0002-13-port-from-breach.md) | Breach's agent tooling is ported at bootstrap | accepted |
 | [0002-14](0002-14-core-tech-in-design-round-1.md) | Core tech is decided in design round 1 | accepted |
 | [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | accepted |
@@ -25,8 +26,34 @@ Kept by hand until `xtask decisions` generates and checks it (infrastructure ste
 | [0002-18](0002-18-related-repos.md) | Related repositories are read-only references | accepted |
 | [0002-19](0002-19-workflow.md) | The workflow: triage, slices, cascade and auto mode | accepted |
 | [0002-20](0002-20-data-only-bot-prs.md) | Data-only bot PRs may merge themselves | accepted |
+| [0004-1](0004-1-storage-behind-facade.md) | World storage is hecs behind the abhelm-storage facade | accepted |
+| [0004-2](0004-2-gather-then-apply.md) | Simultaneous resolution: parallel gather, ordered apply | accepted |
+| [0004-3](0004-3-tick-one-millisecond.md) | A tick is 1 ms; content durations are authored in seconds | accepted |
+| [0004-4](0004-4-quantities-f64-newtypes.md) | Physical quantities are f64 newtypes; time is integer ticks | accepted |
+| [0004-5](0004-5-sim-entry-contract.md) | The sim entry contract: seed in state, advance in place | accepted |
+| [0004-6](0004-6-keyed-random-draws.md) | Random numbers are keyed draws, not stateful streams | accepted |
+| [0004-7](0004-7-content-json-schema-templates-traits.md) | Content is strict JSON with a generated schema, templates and traits | superseded |
+| [0004-8](0004-8-event-log-and-snapshots.md) | A typed event log and versioned JSON snapshots | accepted |
 | [0009-1](0009-1-project-glossary.md) | A shared project glossary governs names | accepted |
 | [0009-2](0009-2-units-in-types.md) | Physical quantities are types, not suffixed floats | accepted |
 | [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
 | [0009-4](0009-4-extra-checks.md) | Docs, hygiene, property tests and mutation testing | accepted |
 | [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
+| [0039-1](0039-1-hexagonal-port.md) | The api is the port; perception is its adapter | accepted |
+| [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
+| [0057-2](0057-2-open-findings-and-the-reply-table.md) | Which findings are open at merge, recorded by a reply table | accepted |
+| [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
+| [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | accepted |
+| [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | accepted |
+| [0078-1](0078-1-content-composes-by-reference.md) | Content composes by reference, with no template inheritance | accepted |
+| [0078-2](0078-2-traits-on-any-holder.md) | Traits are listed on any holder, expanded at spawn, and queried both ways | accepted |
+| [0078-3](0078-3-body-plans-copied-forms-derived.md) | A body plan is a starting graph; forms are derived, not stored | accepted |
+| [0088-1](0088-1-entries-identified-by-uuid.md) | Content entries are identified by a minted UUID and named by a namespaced key | accepted |
+| [0088-2](0088-2-packages-and-overrides.md) | Packages declare dependencies; overrides replace whole entries of a dependency | accepted |
+| [0088-3](0088-3-display-names-in-locale-files.md) | Display names live in locale files keyed by namespaced key | accepted |
+| [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |
+| [0105-1](0105-1-schema-describes-valid-shape.md) | The content schema describes the valid authored shape, held to the loader by an agreement test | superseded |
+| [0105-2](0105-2-schema-names-from-glossary.md) | Schema definitions are named by glossary terms, not Rust type names | accepted |
+| [0105-3](0105-3-schemas-at-root-mapped-by-editor.md) | Schemas live in `schema/` at the root, one per file kind, mapped to files by editor settings | accepted |
+| [0105-4](0105-4-schema-drops-null-per-field.md) | The schema drops `null` per field, and durations are read without `serde(default)` | accepted |
+| [0106-1](0106-1-checked-sim-arithmetic.md) | Sim arithmetic is checked: unchecked operators are denied | accepted |

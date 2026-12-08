@@ -1,5 +1,7 @@
 # Decision 0002-12: Kit thresholds are enforced on the sim crates only
 
+> Superseded by Decision 0093-1 on 2026-12-08.
+
 - **Status:** accepted
 - **Date:** 2026-12-05
 - **Issue:** #2
