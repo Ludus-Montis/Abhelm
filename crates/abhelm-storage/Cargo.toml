@@ -1,0 +1,38 @@
+[package]
+name = "abhelm-storage"
+description = "The world's storage facade: entities and their components, behind which the storage library stays (Decision 0004-1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hecs.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The same table as `abhelm-sim`'s (spec 0003 step 2): storage holds truth, so it follows the
+# sim's rules. Keep it in step with the sim, perception and api tables. Tests are exempt from
+# the panic lints through `clippy.toml`.
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+# Unordered iteration breaks determinism (docs/process/sim-rules.md); see `clippy.toml`.
+disallowed_types = "deny"
+# Functions stay short; the threshold (40) is in `clippy.toml`.
+too_many_lines = "deny"
+# Panic policy (Decision 0009-3).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+float_cmp = "deny"
+# Exemptions use `#[expect(…, reason = "…")]`, which fails once it is no longer needed.
+allow_attributes = "warn"
