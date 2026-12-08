@@ -1,5 +1,7 @@
 # Decision 0105-1: The content schema describes the valid authored shape, held to the loader by an agreement test
 
+> Superseded by Decision 0105-4 on 2026-12-08.
+
 - **Status:** accepted
 - **Date:** 2026-12-08
 - **Issue:** #105

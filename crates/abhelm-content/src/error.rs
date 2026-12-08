@@ -50,6 +50,8 @@ pub enum ContentErrorKind {
     },
     /// A required field the entry doesn't give. Entries inherit nothing (Decision 0078-1).
     MissingField,
+    /// A duration of zero seconds: every authored duration is above zero (Decision 0105-1).
+    ZeroDuration,
     /// A duration in seconds that can't become ticks.
     TickConversion(TickConversionError),
 }
@@ -75,6 +77,7 @@ impl fmt::Display for ContentError {
             }
             ContentErrorKind::DanglingReference { id } => write!(formatter, "no entry `{id}`"),
             ContentErrorKind::MissingField => formatter.write_str("required field missing"),
+            ContentErrorKind::ZeroDuration => formatter.write_str("a duration must be above zero"),
             ContentErrorKind::TickConversion(error) => error.fmt(formatter),
         }
     }
