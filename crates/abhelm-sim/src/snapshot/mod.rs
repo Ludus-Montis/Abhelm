@@ -88,7 +88,7 @@ pub enum SnapshotError {
     /// A queued tick before the snapshot's clock.
     QueuedBeforeTick { queued: u64, tick: u64 },
     /// An event log out of tick order.
-    EventLog(TickBeforeLast),
+    EventLogOutOfOrder(TickBeforeLast),
     /// The JSON doesn't (de)serialise.
     Json(serde_json::Error),
 }
@@ -109,7 +109,7 @@ impl fmt::Display for SnapshotError {
                 formatter,
                 "an actor is queued at tick {queued}, before the clock's {tick}"
             ),
-            SnapshotError::EventLog(refused) => write!(
+            SnapshotError::EventLogOutOfOrder(refused) => write!(
                 formatter,
                 "the event log has {:?} after {:?}",
                 refused.appended, refused.last

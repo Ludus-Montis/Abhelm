@@ -119,7 +119,7 @@ impl RunState {
                 .map(LoggedEvent::try_from)
                 .collect::<Result<Vec<_>, _>>()?,
         )
-        .map_err(SnapshotError::EventLog)?;
+        .map_err(SnapshotError::EventLogOutOfOrder)?;
         Ok(RunState {
             seed: snapshot.seed,
             world,
