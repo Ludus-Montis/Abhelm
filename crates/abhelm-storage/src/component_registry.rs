@@ -160,4 +160,46 @@ mod tests {
         let refused = registry().import(&mut world, "mana", entity, 1);
         assert!(matches!(refused, Err(ComponentImportError::UnknownKind(kind)) if kind == "mana"));
     }
+
+    #[test]
+    fn every_import_refusal_says_what_was_refused() {
+        let mut registry = registry();
+        registry.register::<Health>("strict", |health| Ok(health.0), |_| Err("bad".to_owned()));
+        let mut world = World::new();
+        let entity = world.spawn();
+        let undecodable = registry
+            .import(&mut world, "strict", entity, 1)
+            .unwrap_err();
+        world.despawn(entity).unwrap();
+        let missing = registry
+            .import(&mut world, "health", entity, 1)
+            .unwrap_err();
+        let unknown = registry.import(&mut world, "mana", entity, 1).unwrap_err();
+        assert!(matches!(missing, ComponentImportError::NoSuchEntity(_)));
+        for (refusal, expected) in [
+            (undecodable, "a \"strict\" component doesn't decode: bad"),
+            (missing, "the world holds no entity"),
+            (unknown, "no component kind \"mana\""),
+        ] {
+            let message = refusal.to_string();
+            assert!(message.contains(expected), "{message}");
+        }
+    }
+
+    #[test]
+    fn an_encoding_error_fails_the_export() {
+        let mut registry: ComponentRegistry<u32, String> = ComponentRegistry::new();
+        registry.register::<Health>(
+            "health",
+            |_| Err("unencodable".to_owned()),
+            |value| Ok(Health(value)),
+        );
+        let mut world = World::new();
+        let entity = world.spawn();
+        world.insert(entity, Health(1)).unwrap();
+        assert_eq!(
+            registry.export(&world).err(),
+            Some("unencodable".to_owned())
+        );
+    }
 }

@@ -177,7 +177,7 @@ impl World {
 
 #[cfg(test)]
 mod tests {
-    use super::{NoSuchEntity, World};
+    use super::{EntityId, EntityTaken, NoSuchEntity, World};
 
     #[derive(Debug, PartialEq)]
     struct Health(u32);
@@ -225,6 +225,34 @@ mod tests {
         world.insert(healthy, Health(1)).unwrap();
         assert_eq!(world.each::<Burning>(), vec![burning]);
         assert_eq!(world.each::<Health>(), vec![healthy]);
+    }
+
+    #[test]
+    fn a_world_restored_with_entities_holds_them_under_their_ids() {
+        let mut world = World::new();
+        let first = world.spawn();
+        let second = world.spawn();
+        world.despawn(first).unwrap();
+        let reused = world.spawn();
+        let ids = [second, reused].map(|entity| EntityId::from_bits(entity.to_bits()).unwrap());
+        let restored = World::with_entities(ids).unwrap();
+        assert!(restored.contains(second) && restored.contains(reused));
+        assert!(!restored.contains(first));
+        assert_eq!(restored.entities().len(), 2);
+        assert_eq!(EntityId::from_bits(0), None);
+    }
+
+    #[test]
+    fn two_entities_with_one_index_are_refused() {
+        let mut world = World::new();
+        let entity = world.spawn();
+        let taken = World::with_entities([entity, entity]).err();
+        assert_eq!(taken, Some(EntityTaken(entity)));
+        let message = EntityTaken(entity).to_string();
+        assert!(
+            message.starts_with("another entity already has the index"),
+            "{message}"
+        );
     }
 
     #[test]

@@ -116,3 +116,62 @@ fn a_snapshot_queuing_an_actor_before_its_clock_is_refused() {
         refused.err()
     );
 }
+
+/// A snapshot of a busy sim after `busy`'s change, loaded: the refusal it gives.
+fn refusal_after(change: impl FnOnce(&mut Snapshot)) -> SnapshotError {
+    let mut sim = busy_sim();
+    advance(&mut sim, first_command(), 100);
+    let mut snapshot = sim.snapshot().unwrap();
+    change(&mut snapshot);
+    Sim::from_snapshot(snapshot).err().unwrap()
+}
+
+#[test]
+fn a_snapshot_that_cannot_be_restored_is_refused_saying_why() {
+    let refusals = [
+        (
+            refusal_after(|snapshot| snapshot.controlled = 0),
+            "not an entity id",
+        ),
+        (
+            refusal_after(|snapshot| {
+                let first = snapshot.entities[0];
+                snapshot.entities.push(first);
+            }),
+            "already has the index",
+        ),
+        (
+            refusal_after(|snapshot| {
+                let actions = snapshot.components.remove("repeat_action").unwrap();
+                snapshot.components.insert("mana".to_owned(), actions);
+            }),
+            "no component kind \"mana\"",
+        ),
+        (
+            refusal_after(|snapshot| {
+                let actions = snapshot.components.get_mut("repeat_action").unwrap();
+                actions[0].value = serde_json::json!({ "fly": {} });
+            }),
+            "doesn't decode",
+        ),
+        (
+            refusal_after(|snapshot| snapshot.event_log.reverse()),
+            "the event log has",
+        ),
+        (
+            refusal_after(|snapshot| snapshot.scheduler_queue[0].tick = 0),
+            "before the clock",
+        ),
+    ];
+    for (refusal, expected) in refusals {
+        let message = refusal.to_string();
+        assert!(message.contains(expected), "{message}");
+    }
+}
+
+#[test]
+fn text_that_is_not_a_snapshot_is_refused() {
+    let refusal = Snapshot::from_json("{}").unwrap_err();
+    assert!(matches!(refusal, SnapshotError::Json(_)), "{refusal:?}");
+    assert!(refusal.to_string().contains("missing field"), "{refusal}");
+}
