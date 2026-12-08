@@ -62,6 +62,10 @@ individual → kind → category → size-class silhouette. **Only category art 
 required.** Specific art is optional polish, and the knowledge system *reduces*
 your art budget.
 
+The `Individual` tier needs a known name *linked* to what the character recognises.
+Knowing the name "Vharuun" without that link leaves a dragon at `Variant`. Names are
+facts like any other (see "Names are facts too" in `02`).
+
 ### 2. Generated descriptions
 Descriptions are built from known properties, phrased relative to the observer:
 "huge" means huge *to this character*. Truth stays in absolute units (see `05`). The
