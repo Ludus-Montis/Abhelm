@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
+use crate::traits::{RawTrait, TraitId};
 
 /// A creature entry's id, the key it is listed under in `creatures`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
@@ -76,6 +77,9 @@ pub(crate) struct RawContentFile {
     /// The creature entries, by id.
     #[serde(default)]
     creatures: BTreeMap<CreatureId, RawCreature>,
+    /// The trait entries, by id.
+    #[serde(default)]
+    traits: BTreeMap<TraitId, RawTrait>,
 }
 
 /// An entry, with the file it came from.
@@ -92,6 +96,8 @@ pub struct Sourced<T> {
 pub struct RawContent {
     /// The creature entries.
     pub creatures: BTreeMap<CreatureId, Sourced<RawCreature>>,
+    /// The trait entries.
+    pub traits: BTreeMap<TraitId, Sourced<RawTrait>>,
 }
 
 /// Deserialises every file and gathers the entries by id.
@@ -136,11 +142,32 @@ fn gather(
     raw: RawContentFile,
     errors: &mut Vec<ContentError>,
 ) {
-    for (id, entry) in raw.creatures {
-        if let Some(first) = content.creatures.get(&id) {
+    let creatures = raw
+        .creatures
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(&mut content.creatures, "creatures", file, creatures, errors);
+    let traits = raw
+        .traits
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(&mut content.traits, "traits", file, traits, errors);
+}
+
+/// Gathers one section's entries, each given with its id's text, reporting an id already
+/// gathered as a duplicate at `$.<section>.<id>`.
+fn gather_section<Id: Ord, T>(
+    gathered: &mut BTreeMap<Id, Sourced<T>>,
+    section: &str,
+    file: &Path,
+    entries: impl Iterator<Item = (String, Id, T)>,
+    errors: &mut Vec<ContentError>,
+) {
+    for (name, id, entry) in entries {
+        if let Some(first) = gathered.get(&id) {
             errors.push(ContentError {
                 file: file.to_path_buf(),
-                json_path: JsonPath(format!("$.creatures.{}", id.0)),
+                json_path: JsonPath(format!("$.{section}.{name}")),
                 kind: ContentErrorKind::DuplicateId {
                     other_file: first.file.clone(),
                 },
@@ -151,6 +178,6 @@ fn gather(
             file: file.to_path_buf(),
             entry,
         };
-        content.creatures.insert(id, sourced);
+        gathered.insert(id, sourced);
     }
 }
