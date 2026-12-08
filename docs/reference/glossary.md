@@ -28,7 +28,7 @@ Columns:
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
 | RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
 | Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
-| Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
+| Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` in `abhelm_sim::event_log`; `WorldEvent::{Spawned, Despawned, ActionResolved}` | truth | history list, journal (journal is the character's) | 08, 0004-8 |
 | Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
 | World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` | truth | registry, store, ECS | 0004-1 |
 | Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` | truth | handle, key, index | 0004-1 |
@@ -38,7 +38,8 @@ Columns:
 | Actor | An entity that takes actions on the clock; a resolution batch is a set of actors | `actor`, `actors` | truth | agent, unit, mover | 03, 0004-2 |
 | Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition` (proposed) | n/a | breakpoint | 0004-5 |
 | Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (proposed) | n/a | input log, macro | 0004-5 |
-| Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` (proposed) | truth | log line | 0004-8 |
+| Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` | truth | log line | 0004-8 |
+| Tick before last | A refused event-log append: its tick is earlier than the log's last entry (the log stays in tick order) | `TickBeforeLast` | truth | out of order error, invalid tick | 0004-8 |
 | Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
 | Digest | A hash of a run's end state, compared for determinism | `digest` (proposed) | n/a | checksum | spec 0003 |
 
