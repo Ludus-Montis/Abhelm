@@ -300,6 +300,7 @@ Cherry-pick `4ba629a3ffe176a2d7d09ebe367556d235f61af7` (on branch
 may be gained or lost.
 
 A `Trait` has an id, a description, and `confers` (trait ids with levels, plus modifiers).
+Modifiers wait for #67 (Decision 0078-2); this step builds conferral only.
 Expansion takes a set of `(TraitId, level)` and returns the closure. Where the same trait
 arrives twice, the higher level wins, which is order-independent. Cycles are a load error.
 Entities can gain or lose traits at runtime by re-expanding.
