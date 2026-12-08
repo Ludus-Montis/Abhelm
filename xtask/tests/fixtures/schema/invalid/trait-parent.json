@@ -1,0 +1,1 @@
+{ "traits": { "a": { "description": "x", "parent": "b" }, "b": { "description": "x" } } }

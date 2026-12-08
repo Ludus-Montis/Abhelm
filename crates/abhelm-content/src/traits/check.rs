@@ -13,7 +13,7 @@ type RawTraits = BTreeMap<TraitId, Sourced<RawTrait>>;
 /// conferral and one per conferral cycle, at the cycle's least id.
 pub fn check(traits: &RawTraits, errors: &mut Vec<ContentError>) -> TraitRegistry {
     for (id, sourced) in traits {
-        for conferred in sourced.entry.confers.keys() {
+        for conferred in sourced.entry.confers.0.keys() {
             if !traits.contains_key(conferred) {
                 errors.push(ContentError {
                     file: sourced.file.clone(),
@@ -38,7 +38,7 @@ pub fn check(traits: &RawTraits, errors: &mut Vec<ContentError>) -> TraitRegistr
         .map(|(id, sourced)| {
             let checked = CheckedTrait {
                 description: sourced.entry.description.clone(),
-                confers: sourced.entry.confers.clone(),
+                confers: sourced.entry.confers.0.clone(),
             };
             (id.clone(), checked)
         })
@@ -92,7 +92,7 @@ impl<'a> CycleSearch<'a> {
         };
         self.path.push(id);
         self.on_path.insert(id);
-        for conferred in sourced.entry.confers.keys() {
+        for conferred in sourced.entry.confers.0.keys() {
             self.visit(conferred);
         }
         self.path.pop();

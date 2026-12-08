@@ -21,7 +21,7 @@ const ALLOW_LIST: [(&str, &[&str]); 7] = [
     ("abhelm-content", &["abhelm-quantities"]),
     ("abhelm-perception", &["abhelm-sim"]),
     ("abhelm-api", &["abhelm-perception", "abhelm-quantities"]),
-    ("xtask", &[]),
+    ("xtask", &["abhelm-content"]),
 ];
 /// External crates only the named workspace crates may depend on.
 const CONFINED: [(&str, &[&str]); 1] = [("hecs", &["abhelm-storage"])];

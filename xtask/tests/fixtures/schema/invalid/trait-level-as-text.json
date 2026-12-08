@@ -1,0 +1,1 @@
+{ "traits": { "a": { "description": "x", "confers": { "b": "two" } }, "b": { "description": "x" } } }

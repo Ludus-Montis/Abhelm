@@ -67,3 +67,11 @@ proptest! {
         prop_assert_ne!(Ticks::try_from_seconds(Seconds(seconds)), Ok(Ticks(0)));
     }
 }
+
+#[test]
+fn a_checked_add_past_the_last_tick_is_none_and_within_it_is_the_sum() {
+    assert_eq!(Tick(5).checked_add(Ticks(7)), Some(Tick(12)));
+    assert_eq!(Tick(u64::MAX).checked_add(Ticks(0)), Some(Tick(u64::MAX)));
+    assert_eq!(Tick(u64::MAX).checked_add(Ticks(1)), None);
+    assert_eq!(Tick(1).checked_add(Ticks(u64::MAX)), None);
+}
