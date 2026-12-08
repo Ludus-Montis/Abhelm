@@ -248,3 +248,4 @@ Done when: `ci/followups/test_run.py` goes red to green, and the showcase output
 the PR.
 
 ## Built
+- Step 1: finding parser over merged reviews (`ci/followups/findings.py`).
