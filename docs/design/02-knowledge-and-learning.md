@@ -122,6 +122,50 @@ model.
 
 - **Depth** is how far into an aspect you know (roughly 0–4).
 
+### Names are facts too
+A name is **just another fact about a subject**, learned, faded, distorted and
+traded like any other. Knowing a name, recognising the thing on sight, and knowing
+what it is like are **separate facts that can each be held without the others**.
+
+**Two kinds of name:**
+- **Known-by names**: what something is called, by someone. A subject can have
+  many: "wolf", the Uun word for wolf, a hunter's nickname for the old pack leader,
+  "Wolvar". Each is held with its own evidence and trust, and can be wrong.
+- **True name**: one per instance (and, for kinds, possibly one per kind),
+  **generated per world** and otherwise unknown. It can be learned (a sage, an old
+  text, a hard-won insight) and then **used**. What using it does is open (see the
+  questions below).
+
+**Subjects include individuals.** The taxonomy goes down to the instance:
+`Beast → Canine → Wolf → Grey wolf → Wolvar`. An individual inherits what you
+know of its kind, and holds its own facts: its names, where it was last seen, the
+scar on its muzzle.
+
+**Names decouple from recognition and description.** Each of these is a valid
+state of belief:
+
+| What you hold | What you lack | In play |
+|---|---|---|
+| Stories about "wolves" (Lore, Behaviour, heard) | Recognition | You've heard of wolves but can't tell one on sight: the stories never described them. You see "a grey canine beast" and don't connect it |
+| A vivid description: huge, silent, terrifying (heard) | Any name | You can recognise it from the description, and dread it, but can't ask anyone about it by name |
+| Wolf, well known | That *this* wolf is "Wolvar" | You know what you're looking at, not that it's the one you were sent for |
+| The name "Wolvar" ("a beast that took the miller's son") | Its kind, its look | You can ask about Wolvar, but you might walk past it |
+
+**Linking is learning.** Two subjects you hold separately (the beast in the stories,
+the wolf you saw) become one only when you learn a link between them: "the wolf with
+the torn ear *is* Wolvar". The link is a fact with evidence and trust like any other.
+It can be **wrong** (you killed the wrong wolf), and it can **fade**. Until linked,
+the character simply treats them as two things, and so does the view.
+
+**What names unlock:**
+- **Dialogue.** A name is a keyword topic, so knowing only a name still lets you ask
+  about it. Knowing only a description makes asking harder ("the big quiet one?").
+- **Identification.** The `Individual` tier in `01` needs a name linked to what you
+  can recognise.
+- **Quests and referrals.** "Find Wolvar" is a task you can hold without being able
+  to fulfil it yet. Closing the gap (who has seen it, what it looks like) is the
+  "don't know → get to know" loop.
+
 ### Example: the grey wolf
 | Event | Gain | What changes in play |
 |---|---|---|
@@ -338,3 +382,9 @@ To be decided alongside the wider stat design.
   "journeyman"), or not at all?
 - How does intelligence enter: retention rate, learning speed, inspiration chance?
 - Can the player write *false* notes? (Free text naturally allows it.)
+- **True names: what does using one do?** Command, bind, summon, protect against,
+  find, or just identify beyond doubt? Does it tie into magic (`07`) or Will's mental
+  defence? Can a true name be guarded, changed, or learned by others about *you*?
+- Do kinds have true names as well as instances?
+- How are true names generated: a seeded per-world language (as with seeded truths),
+  or per-culture naming rules?
