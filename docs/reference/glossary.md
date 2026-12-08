@@ -153,6 +153,10 @@ Columns:
 | Doubt | A concern raised while a step is built about later work or an assumption later work must keep, such as a rubric-judge `doubts` entry; at merge it becomes a follow-up issue labelled `doubt` (Decision 0057-1) | `Doubt`, `doubts` (proposed) | n/a | concern, caveat, risk note | 0057-1 |
 | Follow-up issue | The issue the merge-time job raises for one open nit or doubt: a sub-issue of the PR's triggering issue, with exactly one type label (Decision 0057-1) | `follow_up_issue` (proposed) | n/a | debt ticket, todo issue | 0057-1 |
 | Triggering issue | The issue a PR closes first (`Closes #N`), which the PR's follow-up issues are sub-issues of (Decision 0057-1) | `triggering_issue` (proposed) | n/a | parent ticket, source issue | 0057-1 |
+| Review finding | One item a review raised on a PR: a step-review table row, a Claude review `### Findings` bullet, an unresolved review thread or a rubric-judge doubt; it is a nit or a doubt (Decision 0057-2) | `Finding`, `parse_findings` (proposed, `ci/followups/`) | n/a | comment, issue (for the finding itself) | 0057-2 |
+| Finding id | A review finding's id, taken from its place in its review: `S<round>.<n>` (step review), `C<n>` (Claude review), `D<n>` (rubric-judge doubt) (Decision 0057-2) | `finding_id` (proposed) | n/a | finding number, ref | 0057-2 |
+| Reply table | The implementing session's `### Replies` PR comment, `\| Id \| Response \|`, whose Response starts `Fixed in`, `Kept:`, `Recorded in` or `Later:` (Decision 0057-2) | `REPLIES_HEADING`, `open_findings` (proposed) | n/a | answers, response comment | 0057-2 |
+| Open finding | A review finding with no closing reply when its PR merges (no reply, `Later:`, or unreadable); it becomes a follow-up issue (Decision 0057-2) | `open_findings` (proposed) | n/a | unresolved nit, leftover | 0057-2 |
 
 ## Content
 
@@ -177,20 +181,27 @@ Columns:
 | Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
 | Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
 | Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
-| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
-| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
+| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `RawTrait`, `CheckedTrait`, `TraitId`, `traits` section | truth | perk, feat, tag | 0004-7 |
+| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers`, a `TraitSet` (traits only so far; modifiers wait for #67) | truth | grants, implies | 0004-7 |
+| Trait level | How strongly a trait is held (`fire_affinity 2`); where a trait arrives twice, the higher wins | `TraitLevel` | truth | rank, tier (rank is a stat term) | 0004-7 |
+| Trait registry | Every checked trait by id; built by a load, so its conferrals resolve and are acyclic | `TraitRegistry` (`CheckedContent::traits`) | truth | trait table, catalogue | 0004-7 |
+| Trait conferral cycle | A chain of conferrals that leads back to its start; a load error | `ContentErrorKind::TraitCycle` | n/a | loop | 0004-7 |
 | Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
-| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
+| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (levels now; the listed/conferred-by trace comes with `explain`) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
 | Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
-| Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
+| Content schema | The JSON Schema of a content file: the valid authored shape, generated from the annotated raw content types | `schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7, 0105-1 |
+| Package schema | The JSON Schema of a package manifest (`package.json`) | `schema/package.schema.json` (proposed) | n/a | | 0105-3 |
+| Locale schema | The JSON Schema of a locale file (`locale/<lang>.json`) | `schema/locale.schema.json` (proposed) | n/a | | 0105-3 |
+| Schema agreement | The check that a schema and the loader give the same verdict on every fixture, and on every field removed or set to null | `xtask/tests/schema.rs` | n/a | raw schema test | 0105-1 |
 
 ## Units (Decision 0009-2)
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
-| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `RawSeconds` (as read from content), `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Zero duration | An authored duration of zero seconds; a load error, since every duration is above zero | `ContentErrorKind::ZeroDuration` | n/a | | 0105-1 |
 | Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |
 
 ## Project process

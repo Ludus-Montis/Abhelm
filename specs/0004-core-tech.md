@@ -311,6 +311,7 @@ Cherry-pick `4ba629a3ffe176a2d7d09ebe367556d235f61af7` (on branch
 may be gained or lost.
 
 A `Trait` has an id, a description, and `confers` (trait ids with levels, plus modifiers).
+Modifiers wait for #67 (Decision 0078-2); this step builds conferral only.
 Expansion takes a set of `(TraitId, level)` and returns the closure. Where the same trait
 arrives twice, the higher level wins, which is order-independent. Cycles are a load error.
 Entities can gain or lose traits at runtime by re-expanding.
@@ -328,25 +329,51 @@ Done when: `crates/abhelm-content/tests/trait_expansion.rs` goes red to green.
 
 ### Step 10: Generated content schema
 **Needs:** step 8
-**Touches:** `xtask/src/schema.rs`, `xtask/tests/schema.rs`, `content/schema/`, `.github/workflows/ci.yml`
-**Pattern:** *Single source of truth with generated artefacts:* the JSON Schema is
-generated from the Rust content types (`schemars`), and CI fails when the committed copy
-is stale. Alternatives considered: a hand-written schema (drifts); no schema (no editor
-or designer support). Decision 0004-7.
+**Touches:** `crates/abhelm-content/src/raw.rs`, `crates/abhelm-content/src/schema.rs`, `xtask/src/schema.rs`, `xtask/tests/schema.rs`, `xtask/tests/fixtures/schema/`, `xtask/Cargo.toml`, `schema/`, `.vscode/settings.json`, `content/`, `.github/workflows/ci.yml`, `docs/reference/content-format.md`
+**Pattern:** *Single source of truth with generated artefacts, held by an agreement test:*
+the JSON Schema is generated from the annotated raw content types (`schemars`), CI fails
+when the committed copy is stale, and a test asserts the schema and the loader give the
+same verdict on every fixture. Alternatives considered: a hand-written schema (drifts);
+separate authored-shape types (a second definition); post-processing the generated JSON (a
+hidden second source); no schema (no editor or designer support). Decisions 0004-7,
+0105-1 to 0105-4.
 **Priority:** P1
 **Commit type:** feat
 **Land again:** PR #69 built this, but merged into PR #65's branch, which closed.
 Cherry-pick `01e94621383b191a1fc23b61aea8a13b0d059969` (on branch
 `feature/staged-content-loading`) onto step 8.
+**Amended by #105:** PR #101 builds this step; it takes on the valid shape, the names and
+the location below before it merges.
 
-`cargo xtask schema` writes `content/schema/*.schema.json`. `cargo xtask schema --check`
-fails on a difference. Content files reference their schema (`$schema`).
+`cargo xtask schema` writes `schema/content-file.schema.json` at the repository root.
+`cargo xtask schema --check` fails on a difference. The schema describes the valid authored
+shape (Decisions 0105-1, 0105-4): `#[schemars(with = "<type>")]` drops `null` from each `Option`,
+`#[schemars(required)]` marks each field the checked stage requires, `extend` adds
+`exclusiveMinimum: 0` to durations, and one transform removes non-standard `format`
+values. Raw types are renamed to glossary terms (`Creature`, Decision 0105-2). A committed
+`.vscode/settings.json` maps the schema to `content/**/*.json` (Decision 0105-3); content
+files drop `$schema`, which stays allowed and ignored.
+
+**Owner's answer on #101:** option 1, recorded as Decision 0105-4. schemars 1.x has no
+`option_add_null_type`, so `null` is dropped per field. Durations are read as
+`RawSeconds`, so no field needs `#[serde(default)]`, which would make schemars ignore
+`required`.
 
 Scenarios:
 - Given a new field on a content type and no regenerated schema, when `schema --check`
   runs, then it fails and names the file.
 - Given the committed content files, when validated against the generated schema, then all
   pass.
+- Given each fixture in `fixtures/schema/valid/` and `invalid/`, then the schema and the
+  loader give the same verdict; given each fixture in `loader-only/`, then the schema
+  accepts it and the loader rejects it, and the fixture names why the schema can't.
+- Given every field of every entry in the valid fixtures, when it is removed, and when it is
+  set to `null`, then the schema and the loader give the same verdict (`{"creatures":
+  {"x": {}}}` and `"wind_up": null` are rejected by both).
+- Given a `wind_up` of `0`, then both reject it; given one that rounds to zero ticks, then
+  only the loader does (a `loader-only` fixture).
+- Given the generated schema, then no `$defs` name or `title` starts with `Raw`, each is a
+  glossary term, and no `format` is `double`.
 - Given a content file with an unknown field, then schema validation rejects it, as the
   loader does.
 
@@ -388,3 +415,5 @@ the scenario.
 - Step 5: event log: `abhelm_sim::event_log` (`EventLog`, `LoggedEvent`, `WorldEvent`), append-only with `append` (refuses a tick before the last as `TickBeforeLast`) and `read` by tick range in O(log n); `trybuild` checks no public method edits or removes an entry.
 - Step 6: the entry contract: `abhelm_sim::sim` (`Sim::new(seed)`, `Sim::advance` to a `StopCondition`, `Advance`, `StopReason`), `abhelm_sim::action` (`Action::Wait`, `RepeatAction`), `Scheduler::next_batch_until`; the port in `abhelm-api` (`Port`, `Command`, `CommandScript`, `PerceivedView`) and its adapter `abhelm_perception::sim_port::SimPort`; arch-check layering made hexagonal (Decision 0039-1).
 - Step 7: snapshot and digest: `abhelm_sim::snapshot` (`Snapshot`, `SAVE_VERSION`, `digest`, `SnapshotError`), `Sim::snapshot` and `Sim::from_snapshot` (refuses another `save_version`); `ComponentRegistry` and `World::with_entities` in `abhelm-storage` restore entities under their own ids; the digest is FNV-1a over the canonical JSON, pinned by a test.
+- Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
+- Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).

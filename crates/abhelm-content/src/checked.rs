@@ -6,7 +6,8 @@ use std::collections::BTreeMap;
 use abhelm_quantities::{Seconds, Ticks};
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
-use crate::raw::{CreatureId, RawCreature, Sourced};
+use crate::raw::{CreatureId, RawCreature, RawSeconds, Sourced};
+use crate::traits::TraitRegistry;
 
 /// A creature as the sim receives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +25,8 @@ pub struct CheckedCreature {
 pub struct CheckedContent {
     /// The creatures.
     pub creatures: BTreeMap<CreatureId, CheckedCreature>,
+    /// The traits: conferrals resolve and are acyclic.
+    pub traits: TraitRegistry,
 }
 
 /// Checks every raw creature; those that fail are left out and their errors pushed.
@@ -69,8 +72,13 @@ impl FieldCheck<'_> {
         value
     }
 
-    fn ticks(&mut self, field: &str, seconds: Option<Seconds>) -> Option<Ticks> {
-        let seconds = self.present(field, seconds)?;
+    /// A duration: present, above zero (Decision 0105-1), and a whole number of ticks.
+    fn ticks(&mut self, field: &str, seconds: Option<RawSeconds>) -> Option<Ticks> {
+        let RawSeconds(seconds) = self.present(field, seconds)?;
+        if seconds == Seconds(0.0) {
+            self.push(field, ContentErrorKind::ZeroDuration);
+            return None;
+        }
         Ticks::try_from_seconds(seconds)
             .map_err(|error| self.push(field, ContentErrorKind::TickConversion(error)))
             .ok()
