@@ -1,0 +1,1 @@
+{ "creatures": { "gnat": { "description": "A gnat.", "wind_up": 0.0001, "recovery": 1.0 } } }
