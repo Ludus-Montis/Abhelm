@@ -33,19 +33,9 @@ def gate(action, label, app_id, has_key):
     return True, "Setting the Project's Status."
 
 
-def _set(writer, project, content_id, option):
-    item = writer.item_id(project["id"], content_id) or writer.add_item(
-        project["id"], content_id
-    )
-    writer.set_status(project["id"], item, project["field"], option)
-
-
-def apply(reader, writer, repo, number, project_owner, project_number):
-    owner, name = repo.split("/")
-    pr = reader.pull_request(owner, name, number)
-    status = status_for(pr["draft"], pr["labels"])
-    project = writer.project(project_owner, project_number)
-    # Case-insensitive: GitHub's default Status options are "In Progress" and so on.
+def option_for(project, status):
+    """The Project's option id for status. Case-insensitive: GitHub's default Status options
+    are "In Progress" and so on."""
     option = next(
         (
             option_id
@@ -59,8 +49,24 @@ def apply(reader, writer, repo, number, project_owner, project_number):
         raise SystemExit(
             f"The Project's Status field has no option `{status}` (it has: {names}); add it (spec 0003 step 5)."
         )
+    return option
+
+
+def set_item_status(writer, project, content_id, option):
+    item = writer.item_id(project["id"], content_id) or writer.add_item(
+        project["id"], content_id
+    )
+    writer.set_status(project["id"], item, project["field"], option)
+
+
+def apply(reader, writer, repo, number, project_owner, project_number):
+    owner, name = repo.split("/")
+    pr = reader.pull_request(owner, name, number)
+    status = status_for(pr["draft"], pr["labels"])
+    project = writer.project(project_owner, project_number)
+    option = option_for(project, status)
     for content_id in [pr["id"], *pr["closing"]]:
-        _set(writer, project, content_id, option)
+        set_item_status(writer, project, content_id, option)
     print(f"PR #{number} and {len(pr['closing'])} closing issue(s): {status}")
 
 

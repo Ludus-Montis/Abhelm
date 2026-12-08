@@ -140,6 +140,7 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Step issue | The GitHub issue for one spec step, a sub-issue of the spec's own issue; made by `github-sync` | `StepIssue`, `STEP_ISSUE_LABEL` (`ci/github/`) | n/a | task, ticket | spec 0003 |
+| Cascade record | The one issue labelled `cascade` that a cascade coordinator keeps: its body is the cascade's state, it is blocked by each step issue it covers, and its `State` line sets its Project Status | `CASCADE`, `STATUS_BY_STATE` (`ci/github/cascade_status.py`) | n/a | cascade ticket, tracker issue | issue #125 |
 | Sync marker | The hidden line `<!-- github-sync: step NNNN-<id> -->` by which `github-sync` knows its own issues | `MARKER` (`ci/github/`) | n/a | tag | spec 0003 |
 | Filing | The labels and milestone a PR carries: inherited from the issues it closes, its type from its title, its areas from its paths (Decision 0071-1) | `Filing`, `filing`, `pr_filing.py` (`ci/github/`) | n/a | PR metadata, tagging | 0071-1 |
 | Playtest issue | The one issue labelled `playtest` that opens when a spec's milestone closes, carrying its showcase scenario, how to run it and the prompts (Decision 0076-1) | `playtest_issue`, `playtest_marker` (`ci/github/milestones.py`) | n/a | review ticket, QA issue | 0076-1 |
