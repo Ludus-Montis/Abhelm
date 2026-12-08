@@ -2,12 +2,13 @@
 
 Spec 0057, Decisions 0057-1 and 0057-2. When a PR merges, each review finding still open
 becomes a follow-up issue. This directory is built a step at a time; so far it holds the
-parser and the reply fold.
+parser, the reply fold and the issue plan.
 
 | File | What |
 |---|---|
 | `findings.py` | `parse_findings(pr_body, comments, threads)`: every review finding on a PR, as sorted `Finding` records. Pure: no I/O |
 | `replies.py` | `open_findings(found, comments)`: the findings still open once every reply is folded in. Pure: no I/O |
+| `plan.py` | `plan_follow_ups(pr, found, existing_markers)`: the follow-up issues still to create, sorted by marker. Pure: no I/O |
 | `fixtures/` | Step reviews and PR bodies copied verbatim from merged PRs (#16, #56, #61, #87), and two Claude review comments written from `.github/claude-review-prompt.md` |
 
 ## What `parse_findings` reads
@@ -54,5 +55,25 @@ reply can reopen it. A reply to an id no review has is an unreadable finding. A 
 latest reply is unreadable comes back as an unreadable nit with the same id, whatever its
 type was: an unreadable item is always filed as a nit (`findings.unreadable`). Threads and
 unreadable findings are always open.
+
+## What `plan_follow_ups` files
+
+One follow-up issue per open finding (Decision 0057-1). `pr` is a dict as
+`ci/github/pr_filing.py` reads one (`number`, `html_url`, `closing` in `Closes #N` order,
+each with `number` and `milestone`); the first closing issue is the triggering issue.
+
+| Field | Value |
+|---|---|
+| title | `Nit: ` or `Doubt: ` and the finding's first sentence, cut to 80 characters with `…`; an unreadable finding says it could not be read |
+| body | the PR, the triggering issue, every other issue the PR closes, the source link (the PR itself for rubric-judge doubts), the id, where and suggested fix, the finding quoted (or the raw text fenced, if unreadable), and the follow-up marker |
+| labels | `tech-debt` for a nit or `doubt` for a doubt, never both, and `needs-triage` |
+| parent, milestone | the triggering issue and its milestone number, or none if the PR closes nothing |
+
+The follow-up marker is `<!-- review-followup: pr <P> <nit|doubt> <item> -->`. The item is
+the finding id, a thread's URL fragment (`discussion_r…`), or for an unreadable finding its
+id or source plus a digest of its raw text. Findings that would share a marker get `-2`,
+`-3`, … in sorted order, so none is dropped and a rerun gives each the same marker. `existing_markers` holds the text inside such
+lines; a finding whose marker is in it is not planned again. The plan is the same whatever
+the order of the findings.
 
 Tests: `python3 -m unittest discover -s ci/followups -p "test_*.py"`.

@@ -194,6 +194,14 @@ with:
 
 The plan is sorted by marker.
 
+Settled by the owner on PR #124 (unreadable findings, which have no sentence or stable id
+of their own):
+- An unreadable finding's title is `Nit: A review finding on PR #<P> could not be read`.
+- Every planned finding has its own marker. An unreadable finding's item is its id (or its
+  source) plus a 10-hex digest of its source, link and raw text. Findings that would still
+  share a marker get `-2`, `-3`, … in sorted order, so none is dropped. Markers stay
+  deterministic, not random, so a rerun still files nothing twice (Decision 0057-1).
+
 Scenarios:
 - Given PR 61 closing #34 (milestone 2) with open nit `S1.1`, then one issue titled
   `Nit: …`, labelled `tech-debt` and `needs-triage`, parent #34, milestone 2, whose body
@@ -255,3 +263,4 @@ the PR.
 ## Built
 - Step 1: finding parser over merged reviews (`ci/followups/findings.py`).
 - Step 2: reply table and open findings (`ci/followups/replies.py`).
+- Step 4: follow-up issue plan (`ci/followups/plan.py`).
