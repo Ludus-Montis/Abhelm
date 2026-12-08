@@ -255,3 +255,4 @@ the PR.
 ## Built
 - Step 1: finding parser over merged reviews (`ci/followups/findings.py`).
 - Step 2: reply table and open findings (`ci/followups/replies.py`).
+- Step 4: follow-up issue plan (`ci/followups/plan.py`).
