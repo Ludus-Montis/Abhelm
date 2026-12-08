@@ -8,3 +8,4 @@ pub mod random;
 pub mod resolution;
 pub mod scheduler;
 pub mod sim;
+pub mod snapshot;

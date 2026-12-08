@@ -58,6 +58,20 @@ impl EventLog {
         Ok(())
     }
 
+    /// A log holding `entries`, appended in order: the inverse of reading it whole.
+    ///
+    /// # Errors
+    /// [`TickBeforeLast`] at the first entry out of tick order.
+    pub fn from_entries(
+        entries: impl IntoIterator<Item = LoggedEvent>,
+    ) -> Result<Self, TickBeforeLast> {
+        let mut log = Self::new();
+        for entry in entries {
+            log.append(entry.tick, entry.event)?;
+        }
+        Ok(log)
+    }
+
     /// The entries whose tick lies in `ticks`, in append order. Two binary searches: O(log n)
     /// whatever the log's length.
     pub fn read(&self, ticks: impl RangeBounds<Tick>) -> &[LoggedEvent] {

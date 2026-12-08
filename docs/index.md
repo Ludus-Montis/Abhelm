@@ -32,6 +32,7 @@ here (checked by `cargo xtask docs`).
 ## Reference
 - [Glossary](reference/glossary.md): the project language; check it before naming anything
 - [Content format](reference/content-format.md): content files, composition by reference and the loading stages
+- [Snapshot format](reference/snapshot-format.md): the saved run state, its version and the digest
 - API references arrive with the code.
 
 ## How-to and tutorials

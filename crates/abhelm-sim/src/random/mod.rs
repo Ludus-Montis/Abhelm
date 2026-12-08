@@ -13,6 +13,7 @@ mod stream;
 use std::ops::Range;
 
 pub use stream::RngStream;
+pub(crate) use stream::fnv1a;
 
 /// The `SplitMix64` increment (the golden ratio in 64-bit fixed point).
 const GAMMA: u64 = 0x9e37_79b9_7f4a_7c15;

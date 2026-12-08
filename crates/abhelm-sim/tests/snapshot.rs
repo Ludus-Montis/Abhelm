@@ -1,0 +1,97 @@
+//! Spec 0004 step 7: snapshot and digest (Decision 0004-8). A snapshot is the whole run state
+//! as versioned JSON through the sim's own serde types; the digest is a pinned hash of its
+//! canonical bytes.
+
+#![expect(
+    clippy::unwrap_used,
+    reason = "the helpers panic on a broken fixture: a failed test is the point (Decision 0009-3)"
+)]
+
+use abhelm_quantities::Ticks;
+use abhelm_sim::action::Action;
+use abhelm_sim::sim::{Command, Sim, StopCondition};
+use abhelm_sim::snapshot::{SAVE_VERSION, Snapshot, SnapshotError, digest};
+
+/// The controlled character waiting once, and two actors repeating waits of different
+/// lengths, so batches fall on and between the 1000-tick boundary.
+fn busy_sim() -> Sim {
+    let mut sim = Sim::new(42);
+    sim.spawn_actor(Action::Wait(Ticks(7))).unwrap();
+    sim.spawn_actor(Action::Wait(Ticks(13))).unwrap();
+    sim
+}
+
+fn advance(sim: &mut Sim, commands: Vec<Command>, span: u64) {
+    sim.advance(commands, StopCondition::TicksElapsed(Ticks(span)))
+        .unwrap();
+}
+
+fn first_command() -> Vec<Command> {
+    vec![Command::Act(Action::Wait(Ticks(250)))]
+}
+
+/// Snapshot → JSON → snapshot → sim: the round trip a save and load make.
+fn saved_and_loaded(sim: &Sim) -> Sim {
+    let json = sim.snapshot().unwrap().to_json().unwrap();
+    Sim::from_snapshot(Snapshot::from_json(&json).unwrap()).unwrap()
+}
+
+#[test]
+fn a_run_restored_from_a_snapshot_ends_with_the_digest_of_a_straight_run() {
+    let mut halted = busy_sim();
+    advance(&mut halted, first_command(), 1000);
+    let mut restored = saved_and_loaded(&halted);
+    advance(&mut restored, Vec::new(), 1000);
+
+    let mut straight = busy_sim();
+    advance(&mut straight, first_command(), 2000);
+
+    let restored = digest(&restored.snapshot().unwrap()).unwrap();
+    let straight = digest(&straight.snapshot().unwrap()).unwrap();
+    assert_eq!(restored, straight);
+}
+
+#[test]
+fn a_snapshot_of_another_save_version_is_refused_naming_both_versions() {
+    let mut snapshot = busy_sim().snapshot().unwrap();
+    let newer = SAVE_VERSION.checked_add(1).unwrap();
+    snapshot.save_version = newer;
+
+    let Err(refusal) = Sim::from_snapshot(snapshot) else {
+        panic!("a snapshot of save version {newer} was loaded");
+    };
+    assert!(
+        matches!(refusal, SnapshotError::SaveVersion { expected, found }
+            if expected == SAVE_VERSION && found == newer),
+        "{refusal:?}"
+    );
+    let message = refusal.to_string();
+    assert!(message.contains(&SAVE_VERSION.to_string()), "{message}");
+    assert!(message.contains(&newer.to_string()), "{message}");
+}
+
+#[test]
+fn the_same_state_digests_equal_and_a_one_field_change_differs() {
+    let mut sim = busy_sim();
+    advance(&mut sim, first_command(), 100);
+    let snapshot = sim.snapshot().unwrap();
+    assert_eq!(digest(&snapshot).unwrap(), digest(&snapshot).unwrap());
+    assert_eq!(
+        digest(&snapshot).unwrap(),
+        digest(&sim.snapshot().unwrap()).unwrap()
+    );
+
+    let mut changed = snapshot.clone();
+    changed.seed = changed.seed.checked_add(1).unwrap();
+    assert_ne!(digest(&snapshot).unwrap(), digest(&changed).unwrap());
+}
+
+/// Pinned: a change to the snapshot format or the hash changes this, and with it every golden
+/// run. Change it only with the format change that caused it.
+const NEW_SIM_DIGEST: u64 = 10_758_443_002_386_380_093;
+
+#[test]
+fn a_known_small_state_digests_to_the_pinned_constant() {
+    let snapshot = Sim::new(7).snapshot().unwrap();
+    assert_eq!(digest(&snapshot).unwrap(), NEW_SIM_DIGEST);
+}

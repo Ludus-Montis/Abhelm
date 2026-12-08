@@ -4,8 +4,13 @@
 //! name it and swapping it rewrites this crate alone (`xtask arch-check` keeps every other
 //! crate off it). An [`EntityId`] names an entity and never ranks it: it has no `Ord`.
 
+use std::collections::BTreeSet;
 use std::fmt;
 use std::ops::Deref;
+
+mod component_registry;
+
+pub use component_registry::{ComponentImportError, ComponentRegistry};
 
 /// What an entity may hold: one kind of state, gained and lost at runtime.
 ///
@@ -26,6 +31,19 @@ impl<T: Send + Sync + 'static> Component for T {}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct EntityId(hecs::Entity);
 
+impl EntityId {
+    /// The id as a number, for a snapshot to write. A snapshot may sort by it to write a set
+    /// canonically; no rule may rank or break a tie by it.
+    pub fn to_bits(self) -> u64 {
+        self.0.to_bits().get()
+    }
+
+    /// The id a snapshot wrote with [`EntityId::to_bits`]; `None` for a number no id has.
+    pub fn from_bits(bits: u64) -> Option<EntityId> {
+        hecs::Entity::from_bits(bits).map(EntityId)
+    }
+}
+
 /// A storage call named an entity the world doesn't hold.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct NoSuchEntity(pub EntityId);
@@ -37,6 +55,22 @@ impl fmt::Display for NoSuchEntity {
 }
 
 impl std::error::Error for NoSuchEntity {}
+
+/// [`World::with_entities`] was given two ids with the same index.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct EntityTaken(pub EntityId);
+
+impl fmt::Display for EntityTaken {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "another entity already has the index of {:?}",
+            self.0
+        )
+    }
+}
+
+impl std::error::Error for EntityTaken {}
 
 /// A shared borrow of one entity's component, from [`World::get`].
 pub struct ComponentRef<'world, C: Component>(hecs::Ref<'world, C>);
@@ -62,6 +96,30 @@ impl World {
     /// A new entity holding no components.
     pub fn spawn(&mut self) -> EntityId {
         EntityId(self.0.spawn(()))
+    }
+
+    /// A world holding exactly `entities`, each under its own id and holding no components:
+    /// restoring a snapshot keeps every reference to them valid. O(n log n).
+    ///
+    /// # Errors
+    /// [`EntityTaken`] for the first entity whose index another one already used.
+    pub fn with_entities(
+        entities: impl IntoIterator<Item = EntityId>,
+    ) -> Result<World, EntityTaken> {
+        let mut world = hecs::World::new();
+        let mut indices = BTreeSet::new();
+        for entity in entities {
+            if !indices.insert(entity.0.id()) {
+                return Err(EntityTaken(entity));
+            }
+            world.spawn_at(entity.0, ());
+        }
+        Ok(World(world))
+    }
+
+    /// Every entity in the world. The order is the storage's and means nothing.
+    pub fn entities(&self) -> Vec<EntityId> {
+        self.0.iter().map(|held| EntityId(held.entity())).collect()
     }
 
     /// Whether the world holds `entity`: true from [`World::spawn`] until

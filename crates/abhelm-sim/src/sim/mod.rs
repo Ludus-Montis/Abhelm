@@ -12,6 +12,7 @@ use crate::action::{Action, RepeatAction};
 use crate::event_log::{EventLog, WorldEvent};
 use crate::resolution::gather;
 use crate::scheduler::{Batch, Scheduler, TickOverflow};
+use crate::snapshot::{RunState, RunStateRef, Snapshot, SnapshotError};
 
 mod contract;
 
@@ -61,6 +62,40 @@ impl Sim {
     /// What has happened in the run so far. Setting up the initial state logs nothing.
     pub fn event_log(&self) -> &EventLog {
         &self.event_log
+    }
+
+    /// The whole run state, to save or digest (Decision 0004-8).
+    ///
+    /// # Errors
+    /// [`SnapshotError::Json`] if a component fails to serialise.
+    pub fn snapshot(&self) -> Result<Snapshot, SnapshotError> {
+        RunStateRef {
+            seed: self.seed,
+            world: &self.world,
+            scheduler: &self.scheduler,
+            event_log: &self.event_log,
+            controlled: self.controlled,
+            awaiting_decision: self.awaiting_decision,
+        }
+        .snapshot()
+    }
+
+    /// Resumes the run `snapshot` holds: advancing it then gives what the run it was taken
+    /// from would have.
+    ///
+    /// # Errors
+    /// [`SnapshotError::SaveVersion`] for another format version, before anything else is
+    /// read; otherwise the first part that can't be restored.
+    pub fn from_snapshot(snapshot: Snapshot) -> Result<Sim, SnapshotError> {
+        let state = RunState::restore(snapshot)?;
+        Ok(Sim {
+            seed: state.seed,
+            world: state.world,
+            scheduler: state.scheduler,
+            event_log: state.event_log,
+            controlled: state.controlled,
+            awaiting_decision: state.awaiting_decision,
+        })
     }
 
     /// Adds an actor that takes `repeat` again each time it is ready, first ready once
