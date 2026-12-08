@@ -64,6 +64,12 @@ impl World {
         EntityId(self.0.spawn(()))
     }
 
+    /// Whether the world holds `entity`: true from [`World::spawn`] until
+    /// [`World::despawn`].
+    pub fn contains(&self, entity: EntityId) -> bool {
+        self.0.contains(entity.0)
+    }
+
     /// Removes `entity` and every component it holds.
     ///
     /// # Errors
@@ -129,6 +135,15 @@ mod tests {
         assert_eq!(world.remove::<Burning>(entity), Some(Burning));
         assert!(world.get::<Burning>(entity).is_none());
         assert_eq!(*world.get::<Health>(entity).unwrap(), Health(7));
+    }
+
+    #[test]
+    fn the_world_contains_an_entity_from_spawn_until_despawn() {
+        let mut world = World::new();
+        let entity = world.spawn();
+        assert!(world.contains(entity));
+        world.despawn(entity).unwrap();
+        assert!(!world.contains(entity));
     }
 
     #[test]

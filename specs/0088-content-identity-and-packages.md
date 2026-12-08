@@ -71,7 +71,7 @@ Decisions 0088-1 to 0088-3 (`docs/decisions/INDEX.md`):
 
 ### Step 1: Entry ids and minted entries
 **Needs:** spec 0004 steps 8, 9
-**Touches:** `crates/abhelm-content/src/`, `crates/abhelm-content/tests/entry_ids.rs`, `crates/abhelm-content/Cargo.toml`, `xtask/src/content_new.rs`, `xtask/tests/content_new.rs`, `content/`, `docs/reference/content-format.md`
+**Touches:** `crates/abhelm-content/src/`, `crates/abhelm-content/tests/entry_ids.rs`, `crates/abhelm-content/Cargo.toml`, `xtask/src/content_new.rs`, `xtask/tests/content_new.rs`, `content/`, `schema/`, `xtask/tests/fixtures/schema/`, `docs/reference/content-format.md`
 **Pattern:** *Surrogate key:* a stable, meaningless id is minted once and stored, and the
 readable key is kept for people. References use the surrogate. Alternatives considered:
 natural keys only (renames break references); keys resolved to UUIDs at load (alias
@@ -85,7 +85,8 @@ Every entry gains a required `"id"`, a UUID. The `*Id` types wrap a UUID. Every 
 fails the checked stage until filled in. Existing content is migrated in this step.
 `DuplicateId` becomes `DuplicateEntryId` and `DuplicateEntryKey`. Each is reported once per
 definition, naming every other definition's file and path. Until step 2, the namespace is
-`base`.
+`base`. The content schema marks `id` required with `format: uuid` (Decision 0105-1), and
+the schema agreement fixtures gain entries with and without valid ids.
 
 Scenarios:
 - Given `content new creatures pack_wolf`, when run twice into fixtures, then each entry has
@@ -101,14 +102,14 @@ Scenarios:
 - Given the key `grey_wolf` used twice in `base` with different ids, then a duplicate entry
   key error names both definitions.
 - Given an entry with no `id`, or an id that isn't a UUID, then the load reports it at
-  `$.<kind>.<key>.id`.
+  `$.<kind>.<key>.id`, and the content schema rejects it too.
 
 Done when: `crates/abhelm-content/tests/entry_ids.rs` and `xtask/tests/content_new.rs` go
 red to green.
 
 ### Step 2: Packages and namespaced keys
 **Needs:** step 1; spec 0078 step 2
-**Touches:** `crates/abhelm-content/src/package.rs`, `crates/abhelm-content/src/lib.rs`, `crates/abhelm-content/tests/packages.rs`, `content/base/`, `xtask/src/explain.rs`, `xtask/src/content_id.rs`, `xtask/tests/content_id.rs`, `xtask/tests/golden/`, `docs/reference/content-format.md`
+**Touches:** `crates/abhelm-content/src/package.rs`, `crates/abhelm-content/src/lib.rs`, `crates/abhelm-content/tests/packages.rs`, `content/base/`, `xtask/src/explain.rs`, `xtask/src/content_id.rs`, `xtask/tests/content_id.rs`, `xtask/tests/golden/`, `crates/abhelm-content/src/schema.rs`, `xtask/src/schema.rs`, `xtask/tests/schema.rs`, `schema/`, `.vscode/settings.json`, `docs/reference/content-format.md`
 **Pattern:** *Dependency graph with a topological order:* packages are nodes, `depends_on`
 are edges, and the order is a deterministic topological sort (ties broken by namespace,
 for output only; no outcome depends on it). Alternatives considered: a declared load-order
@@ -122,6 +123,10 @@ reads each manifest (`deny_unknown_fields`), and derives the namespaced key of e
 Entry keys are unique per namespace. A reference may name an entry of its own package or of
 a dependency, direct or transitive. Errors and `explain` print `ns:key (8-char id)`.
 `cargo xtask content id <ns:key>` prints the full entry id, or fails with the nearest keys.
+`cargo xtask schema` also writes `schema/package.schema.json` from the manifest type, and
+`.vscode/settings.json` maps it to `content/*/package.json` and excludes manifests from the
+content-file mapping (Decision 0105-3). If the loader enforces a key grammar, entry keys
+get the same `pattern` in the content schema (Decision 0105-1).
 
 Scenarios:
 - Given packages `base` and `wolves_mod` (depends on `base`) that both define the key
@@ -137,13 +142,15 @@ Scenarios:
   then it fails, naming `base:grey_wolf`.
 - Given the package roots in reversed order, then checked content, errors and `explain`
   output are byte-identical.
+- Given a manifest with an unknown field or no `namespace`, then the package schema and the
+  loader both reject it (schema agreement fixtures).
 
 Done when: `crates/abhelm-content/tests/packages.rs` and `xtask/tests/content_id.rs` go red
 to green.
 
 ### Step 3: Whole-entry overrides
 **Needs:** step 2
-**Touches:** `crates/abhelm-content/src/overrides.rs`, `crates/abhelm-content/tests/overrides.rs`, `crates/abhelm-content/src/provenance.rs`, `xtask/src/explain.rs`, `xtask/tests/golden/`, `docs/reference/content-format.md`
+**Touches:** `crates/abhelm-content/src/overrides.rs`, `crates/abhelm-content/tests/overrides.rs`, `crates/abhelm-content/src/provenance.rs`, `xtask/src/explain.rs`, `xtask/tests/golden/`, `schema/`, `xtask/tests/fixtures/schema/`, `docs/reference/content-format.md`
 **Pattern:** *Explicit replacement resolved over the dependency order:* an override is a
 separate section keyed by target entry id, applied after the target's package. The winner
 is the override whose package depends on the others. Alternatives considered: an
@@ -157,7 +164,8 @@ A file may hold a top-level `overrides` section: `{ "<kind>": { "<entry id>": <f
 body without id> } }`. The replacement is checked like any entry, and it keeps the target's
 entry id and namespaced key. Provenance records the overriding file and path, and the
 shadowed definitions. `explain` prints `overridden by <ns> (<file>)` and lists each shadowed
-definition.
+definition. The content schema gains the `overrides` section, keyed by UUID, whose bodies
+have the entry's required fields and no `id`.
 
 Scenarios:
 - Given `wolves_mod` overrides `base:grey_wolf` with `wind_up` 0.3, then the checked
@@ -170,13 +178,13 @@ Scenarios:
 - Given an override of an entry in a package not depended on, or of an unknown entry id,
   then the load reports it at `$.overrides.<kind>.<id>`.
 - Given an override body with a field missing, then the checked stage reports it; nothing
-  is filled in from the target.
+  is filled in from the target. The content schema rejects it too.
 
 Done when: `crates/abhelm-content/tests/overrides.rs` goes red to green.
 
 ### Step 4: Display names in locale files
 **Needs:** step 2
-**Touches:** `crates/abhelm-content/src/locale.rs`, `crates/abhelm-content/tests/locale.rs`, `content/base/locale/en.json`, `docs/reference/content-format.md`
+**Touches:** `crates/abhelm-content/src/locale.rs`, `crates/abhelm-content/tests/locale.rs`, `content/base/locale/en.json`, `crates/abhelm-content/src/schema.rs`, `xtask/src/schema.rs`, `xtask/tests/schema.rs`, `schema/`, `.vscode/settings.json`, `docs/reference/content-format.md`
 **Pattern:** *Externalised strings table:* a per-language map from namespaced key and field
 to text, checked against the entries and kept beside checked content. Alternatives
 considered: a `name` field on entries (translation edits content); keying by entry id
@@ -187,7 +195,8 @@ considered: a `name` field on entries (translation edits content); keying by ent
 Each package may hold `locale/<lang>.json`: `{ "<ns:key>.<field>": "text" }`. Checked
 content gains a `DisplayNames` table that the sim never reads. Every entry needs an `en`
 `name`. A key may name an entry of the package or of a dependency, and the dependent
-package's text wins.
+package's text wins. `cargo xtask schema` also writes `schema/locale.schema.json`, mapped to
+`content/*/locale/*.json` and excluded from the content-file mapping (Decision 0105-3).
 
 Scenarios:
 - Given `base:grey_wolf.name = "Grey Wolf"` in `en.json`, then the table gives "Grey Wolf"
@@ -198,6 +207,8 @@ Scenarios:
   nearest key.
 - Given `wolves_mod` depends on `base` and renames `base:grey_wolf` in `en`, then its text
   wins. Given an unrelated package also renames it, then the load reports a conflict.
+- Given a locale file whose value is not a string, then the locale schema and the loader
+  both reject it.
 
 Done when: `crates/abhelm-content/tests/locale.rs` goes red to green.
 
