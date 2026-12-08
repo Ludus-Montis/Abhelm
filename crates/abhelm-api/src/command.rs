@@ -1,0 +1,36 @@
+//! Commands: what a frontend asks of the controlled character.
+
+use abhelm_quantities::{Tick, Ticks};
+
+use crate::{Advance, AdvanceError, Port, StopCondition};
+
+/// A request from a frontend to the sim, for the controlled character.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Command {
+    /// Do nothing for the span; a decision is needed again when it ends.
+    Wait(Ticks),
+}
+
+/// A run's commands, each given at its tick. Entries are in tick order.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct CommandScript {
+    /// The commands and the ticks they are given at.
+    pub entries: Vec<(Tick, Command)>,
+}
+
+impl CommandScript {
+    /// Runs the script on `port` from its current state: advances to each entry's tick and
+    /// gives its command there, then advances to `last`. The same script on the same state
+    /// gives the same run (Decision 0004-5).
+    ///
+    /// # Errors
+    /// The first [`AdvanceError`] the port returns; the run stops there.
+    pub fn run(&self, port: &mut dyn Port, last: Tick) -> Result<Advance, AdvanceError> {
+        let mut pending = Vec::new();
+        for &(tick, command) in &self.entries {
+            port.advance(std::mem::take(&mut pending), StopCondition::UntilTick(tick))?;
+            pending.push(command);
+        }
+        port.advance(pending, StopCondition::UntilTick(last))
+    }
+}

@@ -1,5 +1,7 @@
 //! Turns simulation truth into what a character perceives and believes.
 //!
-//! Empty until design round 1 (#4). It reads [`abhelm_sim`]; nothing above it does.
+//! It is the adapter of a hexagonal layering (Decision 0039-1): it reads [`abhelm_sim`] and
+//! implements the port, [`abhelm_api::Port`], in [`sim_port`]. Nothing but a frontend's
+//! launcher builds on it.
 
-use abhelm_sim as _;
+pub mod sim_port;

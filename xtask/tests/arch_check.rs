@@ -52,8 +52,10 @@ fn workspace(test: &str, members: &[(&str, &[&str])]) -> PathBuf {
 }
 
 const SIM: (&str, &[&str]) = ("crates/abhelm-sim", &[]);
-const PERCEPTION: (&str, &[&str]) = ("crates/abhelm-perception", &["abhelm-sim"]);
-const API: (&str, &[&str]) = ("crates/abhelm-api", &["abhelm-perception"]);
+// The hexagonal layering (Decision 0039-1): the api is the port and depends on no truth
+// crate; perception is the adapter that implements it over the sim.
+const PERCEPTION: (&str, &[&str]) = ("crates/abhelm-perception", &["abhelm-sim", "abhelm-api"]);
+const API: (&str, &[&str]) = ("crates/abhelm-api", &[]);
 
 #[test]
 fn a_frontend_depending_on_the_sim_fails_and_names_the_edge() {
@@ -68,11 +70,22 @@ fn a_frontend_depending_on_the_sim_fails_and_names_the_edge() {
 }
 
 #[test]
-fn the_api_depending_on_the_sim_fails() {
-    let api = (
-        "crates/abhelm-api",
-        &["abhelm-perception", "abhelm-sim"][..],
+fn the_api_depending_on_perception_fails() {
+    // The port depends on no adapter: perception implements it (Decision 0039-1).
+    let perception = ("crates/abhelm-perception", &["abhelm-sim"][..]);
+    let api = ("crates/abhelm-api", &["abhelm-perception"][..]);
+    let root = workspace("api_to_perception", &[SIM, perception, api]);
+    let output = xtask("arch-check", &root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        report(&output).contains("abhelm-api -> abhelm-perception"),
+        "{output:?}"
     );
+}
+
+#[test]
+fn the_api_depending_on_the_sim_fails() {
+    let api = ("crates/abhelm-api", &["abhelm-sim"][..]);
     let root = workspace("api_to_sim", &[SIM, PERCEPTION, api]);
     let output = xtask("arch-check", &root);
     assert_eq!(output.status.code(), Some(1), "{output:?}");

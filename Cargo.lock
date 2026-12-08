@@ -6,7 +6,7 @@ version = 4
 name = "abhelm-api"
 version = "0.1.0"
 dependencies = [
- "abhelm-perception",
+ "abhelm-quantities",
 ]
 
 [[package]]
@@ -37,6 +37,8 @@ dependencies = [
 name = "abhelm-perception"
 version = "0.1.0"
 dependencies = [
+ "abhelm-api",
+ "abhelm-quantities",
  "abhelm-sim",
 ]
 
