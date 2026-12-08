@@ -39,7 +39,7 @@ impl From<f64> for RawSeconds {
 /// (Decision 0078-1). Fields are optional here so that the checked stage can report each
 /// missing one at its own JSON path.
 ///
-/// The schema describes the valid shape instead (Decision 0105-1): each field the checked
+/// The schema describes the valid shape instead (Decisions 0105-1, 0105-4): each field the checked
 /// stage requires is `required` and typed without `null` (`with`), and each duration is
 /// above zero. It is named by its glossary term (Decision 0105-2).
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, JsonSchema)]
