@@ -372,5 +372,5 @@ the scenario.
 - Step 1: storage facade (`abhelm-storage`: `World`, `EntityId`, `Component`) and gather/apply resolution (`abhelm-sim::resolution`); arch-check confines `hecs` to `abhelm-storage`.
 - Step 2: `abhelm-quantities` with `Tick`, `Ticks`, `Seconds`, `TICK_LENGTH` and `Ticks::try_from_seconds`; on the `arch-check` allow-list for sim, content and api.
 - Step 3: keyed random draws: `abhelm_sim::random` (`RngStream`, `draw`, `draw_unit`, `draw_range`), SplitMix64 mixing pinned by a known-answer test.
-- Step 4: `abhelm_sim::scheduler`: `Scheduler` (`schedule`, `next_batch`, `now`) pops every actor ready at the earliest tick as one `Batch`, skips despawned actors lazily (`World::contains`).
+- Step 4: `abhelm_sim::scheduler`: `Scheduler` (`schedule`, `next_batch`, `now`) pops every actor ready at the earliest tick as one `Batch`, skips despawned actors lazily (`World::contains`); `schedule` refuses a span past the last tick with `TickOverflow` (`Tick::checked_add`).
 - Step 8: `abhelm-content` loads `content/` in raw → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), composed by reference with no `parent` (Decision 0078-1), every error collected with its file and JSON path; format in `docs/reference/content-format.md`.

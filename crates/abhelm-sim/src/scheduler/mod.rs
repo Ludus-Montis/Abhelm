@@ -7,6 +7,7 @@
 //! has no `Ord`), so a batch is a set and its order means nothing.
 
 use std::collections::BTreeMap;
+use std::fmt;
 
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_storage::{EntityId, World};
@@ -20,6 +21,29 @@ pub struct Batch {
     /// (Decision 0004-2).
     pub actors: Vec<EntityId>,
 }
+
+/// A span would make an actor ready past the last tick, so [`Scheduler::schedule`] refused
+/// it and queued nothing. Bad input, such as an absurd content duration, never panics the
+/// sim (Decision 0009-3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TickOverflow {
+    /// The clock when the span was refused.
+    pub now: Tick,
+    /// The refused span.
+    pub ready_in: Ticks,
+}
+
+impl fmt::Display for TickOverflow {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{:?} after {:?} passes the last tick",
+            self.ready_in, self.now
+        )
+    }
+}
+
+impl std::error::Error for TickOverflow {}
 
 /// The tick-keyed queue of when each actor is next ready, and the clock it drives.
 ///
@@ -44,12 +68,16 @@ impl Scheduler {
     }
 
     /// Queues `actor` to be ready `ready_in` ticks from now. O(log n) in the queued ticks.
-    /// A tick past `u64::MAX` overflows, which panics (Decision 0009-4).
-    pub fn schedule(&mut self, actor: EntityId, ready_in: Ticks) {
-        self.ready_at
-            .entry(self.now + ready_in)
-            .or_default()
-            .push(actor);
+    ///
+    /// # Errors
+    /// [`TickOverflow`] if that would pass the last tick; nothing is queued.
+    pub fn schedule(&mut self, actor: EntityId, ready_in: Ticks) -> Result<(), TickOverflow> {
+        let ready = self.now.checked_add(ready_in).ok_or(TickOverflow {
+            now: self.now,
+            ready_in,
+        })?;
+        self.ready_at.entry(ready).or_default().push(actor);
+        Ok(())
     }
 
     /// Pops every actor `world` still holds that is ready at the earliest queued tick, and

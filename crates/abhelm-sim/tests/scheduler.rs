@@ -3,7 +3,7 @@
 //! `docs/design/03-time-and-turns.md`).
 
 use abhelm_quantities::{Tick, Ticks};
-use abhelm_sim::scheduler::Scheduler;
+use abhelm_sim::scheduler::{Scheduler, TickOverflow};
 use abhelm_storage::{EntityId, World};
 
 /// True if `first` and `second` hold the same actors, whatever their order. `EntityId` has
@@ -17,9 +17,9 @@ fn actors_ready_at_one_tick_pop_together_and_the_clock_jumps_there() {
     let mut world = World::new();
     let (early, also_early, late) = (world.spawn(), world.spawn(), world.spawn());
     let mut scheduler = Scheduler::new();
-    scheduler.schedule(early, Ticks(5));
-    scheduler.schedule(late, Ticks(9));
-    scheduler.schedule(also_early, Ticks(5));
+    scheduler.schedule(early, Ticks(5)).unwrap();
+    scheduler.schedule(late, Ticks(9)).unwrap();
+    scheduler.schedule(also_early, Ticks(5)).unwrap();
 
     let batch = scheduler
         .next_batch(&world)
@@ -39,7 +39,7 @@ fn an_empty_gap_is_crossed_in_one_pop() {
     // out, so passing it shows the work does not grow with the gap.
     for gap in [Ticks(1_000_000_000), Ticks(1_000_000_000_000_000_000)] {
         let start = scheduler.now();
-        scheduler.schedule(actor, gap);
+        scheduler.schedule(actor, gap).unwrap();
 
         let batch = scheduler.next_batch(&world).expect("the actor is queued");
 
@@ -61,10 +61,10 @@ fn reversed_insertion_gives_equal_batches_as_sets() {
     let mut forward = Scheduler::new();
     let mut reversed = Scheduler::new();
     for &(actor, ready) in &entries {
-        forward.schedule(actor, ready);
+        forward.schedule(actor, ready).unwrap();
     }
     for &(actor, ready) in entries.iter().rev() {
-        reversed.schedule(actor, ready);
+        reversed.schedule(actor, ready).unwrap();
     }
 
     let mut batches = 0;
@@ -87,9 +87,9 @@ fn a_despawned_actor_still_queued_never_appears_in_a_batch() {
     let mut world = World::new();
     let (survivor, despawned, alone) = (world.spawn(), world.spawn(), world.spawn());
     let mut scheduler = Scheduler::new();
-    scheduler.schedule(survivor, Ticks(2));
-    scheduler.schedule(despawned, Ticks(2));
-    scheduler.schedule(alone, Ticks(4));
+    scheduler.schedule(survivor, Ticks(2)).unwrap();
+    scheduler.schedule(despawned, Ticks(2)).unwrap();
+    scheduler.schedule(alone, Ticks(4)).unwrap();
     world.despawn(despawned).unwrap();
     world.despawn(alone).unwrap();
 
@@ -100,4 +100,26 @@ fn a_despawned_actor_still_queued_never_appears_in_a_batch() {
         scheduler.next_batch(&world).is_none(),
         "a tick whose actors all despawned yields no batch"
     );
+}
+
+#[test]
+fn a_span_past_the_last_tick_is_refused_and_queues_nothing() {
+    let mut world = World::new();
+    let (actor, other) = (world.spawn(), world.spawn());
+    let mut scheduler = Scheduler::new();
+    scheduler.schedule(actor, Ticks(u64::MAX)).unwrap();
+    scheduler
+        .next_batch(&world)
+        .expect("the actor is queued at the last tick");
+
+    let refused = scheduler.schedule(other, Ticks(1));
+
+    assert_eq!(
+        refused,
+        Err(TickOverflow {
+            now: Tick(u64::MAX),
+            ready_in: Ticks(1)
+        })
+    );
+    assert!(scheduler.next_batch(&world).is_none());
 }

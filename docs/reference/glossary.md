@@ -49,6 +49,7 @@ Columns:
 | Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks`, `TICK_LENGTH` (`abhelm-quantities`) | truth | turn, frame, step (step is a clock mode) | 03 |
 | Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` in `abhelm_sim::scheduler` | truth | turn manager, game loop | 03, 08 |
 | Batch | Every actor ready at one tick, popped together by the scheduler and resolved by one gather/apply; a set, its order means nothing | `Batch` (`tick`, `actors`), `Scheduler::next_batch` | truth | turn, group, wave | 03, 0004-2 |
+| Tick overflow | A span that would make an instant pass the last tick; refused as an error, never a panic or a wrap | `Tick::checked_add` (`abhelm-quantities`), `TickOverflow` (`abhelm_sim::scheduler`) | truth | wraparound, max time | 0009-3 |
 | Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
 | Resolve | The instant an action takes effect | `Resolve` (proposed) | truth | hit, apply | 03 |

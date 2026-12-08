@@ -105,6 +105,14 @@ impl Ticks {
     }
 }
 
+impl Tick {
+    /// The instant `span` after this one; `None` if it would pass the last tick. The sim
+    /// uses this, never `+`, so bad input is an error and not a panic (Decision 0009-3).
+    pub fn checked_add(self, span: Ticks) -> Option<Tick> {
+        self.0.checked_add(span.0).map(Tick)
+    }
+}
+
 /// An instant plus a span is a later instant. Overflow panics (Decision 0009-4).
 impl Add<Ticks> for Tick {
     type Output = Tick;
