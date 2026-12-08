@@ -2,11 +2,12 @@
 
 Spec 0057, Decisions 0057-1 and 0057-2. When a PR merges, each review finding still open
 becomes a follow-up issue. This directory is built a step at a time; so far it holds the
-parser.
+parser and the reply fold.
 
 | File | What |
 |---|---|
 | `findings.py` | `parse_findings(pr_body, comments, threads)`: every review finding on a PR, as sorted `Finding` records. Pure: no I/O |
+| `replies.py` | `open_findings(found, comments)`: the findings still open once every reply is folded in. Pure: no I/O |
 | `fixtures/` | Step reviews and PR bodies copied verbatim from merged PRs (#16, #56, #61, #87), and two Claude review comments written from `.github/claude-review-prompt.md` |
 
 ## What `parse_findings` reads
@@ -30,5 +31,23 @@ Ids come from position (Decision 0057-2), so two comments with the same step-rev
 round, or two Claude review comments, give the same id. Neither happens in the current flow
 (each round is posted once, and the Claude review is one sticky comment), so a finding is
 keyed on its id plus its `link`, which differs between comments.
+
+## What `open_findings` keeps open
+
+Every reply to a finding id is folded in time order, and the latest decides (Decision
+0057-2). A reply is a row of a `### Replies` table (`| Id | Response |`), timed by its
+comment's `created_at`, or a step-review row's own `Response` cell (PR #56), timed by the
+comment's `updated_at`. Ties fall back to the comment's link and the row's place, so the
+order of `comments` doesn't matter.
+
+| Response starts with | The finding is |
+|---|---|
+| `Fixed in`, `Kept`, `Recorded in` | closed |
+| `Later`, or there is no reply | open |
+| anything else | open, as an unreadable finding quoting the reply |
+
+A step-review row whose suggested fix is "None needed" starts closed (as `Kept`); a later
+reply can reopen it. A reply to an id no review has is an unreadable finding. Threads and
+unreadable findings are always open.
 
 Tests: `python3 -m unittest discover -s ci/followups -p "test_*.py"`.
