@@ -8,7 +8,7 @@
 
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_sim::action::Action;
-use abhelm_sim::event_log::{LoggedEvent, WorldEvent};
+use abhelm_sim::event_log::{LoggedEvent, TickBeforeLast, WorldEvent};
 use abhelm_sim::sim::{AdvanceError, Command, Sim, StopCondition, StopReason};
 
 /// A sim with the controlled character and two actors repeating waits of different lengths.
@@ -164,4 +164,43 @@ fn needs_decision_without_a_controlled_character_says_so_instead_of_running_on()
 
     assert_eq!(advance.reason, StopReason::NoControlledCharacter);
     assert_eq!(advance.tick, Tick(0));
+}
+
+#[test]
+fn an_actor_whose_action_would_end_past_the_last_tick_is_not_added() {
+    let mut sim = Sim::new(7);
+    sim.advance(Vec::new(), StopCondition::UntilTick(Tick(1)))
+        .unwrap();
+
+    let refused = sim.spawn_actor(Action::Wait(Ticks(u64::MAX)));
+
+    assert!(refused.is_err(), "{refused:?}");
+    // Nothing was queued: only the controlled character could still need a decision.
+    let advance = sim
+        .advance(Vec::new(), StopCondition::TicksElapsed(Ticks(1000)))
+        .unwrap();
+    assert_eq!(advance.tick, Tick(1001));
+    assert!(sim.event_log().read(..).is_empty());
+}
+
+#[test]
+fn every_advance_error_says_what_went_wrong() {
+    let mut sim = Sim::new(7);
+    sim.advance(Vec::new(), StopCondition::UntilTick(Tick(1)))
+        .unwrap();
+    let overflow = sim
+        .advance(Vec::new(), StopCondition::TicksElapsed(Ticks(u64::MAX)))
+        .unwrap_err();
+    let out_of_order = AdvanceError::from(TickBeforeLast {
+        last: Tick(5),
+        appended: Tick(3),
+    });
+    let messages: Vec<String> = [AdvanceError::NotAwaitingDecision, overflow, out_of_order]
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+
+    assert!(messages.iter().all(|message| !message.is_empty()));
+    assert_ne!(messages[0], messages[1]);
+    assert_ne!(messages[1], messages[2]);
 }
