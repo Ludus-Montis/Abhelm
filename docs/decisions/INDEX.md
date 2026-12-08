@@ -45,4 +45,7 @@ run the task and copy the index it prints.
 | [0078-1](0078-1-content-composes-by-reference.md) | Content composes by reference, with no template inheritance | accepted |
 | [0078-2](0078-2-traits-on-any-holder.md) | Traits are listed on any holder, expanded at spawn, and queried both ways | accepted |
 | [0078-3](0078-3-body-plans-copied-forms-derived.md) | A body plan is a starting graph; forms are derived, not stored | accepted |
+| [0088-1](0088-1-entries-identified-by-uuid.md) | Content entries are identified by a minted UUID and named by a namespaced key | accepted |
+| [0088-2](0088-2-packages-and-overrides.md) | Packages declare dependencies; overrides replace whole entries of a dependency | accepted |
+| [0088-3](0088-3-display-names-in-locale-files.md) | Display names live in locale files keyed by namespaced key | accepted |
 | [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |
