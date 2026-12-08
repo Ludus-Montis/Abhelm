@@ -29,7 +29,8 @@ Columns:
 | RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
 | Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
 | Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` in `abhelm_sim::event_log`; `WorldEvent::{Spawned, Despawned, ActionResolved}` | truth | history list, journal (journal is the character's) | 08, 0004-8 |
-| Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
+| Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version`, `SAVE_VERSION`, `Sim::snapshot`, `Sim::from_snapshot` in `abhelm_sim::snapshot` | truth | save state, dump | 08, 0004-8 |
+| Component registry | Every component kind a snapshot covers, by name, with how to export and import it | `ComponentRegistry` in `abhelm-storage` | truth | serializer table, type map | 0004-8 |
 | World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` | truth | registry, store, ECS | 0004-1 |
 | Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` | truth | handle, key, index | 0004-1 |
 | Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound; `ComponentRef` (a borrow from `World::get`) | truth | property, attribute (traits are data, not components) | 0004-1 |
@@ -47,7 +48,7 @@ Columns:
 | Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` | truth | log line | 0004-8 |
 | Tick before last | A refused event-log append: its tick is earlier than the log's last entry (the log stays in tick order) | `TickBeforeLast` | truth | out of order error, invalid tick | 0004-8 |
 | Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
-| Digest | A hash of a run's end state, compared for determinism | `digest` (proposed) | n/a | checksum | spec 0003 |
+| Digest | A pinned hash (FNV-1a) of a snapshot's canonical bytes, compared for determinism | `digest` in `abhelm_sim::snapshot` | n/a | checksum | spec 0003, 0004-8 |
 
 ## Time
 

@@ -246,10 +246,11 @@ Alternatives considered: the library's serializer (ties saves to hecs); binary p
 **Priority:** P0
 **Commit type:** feat
 
-`Snapshot { save_version, seed, tick, components, event_log }` is serialised to JSON. It
-covers components by kind, through a registry in `abhelm-storage`, and the scheduler queue.
-`Sim::from_snapshot` refuses a different `save_version`. `digest(&Snapshot) -> u64` hashes
-canonical bytes.
+`Snapshot { save_version, seed, tick, controlled, awaiting_decision, entities, components,
+scheduler_queue, event_log }` is serialised to JSON. It covers components by kind, through a
+registry in `abhelm-storage`, and the scheduler queue. `Sim::from_snapshot` refuses a
+different `save_version`. `digest(&Snapshot) -> Result<u64, SnapshotError>` hashes canonical
+bytes (serialising can't be unwrapped, Decision 0009-3).
 
 Scenarios:
 - Given a sim advanced 1000 ticks, when snapshotted, restored and advanced 1000 more, then
@@ -413,5 +414,6 @@ the scenario.
 - Step 8: `abhelm-content` loads `content/` in raw → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), composed by reference with no `parent` (Decision 0078-1), every error collected with its file and JSON path; format in `docs/reference/content-format.md`.
 - Step 5: event log: `abhelm_sim::event_log` (`EventLog`, `LoggedEvent`, `WorldEvent`), append-only with `append` (refuses a tick before the last as `TickBeforeLast`) and `read` by tick range in O(log n); `trybuild` checks no public method edits or removes an entry.
 - Step 6: the entry contract: `abhelm_sim::sim` (`Sim::new(seed)`, `Sim::advance` to a `StopCondition`, `Advance`, `StopReason`), `abhelm_sim::action` (`Action::Wait`, `RepeatAction`), `Scheduler::next_batch_until`; the port in `abhelm-api` (`Port`, `Command`, `CommandScript`, `PerceivedView`) and its adapter `abhelm_perception::sim_port::SimPort`; arch-check layering made hexagonal (Decision 0039-1).
+- Step 7: snapshot and digest: `abhelm_sim::snapshot` (`Snapshot`, `SAVE_VERSION`, `digest`, `SnapshotError`), `Sim::snapshot` and `Sim::from_snapshot` (refuses another `save_version`); `ComponentRegistry` and `World::with_entities` in `abhelm-storage` restore entities under their own ids; the digest is FNV-1a over the canonical JSON, pinned by a test.
 - Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
 - Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).

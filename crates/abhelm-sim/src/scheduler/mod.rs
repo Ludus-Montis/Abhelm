@@ -101,6 +101,23 @@ impl Scheduler {
         batch
     }
 
+    /// Every queued tick with its actors, earliest first, each tick's actors in queued order,
+    /// for a snapshot. Despawned actors not yet skipped are included.
+    pub fn queue(&self) -> impl Iterator<Item = (Tick, &[EntityId])> {
+        self.ready_at
+            .iter()
+            .map(|(tick, actors)| (*tick, actors.as_slice()))
+    }
+
+    /// A scheduler whose clock reads `now` with `queue` queued: the inverse of
+    /// [`Scheduler::queue`], for restoring a snapshot.
+    pub fn restored(now: Tick, queue: BTreeMap<Tick, Vec<EntityId>>) -> Self {
+        Self {
+            now,
+            ready_at: queue,
+        }
+    }
+
     /// Pops the earliest tick, no later than `last` if given, that still holds a live actor.
     fn pop_live(&mut self, world: &World, last: Option<Tick>) -> Option<Batch> {
         while let Some(entry) = self.ready_at.first_entry() {

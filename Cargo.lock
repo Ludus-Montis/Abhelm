@@ -59,6 +59,8 @@ dependencies = [
  "abhelm-storage",
  "proptest",
  "rayon",
+ "serde",
+ "serde_json",
  "trybuild",
 ]
 

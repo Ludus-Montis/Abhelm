@@ -29,8 +29,9 @@ impl RngStream {
     }
 }
 
-/// FNV-1a, 64-bit. Pinned with the mixing function (Decision 0004-6).
-const fn fnv1a(bytes: &[u8]) -> u64 {
+/// FNV-1a, 64-bit. Pinned with the mixing function (Decision 0004-6); the snapshot digest
+/// uses it too (Decision 0004-8).
+pub(crate) const fn fnv1a(bytes: &[u8]) -> u64 {
     const OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
     const PRIME: u64 = 0x0000_0100_0000_01b3;
     let mut hash = OFFSET_BASIS;
