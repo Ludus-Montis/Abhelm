@@ -1,7 +1,7 @@
 # Content format
 
 Content is strict JSON under `content/`, loaded by `abhelm-content` (Decisions 0004-7,
-0078-1). Traits arrive with spec 0004 step 9, and the generated JSON Schema with step 10.
+0078-1). Traits arrive with spec 0004 step 9.
 
 ## Files
 A content file is a JSON object with one section per kind of entry. Each section maps an
@@ -9,6 +9,7 @@ entry's id to the entry. Unknown keys are errors, at every level.
 
 ```json
 {
+  "$schema": "../schema/content-file.schema.json",
   "creatures": {
     "grey_wolf": { "description": "A grey wolf.", "wind_up": 0.4, "recovery": 0.6 }
   }
@@ -17,6 +18,18 @@ entry's id to the entry. Unknown keys are errors, at every level.
 
 An id is defined once across all files; a second definition is an error in the later file
 by path.
+
+## Schema
+`content/schema/content-file.schema.json` is generated from the raw content types
+(`abhelm_content::schema`), so editors can complete and check content as it is written.
+Every content file names it in `$schema`, relative to the file; the loader ignores that key.
+The schema describes entries as they compose by reference (Decision 0078-1): an entry's
+own fields and nothing else, so a `parent` key is rejected as an unknown field here too.
+It rejects what the raw stage rejects (unknown keys, wrong types); required fields,
+references and conversions are checked only by the loader.
+
+After changing a content type, run `cargo xtask schema` and commit the result. CI runs
+`cargo xtask schema --check`, which fails naming each stale schema file.
 
 ## Composition by reference
 Entries compose by reference and inherit nothing (Decision 0078-1). An entry has no

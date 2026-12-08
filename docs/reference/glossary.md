@@ -167,7 +167,7 @@ Columns:
 | Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
 | Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
-| Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
+| Content schema | The JSON Schema generated from the content types; content files name it in `$schema` | `content/schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
 

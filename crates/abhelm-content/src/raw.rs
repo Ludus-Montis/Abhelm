@@ -4,13 +4,14 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use abhelm_quantities::Seconds;
+use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer};
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
 
 /// A creature entry's id, the key it is listed under in `creatures`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
 #[serde(transparent)]
 pub struct CreatureId(pub String);
 
@@ -23,7 +24,7 @@ impl From<&str> for CreatureId {
 /// A creature entry as authored. It inherits nothing: every field it needs is its own
 /// (Decision 0078-1). Fields are optional here so that the checked stage can report each
 /// missing one at its own JSON path.
-#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RawCreature {
     /// A line describing the creature.
@@ -31,9 +32,11 @@ pub struct RawCreature {
     pub description: Option<String>,
     /// The wind-up of the creature's action.
     #[serde(default, deserialize_with = "seconds")]
+    #[schemars(with = "Option<f64>")]
     pub wind_up: Option<Seconds>,
     /// The recovery after the creature's action.
     #[serde(default, deserialize_with = "seconds")]
+    #[schemars(with = "Option<f64>")]
     pub recovery: Option<Seconds>,
 }
 
@@ -42,9 +45,15 @@ fn seconds<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Seconds>
 }
 
 /// One content file's shape: a section per kind of entry.
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-struct RawContentFile {
+#[schemars(title = "Content file")]
+pub(crate) struct RawContentFile {
+    /// The schema this file is written against, for editors; the loader ignores it.
+    #[serde(default, rename = "$schema")]
+    #[allow(dead_code, reason = "read by editors, not by the loader")]
+    schema: Option<String>,
+    /// The creature entries, by id.
     #[serde(default)]
     creatures: BTreeMap<CreatureId, RawCreature>,
 }
