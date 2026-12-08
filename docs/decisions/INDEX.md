@@ -50,4 +50,7 @@ run the task and copy the index it prints.
 | [0088-2](0088-2-packages-and-overrides.md) | Packages declare dependencies; overrides replace whole entries of a dependency | accepted |
 | [0088-3](0088-3-display-names-in-locale-files.md) | Display names live in locale files keyed by namespaced key | accepted |
 | [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |
+| [0105-1](0105-1-schema-describes-valid-shape.md) | The content schema describes the valid authored shape, held to the loader by an agreement test | accepted |
+| [0105-2](0105-2-schema-names-from-glossary.md) | Schema definitions are named by glossary terms, not Rust type names | accepted |
+| [0105-3](0105-3-schemas-at-root-mapped-by-editor.md) | Schemas live in `schema/` at the root, one per file kind, mapped to files by editor settings | accepted |
 | [0106-1](0106-1-checked-sim-arithmetic.md) | Sim arithmetic is checked: unchecked operators are denied | accepted |
