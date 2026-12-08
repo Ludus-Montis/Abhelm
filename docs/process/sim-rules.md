@@ -83,7 +83,7 @@ alongside example tests: invariants such as "clarity never rises without contact
 
 ## Code organisation (all code)
 - **One concern per file:** its purpose is one noun phrase with no "and". At most 300
-  lines per file and 40 per function in the sim crates (Decision 0002-12).
+  lines per file and 40 per function in the sim crates (Decision 0093-1).
 - **Context locality:** a routine change to one feature should mean opening at most about
   two files.
 - **Grep-discoverable names:** no generic names (the banned list in the glossary;

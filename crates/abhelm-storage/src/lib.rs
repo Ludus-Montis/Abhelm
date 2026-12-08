@@ -113,7 +113,7 @@ impl World {
 
 #[cfg(test)]
 mod tests {
-    use super::World;
+    use super::{NoSuchEntity, World};
 
     #[derive(Debug, PartialEq)]
     struct Health(u32);
@@ -129,5 +129,40 @@ mod tests {
         assert_eq!(world.remove::<Burning>(entity), Some(Burning));
         assert!(world.get::<Burning>(entity).is_none());
         assert_eq!(*world.get::<Health>(entity).unwrap(), Health(7));
+    }
+
+    #[test]
+    fn a_despawned_entity_holds_nothing_and_refuses_calls() {
+        let mut world = World::new();
+        let entity = world.spawn();
+        world.insert(entity, Health(3)).unwrap();
+        world.despawn(entity).unwrap();
+        assert!(world.get::<Health>(entity).is_none());
+        assert_eq!(world.remove::<Health>(entity), None);
+        assert_eq!(world.despawn(entity), Err(NoSuchEntity(entity)));
+        assert_eq!(world.insert(entity, Burning), Err(NoSuchEntity(entity)));
+    }
+
+    #[test]
+    fn each_lists_every_holder_of_the_component_and_no_other() {
+        let mut world = World::new();
+        let burning = world.spawn();
+        let healthy = world.spawn();
+        world.insert(burning, Burning).unwrap();
+        world.insert(healthy, Health(1)).unwrap();
+        assert_eq!(world.each::<Burning>(), vec![burning]);
+        assert_eq!(world.each::<Health>(), vec![healthy]);
+    }
+
+    #[test]
+    fn no_such_entity_names_the_entity() {
+        let mut world = World::new();
+        let entity = world.spawn();
+        world.despawn(entity).unwrap();
+        let message = NoSuchEntity(entity).to_string();
+        assert!(
+            message.starts_with("the world holds no entity"),
+            "{message}"
+        );
     }
 }

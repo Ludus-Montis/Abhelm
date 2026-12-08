@@ -1,6 +1,6 @@
 # Gate 1 (Decision 0002-9, spec 0003 step 3): on a PR, collect the metrics, compare them
 # with the latest `main` baseline, edit the one sticky comment and fail on a regression or
-# on coverage under 90% in the sim, perception and api crates (Decision 0002-12). On push
+# on coverage under 90% in the sim, storage, perception and api crates (Decision 0093-1). On push
 # to `main`, keep the metrics as the next baseline and as the history record for the site
 # (an artifact per run, so no committed log).
 # GitHub-owned actions only, SHA-pinned, like the repository's other workflows.

@@ -1,4 +1,4 @@
-//! `cargo xtask size-check`: no file over 300 lines in the sim, perception and api crates;
+//! `cargo xtask size-check`: no file over 300 lines in the sim, storage, perception and api crates;
 //! elsewhere a long file is only reported (spec 0003 step 2).
 
 mod support;

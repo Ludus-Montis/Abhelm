@@ -17,7 +17,7 @@ run the task and copy the index it prints.
 | [0002-9](0002-9-gate1-in-ci.md) | Gate 1 metrics are computed in CI and posted on the PR | accepted |
 | [0002-10](0002-10-gate2-review-and-showcase.md) | Gate 2 is the owner's review, made with the per-PR showcase | accepted |
 | [0002-11](0002-11-glyph-showcase.md) | Before an engine, the showcase is glyph replays | accepted |
-| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | accepted |
+| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | superseded |
 | [0002-13](0002-13-port-from-breach.md) | Breach's agent tooling is ported at bootstrap | accepted |
 | [0002-14](0002-14-core-tech-in-design-round-1.md) | Core tech is decided in design round 1 | accepted |
 | [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | accepted |
@@ -45,3 +45,4 @@ run the task and copy the index it prints.
 | [0078-1](0078-1-content-composes-by-reference.md) | Content composes by reference, with no template inheritance | accepted |
 | [0078-2](0078-2-traits-on-any-holder.md) | Traits are listed on any holder, expanded at spawn, and queried both ways | accepted |
 | [0078-3](0078-3-body-plans-copied-forms-derived.md) | A body plan is a starting graph; forms are derived, not stored | accepted |
+| [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |

@@ -10,7 +10,7 @@ use super::{Change, DROP_REASON, MARKER, Metrics};
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Standing {
     Pass,
-    /// Worse, or under the threshold, where the threshold isn't enforced (Decision 0002-12).
+    /// Worse, or under the threshold, where the threshold isn't enforced (Decision 0093-1).
     Reported,
     /// Worse than `main`: fails unless the PR gives a reason.
     Regressed,
@@ -55,7 +55,7 @@ impl Report {
         rows.extend(coverage_rows(run, baseline));
         if let Some(changed) = change.changed {
             rows.push(Row {
-                metric: "Coverage of changed lines (sim, perception, api)".to_owned(),
+                metric: "Coverage of changed lines (sim, storage, perception, api)".to_owned(),
                 baseline: "–".to_owned(),
                 run: changed.to_string(),
                 standing: if changed.meets_threshold() {
@@ -138,8 +138,8 @@ impl Report {
         let _ = writeln!(
             text,
             "\nA regression passes with a `{DROP_REASON} <reason>` line in the PR body. \
-             Coverage under {THRESHOLD}% in the sim, perception and api crates always fails; \
-             the threshold changes only by a Decision (0002-12)."
+             Coverage under {THRESHOLD}% in the sim, storage, perception and api crates always fails; \
+             the threshold changes only by a Decision (0093-1)."
         );
         text
     }
