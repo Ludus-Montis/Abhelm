@@ -34,7 +34,7 @@ Tasks:
                        print the id of the PR's Gate 1 comment, if there is one
   pr-lint <event.json> fail on a PR title, branch or body that breaks the PR rules
   schema [--check] [root]
-                       write content/schema/ from the content types; --check fails if stale
+                       write schema/ from the content types; --check fails if stale or extra
   size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)";
 
 fn main() -> ExitCode {
