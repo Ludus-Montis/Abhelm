@@ -1,14 +1,14 @@
-//! `cargo xtask schema [--check] [root]`: writes the content schema generated from the
-//! content types to `content/schema/`, or with `--check` fails when the committed copy
-//! differs (spec 0004 step 10, Decision 0004-7).
+//! `cargo xtask schema [--check] [root]`: writes the schemas generated from the content
+//! types to `schema/`, or with `--check` fails on each file there that is stale, missing or
+//! not generated (spec 0004 step 10; Decisions 0004-7, 0105-3).
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use abhelm_content::schema::{CONTENT_FILE_SCHEMA, content_file_schema};
 
-/// Where the schemas live, under the root.
-const SCHEMA_DIRECTORY: &str = "content/schema";
+/// Where the schemas live, under the root (Decision 0105-3).
+const SCHEMA_DIRECTORY: &str = "schema";
 
 /// Every generated schema: its path under the root, and its text.
 fn generated() -> Vec<(PathBuf, String)> {
@@ -18,13 +18,35 @@ fn generated() -> Vec<(PathBuf, String)> {
     vec![(Path::new(SCHEMA_DIRECTORY).join(CONTENT_FILE_SCHEMA), text)]
 }
 
-/// The generated schemas whose committed copy under `root` is missing or differs.
-fn stale(root: &Path) -> Vec<PathBuf> {
-    generated()
-        .into_iter()
+/// Each problem `--check` finds under `root`: a path and what is wrong with it.
+fn problems(root: &Path) -> Vec<(PathBuf, &'static str)> {
+    let generated = generated();
+    let mut found: Vec<(PathBuf, &'static str)> = generated
+        .iter()
         .filter(|(path, text)| std::fs::read_to_string(root.join(path)).ok().as_ref() != Some(text))
-        .map(|(path, _)| path)
-        .collect()
+        .map(|(path, _)| {
+            (
+                path.clone(),
+                "stale; run `cargo xtask schema` and commit it",
+            )
+        })
+        .collect();
+    let mut committed: Vec<PathBuf> = std::fs::read_dir(root.join(SCHEMA_DIRECTORY))
+        .map(|entries| {
+            entries
+                .filter_map(Result::ok)
+                .map(|entry| Path::new(SCHEMA_DIRECTORY).join(entry.file_name()))
+                .collect()
+        })
+        .unwrap_or_default();
+    committed.sort();
+    found.extend(
+        committed
+            .into_iter()
+            .filter(|path| generated.iter().all(|(generated, _)| generated != path))
+            .map(|path| (path, "not generated; remove it")),
+    );
+    found
 }
 
 /// Runs the task: `arguments` are `[--check] [root]`.
@@ -35,14 +57,11 @@ pub fn run(arguments: &[String], default_root: PathBuf) -> ExitCode {
         .find(|argument| *argument != "--check")
         .map_or(default_root, PathBuf::from);
     if check {
-        let stale = stale(&root);
-        for path in &stale {
-            println!(
-                "{}: stale; run `cargo xtask schema` and commit it",
-                path.display()
-            );
+        let problems = problems(&root);
+        for (path, problem) in &problems {
+            println!("{}: {problem}", path.display());
         }
-        return if stale.is_empty() {
+        return if problems.is_empty() {
             ExitCode::SUCCESS
         } else {
             ExitCode::FAILURE

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use abhelm_quantities::Seconds;
 use schemars::JsonSchema;
-use serde::{Deserialize, Deserializer};
+use serde::Deserialize;
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
@@ -21,38 +21,58 @@ impl From<&str> for CreatureId {
     }
 }
 
+/// A duration in seconds as authored: [`Seconds`], read from a JSON number.
+///
+/// Its own type lets a raw field be a plain `Option`, which serde reads as `None` when the
+/// field is missing, with no `#[serde(default)]` to make the schema call it optional.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
+#[serde(from = "f64")]
+pub struct RawSeconds(pub Seconds);
+
+impl From<f64> for RawSeconds {
+    fn from(seconds: f64) -> Self {
+        RawSeconds(Seconds(seconds))
+    }
+}
+
 /// A creature entry as authored. It inherits nothing: every field it needs is its own
 /// (Decision 0078-1). Fields are optional here so that the checked stage can report each
 /// missing one at its own JSON path.
+///
+/// The schema describes the valid shape instead (Decision 0105-1): each field the checked
+/// stage requires is `required` and typed without `null` (`with`), and each duration is
+/// above zero. It is named by its glossary term (Decision 0105-2).
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(
+    rename = "Creature",
+    description = "A kind of living thing, keyed by id in `creatures`."
+)]
 pub struct RawCreature {
     /// A line describing the creature.
-    #[serde(default)]
+    #[schemars(required, with = "String")]
     pub description: Option<String>,
-    /// The wind-up of the creature's action.
-    #[serde(default, deserialize_with = "seconds")]
-    #[schemars(with = "Option<f64>")]
-    pub wind_up: Option<Seconds>,
-    /// The recovery after the creature's action.
-    #[serde(default, deserialize_with = "seconds")]
-    #[schemars(with = "Option<f64>")]
-    pub recovery: Option<Seconds>,
-}
-
-fn seconds<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Seconds>, D::Error> {
-    Ok(Option::<f64>::deserialize(deserializer)?.map(Seconds))
+    /// The wind-up of the creature's action, in seconds.
+    #[schemars(required, with = "f64", extend("exclusiveMinimum" = 0))]
+    pub wind_up: Option<RawSeconds>,
+    /// The recovery after the creature's action, in seconds.
+    #[schemars(required, with = "f64", extend("exclusiveMinimum" = 0))]
+    pub recovery: Option<RawSeconds>,
 }
 
 /// One content file's shape: a section per kind of entry.
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-#[schemars(title = "Content file")]
+#[schemars(
+    title = "Content file",
+    description = "One JSON file under `content/`: a section per kind of entry, each mapping ids to entries."
+)]
 pub(crate) struct RawContentFile {
-    /// The schema this file is written against, for editors; the loader ignores it.
+    /// The schema this file is written against, for an editor without a mapping; the
+    /// loader ignores it (Decision 0105-3).
     #[serde(default, rename = "$schema")]
-    #[allow(dead_code, reason = "read by editors, not by the loader")]
-    schema: Option<String>,
+    #[expect(dead_code, reason = "read by editors, not by the loader")]
+    schema: String,
     /// The creature entries, by id.
     #[serde(default)]
     creatures: BTreeMap<CreatureId, RawCreature>,

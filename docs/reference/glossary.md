@@ -173,7 +173,7 @@ Columns:
 | Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
 | Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
-| Content schema | The JSON Schema of a content file: the valid authored shape, generated from the annotated raw content types | `schema/content-file.schema.json`, `cargo xtask schema` | n/a | | 0004-7, 0105-1 |
+| Content schema | The JSON Schema of a content file: the valid authored shape, generated from the annotated raw content types | `schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7, 0105-1 |
 | Package schema | The JSON Schema of a package manifest (`package.json`) | `schema/package.schema.json` (proposed) | n/a | | 0105-3 |
 | Locale schema | The JSON Schema of a locale file (`locale/<lang>.json`) | `schema/locale.schema.json` (proposed) | n/a | | 0105-3 |
 | Schema agreement | The check that a schema and the loader give the same verdict on every fixture, and on every field removed or set to null | `xtask/tests/schema.rs` | n/a | raw schema test | 0105-1 |
@@ -183,7 +183,8 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
-| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `RawSeconds` (as read from content), `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Zero duration | An authored duration of zero seconds; a load error, since every duration is above zero | `ContentErrorKind::ZeroDuration` | n/a | | 0105-1 |
 | Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |
 
 ## Project process

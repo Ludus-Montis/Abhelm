@@ -341,6 +341,10 @@ shape (Decision 0105-1): generator settings drop `null` from `Option`,
 values. Raw types are renamed to glossary terms (`Creature`, Decision 0105-2). A committed
 `.vscode/settings.json` maps the schema to `content/**/*.json` (Decision 0105-3); content
 files drop `$schema`, which stays allowed and ignored.
+**Owner's answer on #101:** schemars 1.x has no `option_add_null_type` setting, so each
+`Option` field drops `null` through `#[schemars(with = "<type>")]` beside
+`#[schemars(required)]` (option 1 in #101's thread). Durations are read as `RawSeconds`,
+so no field needs `#[serde(default)]`, which would make schemars ignore `required`.
 
 Scenarios:
 - Given a new field on a content type and no regenerated schema, when `schema --check`
@@ -395,4 +399,4 @@ the scenario.
 - Step 3: keyed random draws: `abhelm_sim::random` (`RngStream`, `draw`, `draw_unit`, `draw_range`), SplitMix64 mixing pinned by a known-answer test.
 - Step 4: `abhelm_sim::scheduler`: `Scheduler` (`schedule`, `next_batch`, `now`) pops every actor ready at the earliest tick as one `Batch`, skips despawned actors lazily (`World::contains`); `schedule` refuses a span past the last tick with `TickOverflow` (`Tick::checked_add`).
 - Step 8: `abhelm-content` loads `content/` in raw → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), composed by reference with no `parent` (Decision 0078-1), every error collected with its file and JSON path; format in `docs/reference/content-format.md`.
-- Step 10: `cargo xtask schema` writes `content/schema/content-file.schema.json` from the raw content types (`schemars`, `abhelm_content::schema`), describing entries composed by reference with no `parent`; CI runs `schema --check`; content files name it in `$schema`.
+- Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).

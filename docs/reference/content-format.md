@@ -9,7 +9,6 @@ entry's id to the entry. Unknown keys are errors, at every level.
 
 ```json
 {
-  "$schema": "../schema/content-file.schema.json",
   "creatures": {
     "grey_wolf": { "description": "A grey wolf.", "wind_up": 0.4, "recovery": 0.6 }
   }
@@ -20,16 +19,28 @@ An id is defined once across all files; a second definition is an error in the l
 by path.
 
 ## Schema
-`content/schema/content-file.schema.json` is generated from the raw content types
+`schema/content-file.schema.json` is generated from the annotated raw content types
 (`abhelm_content::schema`), so editors can complete and check content as it is written.
-Every content file names it in `$schema`, relative to the file; the loader ignores that key.
-The schema describes entries as they compose by reference (Decision 0078-1): an entry's
-own fields and nothing else, so a `parent` key is rejected as an unknown field here too.
-It rejects what the raw stage rejects (unknown keys, wrong types); required fields,
-references and conversions are checked only by the loader.
+It describes a **valid** content file, not what the raw parser tolerates (Decision 0105-1):
+- every key the loader requires is `required`, and no key is nullable;
+- each single-value check the loader makes is a schema constraint too (a duration above
+  zero);
+- unknown keys are rejected, so a `parent` key fails here as it does in the loader
+  (Decision 0078-1).
 
-After changing a content type, run `cargo xtask schema` and commit the result. CI runs
-`cargo xtask schema --check`, which fails naming each stale schema file.
+Checks that need more than one value or a loader setting are the loader's alone:
+references, duplicate ids, and a duration shorter than a tick or past the tick range.
+Definitions are named by glossary terms (`Creature`, Decision 0105-2).
+
+Editors find the schema through `.vscode/settings.json`, which maps it to
+`content/**/*.json` (Decision 0105-3). Our content files don't name it. A file may still
+carry a `$schema` string for an editor without a mapping; the loader ignores it.
+
+After changing a content type, run `cargo xtask schema` and commit the result. A required
+field needs `#[schemars(required, with = "<type>")]`, and a single-value check needs its
+`extend(...)` constraint, or `xtask/tests/schema.rs` (the schema agreement test) fails. CI
+runs `cargo xtask schema --check`, which fails naming each stale, missing or extra file in
+`schema/`.
 
 ## Composition by reference
 Entries compose by reference and inherit nothing (Decision 0078-1). An entry has no
@@ -43,15 +54,15 @@ has one written source, a file and a JSON path. A variant repeats the few fields
 | Key | Type | After checking | Meaning |
 |---|---|---|---|
 | `description` | string | `String` | A line describing the creature |
-| `wind_up` | seconds | `Ticks` | The wind-up of the creature's action |
-| `recovery` | seconds | `Ticks` | The recovery after the creature's action |
+| `wind_up` | seconds, above zero | `Ticks` | The wind-up of the creature's action |
+| `recovery` | seconds, above zero | `Ticks` | The recovery after the creature's action |
 
 Every key is required.
 
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).
-2. **Checked:** every required field present, seconds converted to ticks
-   (`Ticks::try_from_seconds`). References are resolved here too once an entry holds one
+2. **Checked:** every required field present, durations above zero, seconds converted to
+   ticks (`Ticks::try_from_seconds`). References are resolved here too once an entry holds one
    (traits, from spec 0004 step 9); a creature holds none yet.
 
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
