@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use abhelm_quantities::TickConversionError;
 
 use crate::raw::CreatureId;
+use crate::traits::TraitId;
 
 /// A location inside a JSON document, as `$.creatures.grey_wolf.wind_up`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -21,6 +22,11 @@ impl JsonPath {
     /// The path of a field of the creature `id`.
     pub(crate) fn creature_field(id: &CreatureId, field: &str) -> JsonPath {
         JsonPath(format!("$.creatures.{}.{field}", id.0))
+    }
+
+    /// The path of a field of the trait `id`.
+    pub(crate) fn trait_field(id: &TraitId, field: &str) -> JsonPath {
+        JsonPath(format!("$.traits.{}.{field}", id.0))
     }
 }
 
@@ -48,6 +54,11 @@ pub enum ContentErrorKind {
         /// The id named.
         id: String,
     },
+    /// A chain of conferrals leads back to its trait; the first id is repeated at the end.
+    TraitCycle {
+        /// The chain, as `a → b → a`.
+        cycle: Vec<TraitId>,
+    },
     /// A required field the entry doesn't give. Entries inherit nothing (Decision 0078-1).
     MissingField,
     /// A duration in seconds that can't become ticks.
@@ -74,6 +85,10 @@ impl fmt::Display for ContentError {
                 write!(formatter, "also defined in {}", other_file.display())
             }
             ContentErrorKind::DanglingReference { id } => write!(formatter, "no entry `{id}`"),
+            ContentErrorKind::TraitCycle { cycle } => {
+                let ids: Vec<&str> = cycle.iter().map(|id| id.0.as_str()).collect();
+                write!(formatter, "trait conferral cycle {}", ids.join(" → "))
+            }
             ContentErrorKind::MissingField => formatter.write_str("required field missing"),
             ContentErrorKind::TickConversion(error) => error.fmt(formatter),
         }
