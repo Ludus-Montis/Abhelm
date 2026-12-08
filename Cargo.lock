@@ -52,6 +52,7 @@ dependencies = [
 name = "abhelm-sim"
 version = "0.1.0"
 dependencies = [
+ "abhelm-quantities",
  "abhelm-storage",
  "proptest",
  "rayon",

@@ -39,6 +39,7 @@ run the task and copy the index it prints.
 | [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
 | [0009-4](0009-4-extra-checks.md) | Docs, hygiene, property tests and mutation testing | accepted |
 | [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
+| [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
 | [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | accepted |
 | [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | accepted |
@@ -49,3 +50,7 @@ run the task and copy the index it prints.
 | [0088-2](0088-2-packages-and-overrides.md) | Packages declare dependencies; overrides replace whole entries of a dependency | accepted |
 | [0088-3](0088-3-display-names-in-locale-files.md) | Display names live in locale files keyed by namespaced key | accepted |
 | [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |
+| [0105-1](0105-1-schema-describes-valid-shape.md) | The content schema describes the valid authored shape, held to the loader by an agreement test | accepted |
+| [0105-2](0105-2-schema-names-from-glossary.md) | Schema definitions are named by glossary terms, not Rust type names | accepted |
+| [0105-3](0105-3-schemas-at-root-mapped-by-editor.md) | Schemas live in `schema/` at the root, one per file kind, mapped to files by editor settings | accepted |
+| [0106-1](0106-1-checked-sim-arithmetic.md) | Sim arithmetic is checked: unchecked operators are denied | accepted |
