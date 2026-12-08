@@ -26,4 +26,9 @@ rubric-judge markers around anything but JSON with a list of string `doubts` bec
 result is sorted by source, then id, so the order of `comments` and `threads` doesn't
 matter.
 
+Ids come from position (Decision 0057-2), so two comments with the same step-review
+round, or two Claude review comments, give the same id. Neither happens in the current flow
+(each round is posted once, and the Claude review is one sticky comment), so a finding is
+keyed on its id plus its `link`, which differs between comments.
+
 Tests: `python3 -m unittest discover -s ci/followups -p "test_*.py"`.
