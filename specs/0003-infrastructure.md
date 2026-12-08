@@ -220,7 +220,8 @@ binary's root file name it. The scenario format is interim JSON
 `{ seed, actors: [{ wait }], script: [{ tick, command }], last_tick }`. The harness tests
 live in `crates/abhelm-scenario/tests/` (the workspace root has no package for a
 top-level `tests/`). This step also touches `xtask/src/arch_check.rs`, `xtask/src/main.rs`
-and their tests, and `Cargo.toml`.
+and their tests, and `Cargo.toml`; it leaves `crates/abhelm-api/src/` untouched, since
+`CommandScript::run` already drives the port.
 
 ### Step 7: Glyph capture and showcase
 **Needs:** step 6
