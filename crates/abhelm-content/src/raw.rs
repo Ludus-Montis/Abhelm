@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
-use crate::traits::{RawTrait, TraitId};
+use crate::traits::{RawTrait, TraitId, TraitSet};
 
 /// A creature entry's id, the key it is listed under in `creatures`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
@@ -59,6 +59,11 @@ pub struct RawCreature {
     /// The recovery after the creature's action, in seconds.
     #[schemars(required, with = "f64", extend("exclusiveMinimum" = 0))]
     pub recovery: Option<RawSeconds>,
+    /// The traits the creature lists, each at its level: kept as authored and expanded
+    /// on demand (Decision 0078-2). A set: an id given twice is a load error. May be left
+    /// out, but not given as `null`.
+    #[serde(default)]
+    pub traits: TraitSet,
 }
 
 /// One content file's shape: a section per kind of entry.

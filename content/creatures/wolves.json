@@ -4,6 +4,12 @@
       "description": "A grey wolf.",
       "wind_up": 0.4,
       "recovery": 0.6
+    },
+    "fiendish_wolf": {
+      "description": "A wolf touched by a fiend.",
+      "wind_up": 0.3,
+      "recovery": 0.5,
+      "traits": { "fiendish": 1 }
     }
   }
 }

@@ -58,8 +58,28 @@ has one written source, a file and a JSON path. A variant repeats the few fields
 | `description` | string | `String` | A line describing the creature |
 | `wind_up` | seconds, above zero | `Ticks` | The wind-up of the creature's action |
 | `recovery` | seconds, above zero | `Ticks` | The recovery after the creature's action |
+| `traits` | set of trait id → level (optional) | `BTreeMap<TraitId, TraitLevel>` | The traits the creature lists |
 
-Every key is required.
+Every key but `traits` is required.
+
+```json
+{
+  "creatures": {
+    "fiendish_wolf": {
+      "description": "A wolf touched by a fiend.",
+      "wind_up": 0.3,
+      "recovery": 0.5,
+      "traits": { "fiendish": 1 }
+    }
+  }
+}
+```
+
+`traits` is a set: the same id twice is an error at `$.creatures.<id>.traits`. Every listed id
+must be a registered trait, else a dangling reference at `$.creatures.<id>.traits.<trait>`.
+The checked creature keeps exactly the listed set (`fiendish 1`), never the expanded one:
+expansion (below) gives `fiendish 1`, `fire_affinity 2` and `fire_natural_attacks 1` at
+spawn, and again whenever a trait is gained or lost (Decision 0078-2).
 
 ## Traits (`traits`)
 
@@ -88,7 +108,7 @@ A trait takes no `parent`.
 
 Every trait is one kind (Decision 0078-2): a trait may confer others, and will also be able
 to carry modifiers once #67 settles what a modifier is; modifiers aren't in the format yet.
-Creatures list traits with spec 0078 step 1.
+Any holder lists traits the same way; creatures are the first.
 
 **Expansion** (`TraitRegistry::expand`) takes the traits a holder lists, each with a level,
 and returns every trait it holds: the listed ones and, transitively, what each confers. A
@@ -100,8 +120,8 @@ conferrer unless it is listed directly or conferred by another trait still held.
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).
 2. **Checked:** every required field present, durations above zero, seconds converted to
-   ticks (`Ticks::try_from_seconds`), trait conferrals resolved and acyclic. A creature holds
-   no references yet.
+   ticks (`Ticks::try_from_seconds`), trait conferrals resolved and acyclic, every trait a
+   creature lists registered.
 
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
 each with its file and JSON path (`content/creatures/a.json $.creatures.wolf.colour: …`).

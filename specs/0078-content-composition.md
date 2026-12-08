@@ -136,3 +136,4 @@ Done when: `tests/content_composition_showcase.rs` goes red to green, and the sh
 capture shows the scenario.
 
 ## Built
+- Step 1: creatures list traits: `RawCreature::traits` (a `TraitSet`, optional) and `CheckedCreature::traits` keep exactly the listed set; an unregistered id is a dangling reference at `$.creatures.<id>.traits.<trait>`; `TraitRegistry::expand` gives the closure. `content/creatures/wolves.json` gains `fiendish_wolf` listing `fiendish 1`.
