@@ -32,7 +32,7 @@ dependencies = [
 name = "abhelm-headless"
 version = "0.1.0"
 dependencies = [
- "abhelm-api",
+ "abhelm-scenario",
 ]
 
 [[package]]

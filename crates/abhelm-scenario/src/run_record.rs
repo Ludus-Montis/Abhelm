@@ -1,5 +1,7 @@
 //! Running a scenario behind the port, and what the run leaves: the [`RunRecord`].
 
+use std::path::Path;
+
 use abhelm_api::Port;
 use abhelm_perception::sim_port::SimPort;
 use abhelm_quantities::Tick;
@@ -57,4 +59,32 @@ pub fn run(scenario: &Scenario) -> Result<RunRecord, ScenarioError> {
         digest,
         resolutions_by_actor,
     })
+}
+
+impl RunRecord {
+    /// Writes the record into `directory` (created if missing): `snapshot.json` (the end
+    /// state), `event-log.json` and `digest.txt` (16 hex digits).
+    ///
+    /// # Errors
+    /// [`ScenarioError::Io`] if a file can't be written, [`ScenarioError::Json`] if a value
+    /// can't be serialised.
+    pub fn write(&self, directory: &Path) -> Result<(), ScenarioError> {
+        std::fs::create_dir_all(directory).map_err(ScenarioError::Io)?;
+        let snapshot = serde_json::to_string_pretty(&self.snapshot).map_err(ScenarioError::Json)?;
+        let event_log =
+            serde_json::to_string_pretty(&self.snapshot.event_log).map_err(ScenarioError::Json)?;
+        for (name, contents) in [
+            ("snapshot.json", snapshot),
+            ("event-log.json", event_log),
+            ("digest.txt", self.digest_hex()),
+        ] {
+            std::fs::write(directory.join(name), contents + "\n").map_err(ScenarioError::Io)?;
+        }
+        Ok(())
+    }
+
+    /// The digest as 16 hex digits.
+    pub fn digest_hex(&self) -> String {
+        format!("{:016x}", self.digest)
+    }
 }
