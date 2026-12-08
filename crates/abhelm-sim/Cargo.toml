@@ -11,6 +11,8 @@ publish.workspace = true
 abhelm-quantities.workspace = true
 abhelm-storage.workspace = true
 rayon.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -41,3 +43,4 @@ allow_attributes = "warn"
 
 [dev-dependencies]
 proptest = "1.12.0"
+trybuild = "1.0.116"

@@ -1,0 +1,5 @@
+error[E0616]: field `entries` of struct `EventLog` is private
+ --> tests/event_log/reach_entries.rs:5:9
+  |
+5 |     log.entries.clear();
+  |         ^^^^^^^ private field

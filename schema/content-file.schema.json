@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "Creature": {
+      "additionalProperties": false,
+      "description": "A kind of living thing, keyed by id in `creatures`.",
+      "properties": {
+        "description": {
+          "description": "A line describing the creature.",
+          "type": "string"
+        },
+        "recovery": {
+          "description": "The recovery after the creature's action, in seconds.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "wind_up": {
+          "description": "The wind-up of the creature's action, in seconds.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "description",
+        "wind_up",
+        "recovery"
+      ],
+      "type": "object"
+    },
+    "Trait": {
+      "additionalProperties": false,
+      "description": "A data-defined quality with a level, keyed by id in `traits`.",
+      "properties": {
+        "confers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TraitLevel"
+          },
+          "description": "The traits held by whatever holds this one, each at its level. A set: an id given\ntwice is a load error.",
+          "type": "object"
+        },
+        "description": {
+          "description": "A line describing the trait.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
+    "TraitLevel": {
+      "description": "How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two\nlevels, the higher wins.",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One JSON file under `content/`: a section per kind of entry, each mapping ids to entries.",
+  "properties": {
+    "$schema": {
+      "default": "",
+      "description": "The schema this file is written against, for an editor without a mapping; the\nloader ignores it (Decision 0105-3).",
+      "type": "string"
+    },
+    "creatures": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Creature"
+      },
+      "description": "The creature entries, by id.",
+      "type": "object"
+    },
+    "traits": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Trait"
+      },
+      "description": "The trait entries, by id.",
+      "type": "object"
+    }
+  },
+  "title": "Content file",
+  "type": "object"
+}

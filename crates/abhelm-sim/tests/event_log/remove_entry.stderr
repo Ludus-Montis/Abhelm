@@ -1,0 +1,5 @@
+error[E0599]: no method named `remove` found for struct `EventLog` in the current scope
+ --> tests/event_log/remove_entry.rs:5:9
+  |
+5 |     log.remove(0);
+  |         ^^^^^^ method not found in `EventLog`

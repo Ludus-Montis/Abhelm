@@ -93,7 +93,8 @@ script for the toolchain (environment tools).
 
 `xtask arch-check` reads `cargo metadata` and fails when a crate depends on one outside its
 allow-list (frontends → `abhelm-api` only; `abhelm-api` → perception, not sim internals,
-per the design in 08). `clippy.toml` sets `disallowed-types` (std HashMap and HashSet) and
+per the design in 08; since Decision 0039-1, `abhelm-api` → quantities only and
+perception → sim and api). `clippy.toml` sets `disallowed-types` (std HashMap and HashSet) and
 `too-many-lines-threshold = 40`, applied as deny in the sim, perception and api crates.
 `xtask size-check` fails on a file over 300 lines in those crates.
 

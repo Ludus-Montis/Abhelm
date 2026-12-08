@@ -12,6 +12,7 @@ mod docs_check;
 mod glossary;
 mod metrics;
 mod pr_lint;
+mod schema;
 mod size_check;
 
 use std::fmt::Display;
@@ -32,16 +33,15 @@ Tasks:
   metrics-comment <comments.json>
                        print the id of the PR's Gate 1 comment, if there is one
   pr-lint <event.json> fail on a PR title, branch or body that breaks the PR rules
+  schema [--check] [root]
+                       write schema/ from the content types; --check fails if stale or extra
   size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let task = arguments.first().cloned();
     let rest = arguments.get(1..).unwrap_or_default();
-    let root = rest.first().map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."),
-        PathBuf::from,
-    );
+    let root = rest.first().map_or_else(default_root, PathBuf::from);
     match task.as_deref() {
         None => {
             println!("{USAGE}");
@@ -56,12 +56,18 @@ fn main() -> ExitCode {
         Some("metrics") => metrics::run(rest),
         Some("metrics-comment") => metrics::sticky(rest),
         Some("pr-lint") => pr_lint::run(&root),
+        Some("schema") => schema::run(rest, default_root()),
         Some("size-check") => run_size_check(&root),
         Some(task) => {
             eprintln!("unknown task: {task}\n\n{USAGE}");
             ExitCode::from(2)
         }
     }
+}
+
+/// This repository's root, where a task runs when it is given none.
+fn default_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
 /// `path` relative to `root`, for reports.

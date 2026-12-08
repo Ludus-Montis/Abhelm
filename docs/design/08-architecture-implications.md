@@ -27,6 +27,9 @@ Split the crates so the frontend **cannot** import truth types. For example:
 - `abhelm-perception` (belief types; public)
 - `abhelm-api` (commands plus a `PerceivedView`)
 
+Since Decision 0039-1 the layering is hexagonal: `abhelm-api` is the port and depends on
+no truth crate, and `abhelm-perception` is the adapter that implements it over the sim.
+
 The frontend depends only on `abhelm-api`. "Never leak truth" then becomes a property
 the compiler checks, not just a convention.
 
