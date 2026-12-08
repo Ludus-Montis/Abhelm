@@ -48,7 +48,9 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks`, `TICK_LENGTH` (`abhelm-quantities`) | truth | turn, frame, step (step is a clock mode) | 03 |
-| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
+| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` in `abhelm_sim::scheduler` | truth | turn manager, game loop | 03, 08 |
+| Batch | Every actor ready at one tick, popped together by the scheduler and resolved by one gather/apply; a set, its order means nothing | `Batch` (`tick`, `actors`), `Scheduler::next_batch` | truth | turn, group, wave | 03, 0004-2 |
+| Tick overflow | A span that would make an instant pass the last tick; refused as an error, never a panic or a wrap | `Tick::checked_add` (`abhelm-quantities`), `TickOverflow` (`abhelm_sim::scheduler`) | truth | wraparound, max time | 0009-3 |
 | Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
 | Resolve | The instant an action takes effect | `Resolve` (proposed) | truth | hit, apply | 03 |
@@ -138,6 +140,10 @@ Columns:
 | Sticky comment | The one PR comment a check keeps and edits in place, known by its hidden marker line (e.g. `<!-- mutants -->`, `<!-- gate1-metrics -->`) | `MARKER` (`ci/mutants/`, `xtask/src/metrics.rs`) | n/a | bot comment, status comment | spec 0003 |
 | Advisory | A RustSec security advisory against a crate version in `Cargo.lock`; `cargo-deny` fails on one, and the daily advisory check keeps one `security` issue for them | `Finding`, `findings`, `advisory_id` (`ci/security/`) | n/a | vulnerability report, CVE (for the advisory itself) | `ci/security/README.md` |
 | Verdict label | The one label the Claude review in CI leaves on a PR, `ai-review:approve` or `ai-review:changes`, from its review's last `Verdict:` line | `VERDICT_LABELS`, `verdict_labels` (`ci/review/`) | n/a | review status, AI label | spec 0003 |
+| Nit | A small review finding about the change's own code or docs; left open at merge it becomes a follow-up issue labelled `tech-debt` (Decision 0057-1) | `Nit` (proposed) | n/a | minor, tech debt (that is the label, not the finding) | 0057-1 |
+| Doubt | A concern raised while a step is built about later work or an assumption later work must keep, such as a rubric-judge `doubts` entry; at merge it becomes a follow-up issue labelled `doubt` (Decision 0057-1) | `Doubt`, `doubts` (proposed) | n/a | concern, caveat, risk note | 0057-1 |
+| Follow-up issue | The issue the merge-time job raises for one open nit or doubt: a sub-issue of the PR's triggering issue, with exactly one type label (Decision 0057-1) | `follow_up_issue` (proposed) | n/a | debt ticket, todo issue | 0057-1 |
+| Triggering issue | The issue a PR closes first (`Closes #N`), which the PR's follow-up issues are sub-issues of (Decision 0057-1) | `triggering_issue` (proposed) | n/a | parent ticket, source issue | 0057-1 |
 
 ## Content
 
