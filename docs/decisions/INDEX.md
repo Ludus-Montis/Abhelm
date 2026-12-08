@@ -50,3 +50,4 @@ run the task and copy the index it prints.
 | [0088-2](0088-2-packages-and-overrides.md) | Packages declare dependencies; overrides replace whole entries of a dependency | accepted |
 | [0088-3](0088-3-display-names-in-locale-files.md) | Display names live in locale files keyed by namespaced key | accepted |
 | [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |
+| [0106-1](0106-1-checked-sim-arithmetic.md) | Sim arithmetic is checked: unchecked operators are denied | accepted |
