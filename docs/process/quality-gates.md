@@ -43,8 +43,8 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Agent guardrails | `.claude/hooks/`: GitHub owner actions, full-suite runs, commits/pushes to main | live |
 | `main` protected | ruleset: PR, required checks, squash, linear history (issue #7) | owner |
 
-Thresholds apply to the sim, perception and api crates. Frontends, tools and spikes are
-reported but don't fail (Decision 0002-12). Changing a threshold needs a Decision.
+Thresholds apply to the sim, storage, perception and api crates. Frontends, tools and
+spikes are reported but don't fail (Decision 0093-1, superseding 0002-12). Changing a threshold needs a Decision.
 
 Property tests (`proptest`) are the standard for rules (`docs/process/sim-rules.md`).
 

@@ -5,8 +5,8 @@ use std::fmt;
 
 use crate::size_check::ENFORCED;
 
-/// The lowest coverage the sim, perception and api crates may have, in percent
-/// (Decision 0002-12).
+/// The lowest coverage the sim, storage, perception and api crates may have, in percent
+/// (Decision 0093-1).
 pub const THRESHOLD: u64 = 90;
 
 /// Lines run by the tests out of the lines that can run.
@@ -85,7 +85,7 @@ pub fn crate_directory(path: &str) -> Option<String> {
     })
 }
 
-/// Whether the crate directory is held to the threshold (Decision 0002-12).
+/// Whether the crate directory is held to the threshold (Decision 0093-1).
 pub fn enforced(directory: &str) -> bool {
     ENFORCED.contains(&directory)
 }

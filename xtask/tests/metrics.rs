@@ -1,5 +1,5 @@
 //! `cargo xtask metrics`: Gate 1 compares a run with the `main` baseline and fails on a
-//! regression or on coverage under 90% in the sim, perception and api crates; it writes
+//! regression or on coverage under 90% in the sim, storage, perception and api crates; it writes
 //! the sticky PR comment (spec 0003 step 3, Decisions 0002-9 and 0002-12).
 
 mod support;
@@ -147,6 +147,22 @@ fn coverage_in_the_sim_at_90_percent_passes() {
     );
     let output = run.metrics(None);
     assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn coverage_in_storage_below_90_percent_fails() {
+    let run = Run::new(
+        "storage_89",
+        &["storage works"],
+        &record("crates/abhelm-storage/src/lib.rs", 89, 11),
+    );
+    let output = run.metrics(None);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        run.comment().contains("abhelm-storage"),
+        "{}",
+        run.comment()
+    );
 }
 
 #[test]

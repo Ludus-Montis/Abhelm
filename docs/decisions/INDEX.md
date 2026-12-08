@@ -17,7 +17,7 @@ run the task and copy the index it prints.
 | [0002-9](0002-9-gate1-in-ci.md) | Gate 1 metrics are computed in CI and posted on the PR | accepted |
 | [0002-10](0002-10-gate2-review-and-showcase.md) | Gate 2 is the owner's review, made with the per-PR showcase | accepted |
 | [0002-11](0002-11-glyph-showcase.md) | Before an engine, the showcase is glyph replays | accepted |
-| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | accepted |
+| [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | superseded |
 | [0002-13](0002-13-port-from-breach.md) | Breach's agent tooling is ported at bootstrap | accepted |
 | [0002-14](0002-14-core-tech-in-design-round-1.md) | Core tech is decided in design round 1 | accepted |
 | [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | accepted |
@@ -48,3 +48,4 @@ run the task and copy the index it prints.
 | [0088-1](0088-1-entries-identified-by-uuid.md) | Content entries are identified by a minted UUID and named by a namespaced key | accepted |
 | [0088-2](0088-2-packages-and-overrides.md) | Packages declare dependencies; overrides replace whole entries of a dependency | accepted |
 | [0088-3](0088-3-display-names-in-locale-files.md) | Display names live in locale files keyed by namespaced key | accepted |
+| [0093-1](0093-1-thresholds-include-storage.md) | Kit thresholds are enforced on the sim crates, storage included | accepted |
