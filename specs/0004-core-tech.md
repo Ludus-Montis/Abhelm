@@ -54,8 +54,10 @@ Decisions 0004-1 to 0004-8 (`docs/decisions/INDEX.md`):
   - Content checks are linear in the content, with trait expansion bounded by cycle
     rejection.
 - **Truth/belief:** everything here is truth-side and lives in `abhelm-storage`,
-  `abhelm-sim` and `abhelm-content`. Only `StopCondition` and `Command` reach
-  `abhelm-api`. `advance` returns perceived output, never `World`.
+  `abhelm-sim` and `abhelm-content`. The port types (`Command`, `StopCondition`,
+  `Advance`) are defined in `abhelm-api`, which depends on no truth crate; perception
+  adapts them to the sim's own (Decision 0039-1). `advance` returns perceived output, never
+  `World`.
 
 ## Steps
 
@@ -214,6 +216,14 @@ speed derivation (`docs/design/03`) lands, an actor's repeat action has a fixed 
 `Command` and `StopCondition` live in `abhelm-api`. A `CommandScript` is a list of
 `(Tick, Command)`.
 
+Settled while building (owner, Decision 0039-1): the sim cannot depend on `abhelm-api`,
+so the layering is hexagonal. `abhelm-api` is the port (a `Port` trait plus its types,
+depending only on quantities); `abhelm-perception` implements it over the sim (`SimPort`);
+the sim keeps twin truth-side types in `abhelm_sim::sim` (`sim/contract.rs`, beside `Sim`
+in `sim/mod.rs`, not one `sim.rs`). This step also touches
+`crates/abhelm-sim/src/scheduler/` (a tick-limited pop), `crates/abhelm-perception/`,
+`xtask/src/arch_check.rs` and its tests.
+
 Scenarios:
 - Given a seed and a command script, when the run is replayed from the same initial state,
   then the event logs are equal.
@@ -236,10 +246,11 @@ Alternatives considered: the library's serializer (ties saves to hecs); binary p
 **Priority:** P0
 **Commit type:** feat
 
-`Snapshot { save_version, seed, tick, components, event_log }` is serialised to JSON. It
-covers components by kind, through a registry in `abhelm-storage`, and the scheduler queue.
-`Sim::from_snapshot` refuses a different `save_version`. `digest(&Snapshot) -> u64` hashes
-canonical bytes.
+`Snapshot { save_version, seed, tick, controlled, awaiting_decision, entities, components,
+scheduler_queue, event_log }` is serialised to JSON. It covers components by kind, through a
+registry in `abhelm-storage`, and the scheduler queue. `Sim::from_snapshot` refuses a
+different `save_version`. `digest(&Snapshot) -> Result<u64, SnapshotError>` hashes canonical
+bytes (serialising can't be unwrapped, Decision 0009-3).
 
 Scenarios:
 - Given a sim advanced 1000 ticks, when snapshotted, restored and advanced 1000 more, then
@@ -300,6 +311,7 @@ Cherry-pick `4ba629a3ffe176a2d7d09ebe367556d235f61af7` (on branch
 may be gained or lost.
 
 A `Trait` has an id, a description, and `confers` (trait ids with levels, plus modifiers).
+Modifiers wait for #67 (Decision 0078-2); this step builds conferral only.
 Expansion takes a set of `(TraitId, level)` and returns the closure. Where the same trait
 arrives twice, the higher level wins, which is order-independent. Cycles are a load error.
 Entities can gain or lose traits at runtime by re-expanding.
@@ -324,7 +336,7 @@ when the committed copy is stale, and a test asserts the schema and the loader g
 same verdict on every fixture. Alternatives considered: a hand-written schema (drifts);
 separate authored-shape types (a second definition); post-processing the generated JSON (a
 hidden second source); no schema (no editor or designer support). Decisions 0004-7,
-0105-1 to 0105-3.
+0105-1 to 0105-4.
 **Priority:** P1
 **Commit type:** feat
 **Land again:** PR #69 built this, but merged into PR #65's branch, which closed.
@@ -335,12 +347,17 @@ the location below before it merges.
 
 `cargo xtask schema` writes `schema/content-file.schema.json` at the repository root.
 `cargo xtask schema --check` fails on a difference. The schema describes the valid authored
-shape (Decision 0105-1): generator settings drop `null` from `Option`,
+shape (Decisions 0105-1, 0105-4): `#[schemars(with = "<type>")]` drops `null` from each `Option`,
 `#[schemars(required)]` marks each field the checked stage requires, `extend` adds
 `exclusiveMinimum: 0` to durations, and one transform removes non-standard `format`
 values. Raw types are renamed to glossary terms (`Creature`, Decision 0105-2). A committed
 `.vscode/settings.json` maps the schema to `content/**/*.json` (Decision 0105-3); content
 files drop `$schema`, which stays allowed and ignored.
+
+**Owner's answer on #101:** option 1, recorded as Decision 0105-4. schemars 1.x has no
+`option_add_null_type`, so `null` is dropped per field. Durations are read as
+`RawSeconds`, so no field needs `#[serde(default)]`, which would make schemars ignore
+`required`.
 
 Scenarios:
 - Given a new field on a content type and no regenerated schema, when `schema --check`
@@ -395,3 +412,8 @@ the scenario.
 - Step 3: keyed random draws: `abhelm_sim::random` (`RngStream`, `draw`, `draw_unit`, `draw_range`), SplitMix64 mixing pinned by a known-answer test.
 - Step 4: `abhelm_sim::scheduler`: `Scheduler` (`schedule`, `next_batch`, `now`) pops every actor ready at the earliest tick as one `Batch`, skips despawned actors lazily (`World::contains`); `schedule` refuses a span past the last tick with `TickOverflow` (`Tick::checked_add`).
 - Step 8: `abhelm-content` loads `content/` in raw → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), composed by reference with no `parent` (Decision 0078-1), every error collected with its file and JSON path; format in `docs/reference/content-format.md`.
+- Step 5: event log: `abhelm_sim::event_log` (`EventLog`, `LoggedEvent`, `WorldEvent`), append-only with `append` (refuses a tick before the last as `TickBeforeLast`) and `read` by tick range in O(log n); `trybuild` checks no public method edits or removes an entry.
+- Step 6: the entry contract: `abhelm_sim::sim` (`Sim::new(seed)`, `Sim::advance` to a `StopCondition`, `Advance`, `StopReason`), `abhelm_sim::action` (`Action::Wait`, `RepeatAction`), `Scheduler::next_batch_until`; the port in `abhelm-api` (`Port`, `Command`, `CommandScript`, `PerceivedView`) and its adapter `abhelm_perception::sim_port::SimPort`; arch-check layering made hexagonal (Decision 0039-1).
+- Step 7: snapshot and digest: `abhelm_sim::snapshot` (`Snapshot`, `SAVE_VERSION`, `digest`, `SnapshotError`), `Sim::snapshot` and `Sim::from_snapshot` (refuses another `save_version`); `ComponentRegistry` and `World::with_entities` in `abhelm-storage` restore entities under their own ids; the digest is FNV-1a over the canonical JSON, pinned by a test.
+- Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
+- Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).

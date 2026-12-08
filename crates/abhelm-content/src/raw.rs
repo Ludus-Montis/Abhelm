@@ -4,13 +4,15 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use abhelm_quantities::Seconds;
-use serde::{Deserialize, Deserializer};
+use schemars::JsonSchema;
+use serde::Deserialize;
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
+use crate::traits::{RawTrait, TraitId};
 
 /// A creature entry's id, the key it is listed under in `creatures`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
 #[serde(transparent)]
 pub struct CreatureId(pub String);
 
@@ -20,33 +22,64 @@ impl From<&str> for CreatureId {
     }
 }
 
+/// A duration in seconds as authored: [`Seconds`], read from a JSON number.
+///
+/// Its own type lets a raw field be a plain `Option`, which serde reads as `None` when the
+/// field is missing, with no `#[serde(default)]` to make the schema call it optional.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
+#[serde(from = "f64")]
+pub struct RawSeconds(pub Seconds);
+
+impl From<f64> for RawSeconds {
+    fn from(seconds: f64) -> Self {
+        RawSeconds(Seconds(seconds))
+    }
+}
+
 /// A creature entry as authored. It inherits nothing: every field it needs is its own
 /// (Decision 0078-1). Fields are optional here so that the checked stage can report each
 /// missing one at its own JSON path.
-#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+///
+/// The schema describes the valid shape instead (Decisions 0105-1, 0105-4): each field the checked
+/// stage requires is `required` and typed without `null` (`with`), and each duration is
+/// above zero. It is named by its glossary term (Decision 0105-2).
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(
+    rename = "Creature",
+    description = "A kind of living thing, keyed by id in `creatures`."
+)]
 pub struct RawCreature {
     /// A line describing the creature.
-    #[serde(default)]
+    #[schemars(required, with = "String")]
     pub description: Option<String>,
-    /// The wind-up of the creature's action.
-    #[serde(default, deserialize_with = "seconds")]
-    pub wind_up: Option<Seconds>,
-    /// The recovery after the creature's action.
-    #[serde(default, deserialize_with = "seconds")]
-    pub recovery: Option<Seconds>,
-}
-
-fn seconds<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Seconds>, D::Error> {
-    Ok(Option::<f64>::deserialize(deserializer)?.map(Seconds))
+    /// The wind-up of the creature's action, in seconds.
+    #[schemars(required, with = "f64", extend("exclusiveMinimum" = 0))]
+    pub wind_up: Option<RawSeconds>,
+    /// The recovery after the creature's action, in seconds.
+    #[schemars(required, with = "f64", extend("exclusiveMinimum" = 0))]
+    pub recovery: Option<RawSeconds>,
 }
 
 /// One content file's shape: a section per kind of entry.
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-struct RawContentFile {
+#[schemars(
+    title = "Content file",
+    description = "One JSON file under `content/`: a section per kind of entry, each mapping ids to entries."
+)]
+pub(crate) struct RawContentFile {
+    /// The schema this file is written against, for an editor without a mapping; the
+    /// loader ignores it (Decision 0105-3).
+    #[serde(default, rename = "$schema")]
+    #[expect(dead_code, reason = "read by editors, not by the loader")]
+    schema: String,
+    /// The creature entries, by id.
     #[serde(default)]
     creatures: BTreeMap<CreatureId, RawCreature>,
+    /// The trait entries, by id.
+    #[serde(default)]
+    traits: BTreeMap<TraitId, RawTrait>,
 }
 
 /// An entry, with the file it came from.
@@ -63,6 +96,8 @@ pub struct Sourced<T> {
 pub struct RawContent {
     /// The creature entries.
     pub creatures: BTreeMap<CreatureId, Sourced<RawCreature>>,
+    /// The trait entries.
+    pub traits: BTreeMap<TraitId, Sourced<RawTrait>>,
 }
 
 /// Deserialises every file and gathers the entries by id.
@@ -107,11 +142,32 @@ fn gather(
     raw: RawContentFile,
     errors: &mut Vec<ContentError>,
 ) {
-    for (id, entry) in raw.creatures {
-        if let Some(first) = content.creatures.get(&id) {
+    let creatures = raw
+        .creatures
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(&mut content.creatures, "creatures", file, creatures, errors);
+    let traits = raw
+        .traits
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(&mut content.traits, "traits", file, traits, errors);
+}
+
+/// Gathers one section's entries, each given with its id's text, reporting an id already
+/// gathered as a duplicate at `$.<section>.<id>`.
+fn gather_section<Id: Ord, T>(
+    gathered: &mut BTreeMap<Id, Sourced<T>>,
+    section: &str,
+    file: &Path,
+    entries: impl Iterator<Item = (String, Id, T)>,
+    errors: &mut Vec<ContentError>,
+) {
+    for (name, id, entry) in entries {
+        if let Some(first) = gathered.get(&id) {
             errors.push(ContentError {
                 file: file.to_path_buf(),
-                json_path: JsonPath(format!("$.creatures.{}", id.0)),
+                json_path: JsonPath(format!("$.{section}.{name}")),
                 kind: ContentErrorKind::DuplicateId {
                     other_file: first.file.clone(),
                 },
@@ -122,6 +178,6 @@ fn gather(
             file: file.to_path_buf(),
             entry,
         };
-        content.creatures.insert(id, sourced);
+        gathered.insert(id, sourced);
     }
 }

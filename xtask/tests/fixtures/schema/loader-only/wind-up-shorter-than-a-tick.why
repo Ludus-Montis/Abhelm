@@ -1,0 +1,1 @@
+Rounds to zero ticks: the tick length is a loader setting (Decision 0004-3), so the schema cannot know the shortest duration.

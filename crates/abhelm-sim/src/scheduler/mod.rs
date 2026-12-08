@@ -87,7 +87,44 @@ impl Scheduler {
     /// Each queued entry is popped at most once, so the work is O(log n) per tick popped
     /// plus one liveness check per entry, never per tick of the gap.
     pub fn next_batch(&mut self, world: &World) -> Option<Batch> {
-        while let Some((tick, mut actors)) = self.ready_at.pop_first() {
+        self.pop_live(world, None)
+    }
+
+    /// As [`Scheduler::next_batch`], but pops only a tick at or before `last`. When none
+    /// is queued, the clock moves to `last` (never backwards) and the result is `None`, so
+    /// a tick limit is reached even when no actor is ready on it.
+    pub fn next_batch_until(&mut self, world: &World, last: Tick) -> Option<Batch> {
+        let batch = self.pop_live(world, Some(last));
+        if batch.is_none() {
+            self.now = self.now.max(last);
+        }
+        batch
+    }
+
+    /// Every queued tick with its actors, earliest first, each tick's actors in queued order,
+    /// for a snapshot. Despawned actors not yet skipped are included.
+    pub fn queue(&self) -> impl Iterator<Item = (Tick, &[EntityId])> {
+        self.ready_at
+            .iter()
+            .map(|(tick, actors)| (*tick, actors.as_slice()))
+    }
+
+    /// A scheduler whose clock reads `now` with `queue` queued: the inverse of
+    /// [`Scheduler::queue`], for restoring a snapshot.
+    pub fn restored(now: Tick, queue: BTreeMap<Tick, Vec<EntityId>>) -> Self {
+        Self {
+            now,
+            ready_at: queue,
+        }
+    }
+
+    /// Pops the earliest tick, no later than `last` if given, that still holds a live actor.
+    fn pop_live(&mut self, world: &World, last: Option<Tick>) -> Option<Batch> {
+        while let Some(entry) = self.ready_at.first_entry() {
+            if last.is_some_and(|last| *entry.key() > last) {
+                return None;
+            }
+            let (tick, mut actors) = entry.remove_entry();
             actors.retain(|&actor| world.contains(actor));
             if !actors.is_empty() {
                 self.now = tick;
