@@ -131,6 +131,15 @@ fn run_arch_check(root: &Path) -> ExitCode {
             arch_check::Violation::Unlisted { name } => {
                 format!("{name} has no allow-list: add it to xtask/src/arch_check.rs")
             }
+            arch_check::Violation::LauncherOutsideBinary {
+                frontend,
+                launcher,
+                path,
+            } => format!(
+                "{frontend}: {} names {launcher}, a launcher: only the binary's root file may \
+                 (Decision 0026-1)",
+                path.display()
+            ),
         };
         (message, true)
     })
