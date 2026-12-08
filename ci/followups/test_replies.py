@@ -111,6 +111,30 @@ class ReplyTableTests(unittest.TestCase):
         self.assertEqual(open_ids(replies.open_findings([nit("S1.1")], [comment(body, 2)])), ["S1.1"])
 
 
+class ReplyTieTests(unittest.TestCase):
+    AT = "2026-01-02T00:00:00Z"
+
+    def test_a_disagreeing_tie_keeps_the_later_comment_and_shows_both(self):
+        found = [nit("S1.1")]
+        later_ = comment(reply_table(("S1.1", "Later: after step 3")), 9, self.AT)
+        fixed = comment(reply_table(("S1.1", "Fixed in def5678")), 10, self.AT)
+        for comments in ([later_, fixed], [fixed, later_]):
+            self.assertEqual(replies.open_findings(found, comments), [])
+            (tie,) = replies.reply_ties(found, comments)
+            self.assertEqual(tie.finding_id, "S1.1")
+            self.assertEqual(tie.accepted.response, "Fixed in def5678")
+            self.assertEqual([r.response for r in tie.others], ["Later: after step 3"])
+
+    def test_replies_at_different_times_or_agreeing_are_no_tie(self):
+        found = [nit("S1.1"), nit("S1.2")]
+        comments = [
+            comment(reply_table(("S1.1", "Later: x")), 2, "2026-01-01T00:00:00Z"),
+            comment(reply_table(("S1.1", "Fixed in abc1234"), ("S1.2", "Kept: y")), 3, self.AT),
+            comment(reply_table(("S1.2", "Kept: y")), 4, self.AT),
+        ]
+        self.assertEqual(replies.reply_ties(found, comments), [])
+
+
 class MergedPrTests(unittest.TestCase):
     def test_pr61_none_needed_rows_close_and_s1_1_stays_open(self):
         comments = [comment(fixture("pr61-step-review.md"))]

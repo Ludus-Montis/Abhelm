@@ -15,8 +15,10 @@ order, and the latest reply decides:
   unreadable finding quoting the reply row; a later readable reply still settles the id;
 - threads and unreadable findings are always open.
 
-The result does not depend on the order of `comments`: ties in time fall back to the
-comment's link, then the row's place in its table.
+The result does not depend on the order of `comments`. Replies at the same time are
+ordered by comment id (GitHub numbers comments in the order they are posted), then by the
+row's place in its table, so the later-posted reply is accepted. `reply_ties` reports each
+finding whose deciding replies tie and disagree, so the run can show both.
 """
 
 import re
@@ -47,7 +49,22 @@ class Reply:
     raw: str
 
     def key(self):
-        return (self.at, self.link, self.position, self.raw)
+        return (self.at, comment_number(self.link), self.position, self.raw)
+
+
+@dataclass(frozen=True)
+class ReplyTie:
+    """Replies to one finding id posted at the same time that disagree: `accepted` decided."""
+
+    finding_id: str
+    accepted: Reply
+    others: tuple
+
+
+def comment_number(link):
+    """The comment id at the end of a comment's link, compared as a number."""
+    number = re.search(r"(\d+)$", link)
+    return int(number.group(1)) if number else 0
 
 
 def response_state(response):
@@ -120,12 +137,13 @@ def order(finding):
     return findings.order(finding)
 
 
-def open_findings(found, comments):
-    """The findings still open once every reply is folded in, sorted."""
-    replies, result = [], []
+def replies_by_id(found, comments):
+    """Every readable reply grouped by the finding id it answers, and the unreadable
+    findings: reply rows that can't be read, and replies to ids no review has."""
+    replies, unread = [], []
     for comment in comments:
         for row in reply_rows(comment):
-            (replies if isinstance(row, Reply) else result).append(row)
+            (replies if isinstance(row, Reply) else unread).append(row)
     replies += response_cells(found, comments)
 
     known = {f.finding_id for f in found if f.finding_id}
@@ -134,8 +152,27 @@ def open_findings(found, comments):
         if reply.finding_id in known:
             by_id.setdefault(reply.finding_id, []).append(reply)
         else:
-            result.append(findings.unreadable(REPLY, reply.raw, reply.link, reply.finding_id))
+            unread.append(findings.unreadable(REPLY, reply.raw, reply.link, reply.finding_id))
+    return by_id, unread
 
+
+def reply_ties(found, comments):
+    """Each finding whose latest replies share a time but say different things, sorted by id.
+    The accepted reply is the one `open_findings` folds last."""
+    by_id, _ = replies_by_id(found, comments)
+    ties = []
+    for finding_id, replies in by_id.items():
+        ordered = sorted(replies, key=Reply.key)
+        accepted = ordered[-1]
+        others = [r for r in ordered[:-1] if r.at == accepted.at and r.response != accepted.response]
+        if others:
+            ties.append(ReplyTie(finding_id, accepted, tuple(others)))
+    return sorted(ties, key=lambda tie: (tuple(int(n) for n in re.findall(r"\d+", tie.finding_id)), tie.finding_id))
+
+
+def open_findings(found, comments):
+    """The findings still open once every reply is folded in, sorted."""
+    by_id, result = replies_by_id(found, comments)
     for finding in found:
         if finding.unreadable or finding.finding_id is None:
             result.append(finding)  # threads and unreadable findings stay open

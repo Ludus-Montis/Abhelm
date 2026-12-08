@@ -138,6 +138,11 @@ Scenarios:
 - Given PR #56's step review (fixture), whose rows carry `Fixed in 8199093: …` in a
   `Response` column, then those rows are closed.
 
+Ties (owner, on PR #119): replies to one id at the same time are ordered by comment id,
+so the later-posted reply is accepted. `reply_ties` reports each tie whose replies disagree,
+with the accepted reply and the others; step 5 prints them in its run output. A tie files
+no issue on its own.
+
 Done when: `ci/followups/test_replies.py` goes red to green.
 
 ### Step 3: Reviewer and reply conventions

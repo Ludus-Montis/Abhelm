@@ -37,8 +37,11 @@ keyed on its id plus its `link`, which differs between comments.
 Every reply to a finding id is folded in time order, and the latest decides (Decision
 0057-2). A reply is a row of a `### Replies` table (`| Id | Response |`), timed by its
 comment's `created_at`, or a step-review row's own `Response` cell (PR #56), timed by the
-comment's `updated_at`. Ties fall back to the comment's link and the row's place, so the
-order of `comments` doesn't matter.
+comment's `updated_at`. Replies at the same time are ordered by comment id (GitHub numbers
+comments as they are posted), then the row's place, so the later-posted reply is accepted
+and the order of `comments` doesn't matter. `reply_ties(found, comments)` lists each finding
+whose deciding replies tie and disagree (`ReplyTie`: the accepted reply and the others), so
+the merge job can show both in its run output; a tie files nothing on its own.
 
 | Response starts with | The finding is |
 |---|---|
