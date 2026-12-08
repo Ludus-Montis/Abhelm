@@ -137,6 +137,10 @@ Columns:
 | Sticky comment | The one PR comment a check keeps and edits in place, known by its hidden marker line (e.g. `<!-- mutants -->`, `<!-- gate1-metrics -->`) | `MARKER` (`ci/mutants/`, `xtask/src/metrics.rs`) | n/a | bot comment, status comment | spec 0003 |
 | Advisory | A RustSec security advisory against a crate version in `Cargo.lock`; `cargo-deny` fails on one, and the daily advisory check keeps one `security` issue for them | `Finding`, `findings`, `advisory_id` (`ci/security/`) | n/a | vulnerability report, CVE (for the advisory itself) | `ci/security/README.md` |
 | Verdict label | The one label the Claude review in CI leaves on a PR, `ai-review:approve` or `ai-review:changes`, from its review's last `Verdict:` line | `VERDICT_LABELS`, `verdict_labels` (`ci/review/`) | n/a | review status, AI label | spec 0003 |
+| Nit | A small review finding about the change's own code or docs; left open at merge it becomes a follow-up issue labelled `tech-debt` (Decision 0057-1) | `Nit` (proposed) | n/a | minor, tech debt (that is the label, not the finding) | 0057-1 |
+| Doubt | A concern raised while a step is built about later work or an assumption later work must keep, such as a rubric-judge `doubts` entry; at merge it becomes a follow-up issue labelled `doubt` (Decision 0057-1) | `Doubt`, `doubts` (proposed) | n/a | concern, caveat, risk note | 0057-1 |
+| Follow-up issue | The issue the merge-time job raises for one open nit or doubt: a sub-issue of the PR's triggering issue, with exactly one type label (Decision 0057-1) | `follow_up_issue` (proposed) | n/a | debt ticket, todo issue | 0057-1 |
+| Triggering issue | The issue a PR closes first (`Closes #N`), which the PR's follow-up issues are sub-issues of (Decision 0057-1) | `triggering_issue` (proposed) | n/a | parent ticket, source issue | 0057-1 |
 
 ## Content
 
