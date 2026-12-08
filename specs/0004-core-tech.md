@@ -219,7 +219,8 @@ speed derivation (`docs/design/03`) lands, an actor's repeat action has a fixed 
 Settled while building (owner, Decision 0039-1): the sim cannot depend on `abhelm-api`,
 so the layering is hexagonal. `abhelm-api` is the port (a `Port` trait plus its types,
 depending only on quantities); `abhelm-perception` implements it over the sim (`SimPort`);
-the sim keeps twin truth-side types in `abhelm_sim::sim`. This step also touches
+the sim keeps twin truth-side types in `abhelm_sim::sim` (`sim/contract.rs`, beside `Sim`
+in `sim/mod.rs`, not one `sim.rs`). This step also touches
 `crates/abhelm-sim/src/scheduler/` (a tick-limited pop), `crates/abhelm-perception/`,
 `xtask/src/arch_check.rs` and its tests.
 

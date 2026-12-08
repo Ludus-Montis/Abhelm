@@ -5,99 +5,17 @@
 //! holds. These are the sim's own, truth-side types: the port (`abhelm-api`) has its own,
 //! and the adapter in `abhelm-perception` maps between them (Decision 0039-1).
 
-use std::fmt;
-
-use abhelm_quantities::{Tick, Ticks};
+use abhelm_quantities::Tick;
 use abhelm_storage::{EntityId, NoSuchEntity, World};
 
 use crate::action::{Action, RepeatAction};
-use crate::event_log::{EventLog, TickBeforeLast, WorldEvent};
+use crate::event_log::{EventLog, WorldEvent};
 use crate::resolution::gather;
 use crate::scheduler::{Batch, Scheduler, TickOverflow};
 
-/// A request to the sim, for the controlled character.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Command {
-    /// The controlled character starts `Action`; it needs a decision again when it ends.
-    Act(Action),
-}
+mod contract;
 
-/// When [`Sim::advance`] returns.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum StopCondition {
-    /// When the controlled character needs a decision: at once if it already does.
-    NeedsDecision,
-    /// After this many ticks from the current one, whether or not an actor is ready then.
-    TicksElapsed(Ticks),
-    /// On this tick; at once if the clock is already there or past it.
-    UntilTick(Tick),
-}
-
-/// Why [`Sim::advance`] returned.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum StopReason {
-    /// The controlled character needs a decision.
-    NeedsDecision,
-    /// The `TicksElapsed` span has passed.
-    TicksElapsed,
-    /// The `UntilTick` tick has been reached.
-    TickReached,
-    /// `NeedsDecision` was asked, but no controlled character is in the world to need one.
-    NoControlledCharacter,
-}
-
-/// What one [`Sim::advance`] call did: why it stopped, and when.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Advance {
-    pub reason: StopReason,
-    /// The clock when it stopped.
-    pub tick: Tick,
-}
-
-/// A refused or failed [`Sim::advance`]. Bad input never panics the sim (Decision 0009-3).
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum AdvanceError {
-    /// An `Act` came while the controlled character was busy, or two came at once. Nothing
-    /// changed.
-    NotAwaitingDecision,
-    /// A tick limit or an action's end would pass the last tick (Decision 0106-1).
-    TickOverflow(TickOverflow),
-    /// The event log refused an entry: a batch ran at a tick before the last logged one.
-    TickBeforeLast(TickBeforeLast),
-}
-
-impl From<TickOverflow> for AdvanceError {
-    fn from(overflow: TickOverflow) -> Self {
-        AdvanceError::TickOverflow(overflow)
-    }
-}
-
-impl From<TickBeforeLast> for AdvanceError {
-    fn from(refused: TickBeforeLast) -> Self {
-        AdvanceError::TickBeforeLast(refused)
-    }
-}
-
-impl fmt::Display for AdvanceError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            AdvanceError::NotAwaitingDecision => {
-                write!(
-                    formatter,
-                    "the controlled character is not awaiting a decision"
-                )
-            }
-            AdvanceError::TickOverflow(overflow) => overflow.fmt(formatter),
-            AdvanceError::TickBeforeLast(refused) => write!(
-                formatter,
-                "event at {:?} is before the last logged at {:?}",
-                refused.appended, refused.last
-            ),
-        }
-    }
-}
-
-impl std::error::Error for AdvanceError {}
+pub use contract::{Advance, AdvanceError, Command, StopCondition, StopReason};
 
 /// The world as it is, its clock and its history: one run's whole state, seed included.
 pub struct Sim {

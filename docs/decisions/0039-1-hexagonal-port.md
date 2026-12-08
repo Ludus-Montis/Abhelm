@@ -41,5 +41,8 @@ port type is defined in `abhelm-api`. Pattern: ports and adapters (dependency in
   launcher lives.
 - Each port type has a sim-side twin while the two agree (`Command`, `StopCondition`,
   `StopReason`, `Advance`). The glossary marks these terms as `both`.
+- The port's errors say what a frontend can act on, not how the sim failed: a refused
+  command is `NotAwaitingDecision`, a tick past the last is `PastLastTick`, and a broken sim
+  invariant (an event logged before the last one) is `SimFault`, a bug, never bad input.
 - Supersedes the layering line of spec 0003 step 2 and `docs/design/08` §2's sketch, which
   now point here.
