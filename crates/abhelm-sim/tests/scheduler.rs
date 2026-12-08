@@ -123,3 +123,16 @@ fn a_span_past_the_last_tick_is_refused_and_queues_nothing() {
     );
     assert!(scheduler.next_batch(&world).is_none());
 }
+
+#[test]
+fn a_tick_overflow_says_which_span_passed_the_last_tick_and_from_when() {
+    let refused = TickOverflow {
+        now: Tick(40),
+        ready_in: Ticks(u64::MAX),
+    };
+
+    assert_eq!(
+        refused.to_string(),
+        format!("Ticks({}) after Tick(40) passes the last tick", u64::MAX)
+    );
+}
