@@ -128,3 +128,28 @@ fn schema_rejects_an_unknown_field_as_the_loader_does() {
         "the loader accepts an unknown field"
     );
 }
+
+#[test]
+fn schema_rejects_a_parent_as_the_loader_does() {
+    // Entries compose by reference and inherit nothing (Decision 0078-1).
+    let text = r#"{
+  "creatures": {
+    "dire_wolf": { "parent": "grey_wolf", "description": "A dire wolf.", "wind_up": 0.5, "recovery": 0.7 }
+  }
+}"#;
+    let instance: Value = serde_json::from_str(text).expect("JSON");
+    let validator = jsonschema::validator_for(&committed_schema()).expect("the schema compiles");
+    let errors: Vec<String> = validator
+        .iter_errors(&instance)
+        .map(|error| error.to_string())
+        .collect();
+    assert!(
+        errors.iter().any(|error| error.contains("parent")),
+        "the schema accepts a parent: {errors:?}"
+    );
+    let file = ContentFile {
+        path: PathBuf::from("content/creatures/dire_wolf.json"),
+        text: text.to_owned(),
+    };
+    assert!(load(&[file]).is_err(), "the loader accepts a parent");
+}
