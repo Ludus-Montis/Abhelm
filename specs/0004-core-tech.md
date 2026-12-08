@@ -54,8 +54,10 @@ Decisions 0004-1 to 0004-8 (`docs/decisions/INDEX.md`):
   - Content checks are linear in the content, with trait expansion bounded by cycle
     rejection.
 - **Truth/belief:** everything here is truth-side and lives in `abhelm-storage`,
-  `abhelm-sim` and `abhelm-content`. Only `StopCondition` and `Command` reach
-  `abhelm-api`. `advance` returns perceived output, never `World`.
+  `abhelm-sim` and `abhelm-content`. The port types (`Command`, `StopCondition`,
+  `Advance`) are defined in `abhelm-api`, which depends on no truth crate; perception
+  adapts them to the sim's own (Decision 0039-1). `advance` returns perceived output, never
+  `World`.
 
 ## Steps
 
@@ -213,6 +215,14 @@ conditions: `NeedsDecision`, `TicksElapsed(Ticks)` and `UntilTick(Tick)`. A mini
 speed derivation (`docs/design/03`) lands, an actor's repeat action has a fixed duration.
 `Command` and `StopCondition` live in `abhelm-api`. A `CommandScript` is a list of
 `(Tick, Command)`.
+
+Settled while building (owner, Decision 0039-1): the sim cannot depend on `abhelm-api`,
+so the layering is hexagonal. `abhelm-api` is the port (a `Port` trait plus its types,
+depending only on quantities); `abhelm-perception` implements it over the sim (`SimPort`);
+the sim keeps twin truth-side types in `abhelm_sim::sim` (`sim/contract.rs`, beside `Sim`
+in `sim/mod.rs`, not one `sim.rs`). This step also touches
+`crates/abhelm-sim/src/scheduler/` (a tick-limited pop), `crates/abhelm-perception/`,
+`xtask/src/arch_check.rs` and its tests.
 
 Scenarios:
 - Given a seed and a command script, when the run is replayed from the same initial state,
@@ -402,5 +412,6 @@ the scenario.
 - Step 4: `abhelm_sim::scheduler`: `Scheduler` (`schedule`, `next_batch`, `now`) pops every actor ready at the earliest tick as one `Batch`, skips despawned actors lazily (`World::contains`); `schedule` refuses a span past the last tick with `TickOverflow` (`Tick::checked_add`).
 - Step 8: `abhelm-content` loads `content/` in raw → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), composed by reference with no `parent` (Decision 0078-1), every error collected with its file and JSON path; format in `docs/reference/content-format.md`.
 - Step 5: event log: `abhelm_sim::event_log` (`EventLog`, `LoggedEvent`, `WorldEvent`), append-only with `append` (refuses a tick before the last as `TickBeforeLast`) and `read` by tick range in O(log n); `trybuild` checks no public method edits or removes an entry.
+- Step 6: the entry contract: `abhelm_sim::sim` (`Sim::new(seed)`, `Sim::advance` to a `StopCondition`, `Advance`, `StopReason`), `abhelm_sim::action` (`Action::Wait`, `RepeatAction`), `Scheduler::next_batch_until`; the port in `abhelm-api` (`Port`, `Command`, `CommandScript`, `PerceivedView`) and its adapter `abhelm_perception::sim_port::SimPort`; arch-check layering made hexagonal (Decision 0039-1).
 - Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
 - Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).

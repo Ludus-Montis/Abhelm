@@ -39,6 +39,7 @@ run the task and copy the index it prints.
 | [0009-3](0009-3-lint-policy.md) | Lint policy: unsafe forbidden, clippy pedantic, no panics in the sim | accepted |
 | [0009-4](0009-4-extra-checks.md) | Docs, hygiene, property tests and mutation testing | accepted |
 | [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
+| [0039-1](0039-1-hexagonal-port.md) | The api is the port; perception is its adapter | accepted |
 | [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
 | [0057-2](0057-2-open-findings-and-the-reply-table.md) | Which findings are open at merge, recorded by a reply table | accepted |
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |

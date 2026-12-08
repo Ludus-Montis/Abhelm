@@ -1,9 +1,10 @@
 //! `cargo xtask arch-check [root]`: fails when a workspace crate depends on a workspace
 //! crate outside its allow-list (spec 0003 step 2).
 //!
-//! The allow-lists are data, below: the sim holds truth, perception turns it into belief,
-//! `abhelm-api` is the port, and frontends see only the port (Decision 0002-1,
-//! `docs/design/08-architecture-implications.md`). Every dependency kind counts, dev and
+//! The allow-lists are data, below. The layering is hexagonal (Decision 0039-1): the sim
+//! holds truth; `abhelm-api` is the port, which depends on no truth crate; perception is the
+//! adapter that implements the port over the sim; frontends see only the port (Decision
+//! 0002-1, `docs/design/08-architecture-implications.md`). Every dependency kind counts, dev and
 //! build included: a frontend's tests must not see truth either. External crates are
 //! cargo-deny's concern, except the few confined to one crate below (the storage library
 //! stays behind its facade, Decision 0004-1).
@@ -19,8 +20,11 @@ const ALLOW_LIST: [(&str, &[&str]); 7] = [
     ("abhelm-quantities", &[]),
     ("abhelm-sim", &["abhelm-storage", "abhelm-quantities"]),
     ("abhelm-content", &["abhelm-quantities"]),
-    ("abhelm-perception", &["abhelm-sim"]),
-    ("abhelm-api", &["abhelm-perception", "abhelm-quantities"]),
+    (
+        "abhelm-perception",
+        &["abhelm-sim", "abhelm-api", "abhelm-quantities"],
+    ),
+    ("abhelm-api", &["abhelm-quantities"]),
     ("xtask", &["abhelm-content"]),
 ];
 /// External crates only the named workspace crates may depend on.
