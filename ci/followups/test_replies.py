@@ -126,6 +126,18 @@ class MergedPrTests(unittest.TestCase):
         # Row 4's Response, "No change needed", starts with none of the four words.
         self.assertEqual([(f.finding_id, f.unreadable) for f in open_], [("S1.4", True)])
 
+    def test_pr16_a_reply_to_one_round_leaves_the_other_rounds_row_open(self):
+        comments = [
+            comment(fixture("pr16-step-review-round1.md"), 1),
+            comment(fixture("pr16-step-review-round2.md"), 2),
+        ]
+        found = findings.parse_findings("", comments, [])
+        replied = comments + [comment(reply_table(("S1.1", "Fixed in abc1234")), 3, "2026-01-09T00:00:00Z")]
+        before = set(open_ids(replies.open_findings(found, comments)))
+        after = set(open_ids(replies.open_findings(found, replied)))
+        self.assertIn("S2.1", before & after)
+        self.assertEqual(before - after, {"S1.1"} & before)
+
 
 if __name__ == "__main__":
     unittest.main()

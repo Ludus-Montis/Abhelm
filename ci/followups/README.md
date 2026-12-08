@@ -47,7 +47,9 @@ order of `comments` doesn't matter.
 | anything else | open, as an unreadable finding quoting the reply |
 
 A step-review row whose suggested fix is "None needed" starts closed (as `Kept`); a later
-reply can reopen it. A reply to an id no review has is an unreadable finding. Threads and
+reply can reopen it. A reply to an id no review has is an unreadable finding. A finding whose
+latest reply is unreadable comes back as an unreadable nit with the same id, whatever its
+type was: an unreadable item is always filed as a nit (`findings.unreadable`). Threads and
 unreadable findings are always open.
 
 Tests: `python3 -m unittest discover -s ci/followups -p "test_*.py"`.
