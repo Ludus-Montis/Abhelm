@@ -4,6 +4,8 @@ use abhelm_quantities::Tick;
 use abhelm_sim::event_log::{EventLog, LoggedEvent, TickBeforeLast, WorldEvent};
 use abhelm_sim::resolution::gather_then_apply;
 use abhelm_storage::{EntityId, World};
+use proptest::prelude::*;
+use std::ops::{Bound, RangeBounds};
 
 #[test]
 fn read_from_a_tick_returns_only_events_at_or_after_it() {
@@ -80,4 +82,40 @@ fn an_append_before_the_last_tick_is_refused_and_not_logged() {
         })
     );
     assert_eq!(log.read(..).len(), 1);
+}
+
+/// A tick bound for the range property, drawn from a small window so bounds hit entries.
+fn tick_bound() -> impl Strategy<Value = Bound<Tick>> {
+    prop_oneof![
+        Just(Bound::Unbounded),
+        (0..12_u64).prop_map(|tick| Bound::Included(Tick(tick))),
+        (0..12_u64).prop_map(|tick| Bound::Excluded(Tick(tick))),
+    ]
+}
+
+proptest! {
+    #[test]
+    fn read_returns_exactly_the_entries_in_any_tick_range(
+        mut ticks in prop::collection::vec(0..10_u64, 0..16),
+        start in tick_bound(),
+        end in tick_bound(),
+    ) {
+        ticks.sort_unstable();
+        let mut world = World::new();
+        let mut log = EventLog::new();
+        for &tick in &ticks {
+            let entity = world.spawn();
+            log.append(Tick(tick), WorldEvent::Spawned { entity })
+                .expect("ticks rise");
+        }
+        let range = (start, end);
+        let expected: Vec<LoggedEvent> = log
+            .read(..)
+            .iter()
+            .filter(|entry| range.contains(&entry.tick))
+            .copied()
+            .collect();
+
+        prop_assert_eq!(log.read(range), expected);
+    }
 }
