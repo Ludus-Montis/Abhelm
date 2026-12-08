@@ -15,7 +15,7 @@ short record in [`decisions/`](decisions/INDEX.md). The whole documentation inde
 | [06](design/06-world-quests-and-persistence.md) | World, quests & persistence | Principles decided | Hybrid overworld plus detail maps; sim LOD. Quests as world-state goals; critical knowledge has two or more carriers. |
 | [07](design/07-setting-and-cosmology.md) | Setting & cosmology | Open (lore captured) | The Exodus line, New Gods and Erden recorded. Perception is the setting's theme. Starting-world choice needed before H2 (suggested: Erden). |
 | [08](design/08-architecture-implications.md) | Architecture implications | Core tech decided (Decisions 0004-1 to 0004-8) | A headless deterministic Rust sim. Truth/belief split enforced by crate boundaries. An event log. A swappable frontend. hecs behind a storage facade; parallel gather, ordered apply; 1 ms tick; keyed draws; JSON content with a schema. |
-| [09](design/09-sim-storage-and-content.md) | Sim storage & content | Decided (Decisions 0004-1, 0004-7, 0078-1, 0078-2; granularity open in #18) | Storage options and the limits each accepts; traits are data, state kinds are components; JSON content composed by reference, with traits. |
+| [09](design/09-sim-storage-and-content.md) | Sim storage & content | Decided (Decisions 0004-1, 0004-7, 0078-1, 0078-2, 0088-1 to 0088-3; granularity open in #18) | Storage options and the limits each accepts; traits are data, state kinds are components; JSON content composed by reference, with traits; entries identified by UUID in namespaced packages. |
 
 Raw source material: [`notes/early-notes.md`](notes/early-notes.md).
 
