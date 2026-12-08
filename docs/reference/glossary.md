@@ -53,9 +53,9 @@ Columns:
 |---|---|---|---|---|---|
 | Fact | One unit of belief: a subject, an aspect and a depth, with clarity, evidence and trust | `Fact` (proposed) | belief | memory, info, data | 02 |
 | Subject | What a fact is about; sits in a taxonomy (`Beast → Canine → Wolf → Grey wolf`) | `Subject`, `SubjectId` (proposed) | both | topic, entity type | 02 |
-| Name | What a subject is called by someone; a fact like any other, held apart from recognition and description. A subject can have many | `Name` (proposed) | belief | label, title, alias | 02 |
+| Name | What a subject is called, and by whom (a given name, a nickname, a regional or cultural name); a fact like any other, held apart from recognition and description. A subject can have many | `Name` (proposed) | belief | label, title, alias | 02 |
 | True name | The one hidden name of an instance, generated per world; can be learned and used | `TrueName` (proposed) | both | secret name, real name | 02 |
-| Identity link | A fact that two subjects the character holds are the same thing ("the wolf with the torn ear is Wolvar") | `IdentityLink` (proposed) | belief | merge, alias | 02 |
+| Identity link | A fact that two subjects the character holds are the same thing ("the wolf with the torn ear is Wolvar"); told, inferred, or asserted by the player as a hypothesis | `IdentityLink` (proposed) | belief | merge, alias | 02 |
 | Aspect | One facet of a subject, defined per subject type (Recognition, Behaviour, Anatomy…) | `Aspect` (proposed) | belief | category, field | 02 |
 | Depth | How far into an aspect the character knows (about 0–4) | `Depth` (proposed) | belief | level, rank (rank is a stat term) | 02 |
 | Clarity | How well a fact is still held, 0–1, decaying on a forgetting curve | `Clarity` (proposed) | belief | strength, freshness | 02 |

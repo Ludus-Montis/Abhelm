@@ -128,9 +128,16 @@ traded like any other. Knowing a name, recognising the thing on sight, and knowi
 what it is like are **separate facts that can each be held without the others**.
 
 **Two kinds of name:**
-- **Known-by names**: what something is called, by someone. A subject can have
-  many: "wolf", the Uun word for wolf, a hunter's nickname for the old pack leader,
-  "Wolvar". Each is held with its own evidence and trust, and can be wrong.
+- **Known-by names**: what something is called, and **by whom**. A subject can have
+  many, and each is held with its own evidence and trust, and can be wrong:
+  - **Given names.** An individual's name works the same for a beast as for a
+    person: knowing a wolf is "Wolvar" is like knowing a man is "Stark".
+  - **Nicknames and epithets.** "Old Torn-Ear", "the Butcher of the Mill".
+  - **Regional names.** Different regions, cultures and settlements call the same
+    thing by different names: the Uun word for wolf, or what one village calls the
+    beast that the next village calls Wolvar. A name records **who uses it**, so
+    using the local name is itself a sign of local knowledge, and asking with the
+    wrong one may get a blank look or a referral ("in Xyz they'd know it as…").
 - **True name**: one per instance (and, for kinds, possibly one per kind),
   **generated per world** and otherwise unknown. It can be learned (a sage, an old
   text, a hard-won insight) and then **used**. What using it does is open (see the
@@ -156,6 +163,14 @@ the wolf you saw) become one only when you learn a link between them: "the wolf 
 the torn ear *is* Wolvar". The link is a fact with evidence and trust like any other.
 It can be **wrong** (you killed the wrong wolf), and it can **fade**. Until linked,
 the character simply treats them as two things, and so does the view.
+
+**The player can link facts themselves.** Links don't only come from being told. The
+player can put together what the character holds (a description of a beast with no
+name, and a name with no description) and assert "these are the same". A
+player-made link enters as a **hypothesis**, like an insight: untested and neutral in
+colour until something confirms or breaks it (seeing the torn ear, someone reacting
+to the name, the beast answering to it). The same works for regional names: linking
+"the Uun word" to "wolf" is a hypothesis until confirmed.
 
 **What names unlock:**
 - **Dialogue.** A name is a keyword topic, so knowing only a name still lets you ask
