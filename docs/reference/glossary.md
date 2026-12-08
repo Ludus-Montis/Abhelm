@@ -171,10 +171,13 @@ Columns:
 | Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
 | Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
 | Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
-| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
-| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers` (proposed) | truth | grants, implies | 0004-7 |
+| Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `RawTrait`, `CheckedTrait`, `TraitId`, `traits` section | truth | perk, feat, tag | 0004-7 |
+| Confers | What a trait grants when held: other traits with levels, and modifiers | `confers`, a `TraitSet` (traits only so far; modifiers wait for #67) | truth | grants, implies | 0004-7 |
+| Trait level | How strongly a trait is held (`fire_affinity 2`); where a trait arrives twice, the higher wins | `TraitLevel` | truth | rank, tier (rank is a stat term) | 0004-7 |
+| Trait registry | Every checked trait by id; built by a load, so its conferrals resolve and are acyclic | `TraitRegistry` (`CheckedContent::traits`) | truth | trait table, catalogue | 0004-7 |
+| Trait conferral cycle | A chain of conferrals that leads back to its start; a load error | `ContentErrorKind::TraitCycle` | n/a | loop | 0004-7 |
 | Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
-| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
+| Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (levels now; the listed/conferred-by trace comes with `explain`) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
 | Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema of a content file: the valid authored shape, generated from the annotated raw content types | `schema/content-file.schema.json`, `schema::content_file_schema`, `cargo xtask schema` | n/a | | 0004-7, 0105-1 |

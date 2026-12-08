@@ -1,0 +1,1 @@
+A conferral cycle runs across entries: the schema checks one value at a time, not the graph of references between them.
