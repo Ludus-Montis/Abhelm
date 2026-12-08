@@ -47,7 +47,8 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Tick | The sim's atomic unit of time: 1 ms (Decision 0004-3). `Tick` is an instant, `Ticks` a span | `Tick`, `Ticks`, `TICK_LENGTH` (`abhelm-quantities`) | truth | turn, frame, step (step is a clock mode) | 03 |
-| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` (proposed) | truth | turn manager, game loop | 03, 08 |
+| Scheduler | Priority queue keyed by the tick each actor is next ready | `Scheduler` in `abhelm_sim::scheduler` | truth | turn manager, game loop | 03, 08 |
+| Batch | Every actor ready at one tick, popped together by the scheduler and resolved by one gather/apply; a set, its order means nothing | `Batch` (`tick`, `actors`), `Scheduler::next_batch` | truth | turn, group, wave | 03, 0004-2 |
 | Action | Something an actor does over time | `Action` (proposed) | both | move (a move is one kind of action) | 03 |
 | Wind-up | The phase before an action takes effect; can be read and interrupted | `WindUp` / `wind_up` (proposed) | both | startup, cast time | 03 |
 | Resolve | The instant an action takes effect | `Resolve` (proposed) | truth | hit, apply | 03 |
