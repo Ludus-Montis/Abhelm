@@ -141,6 +141,10 @@ Columns:
 | Doubt | A concern raised while a step is built about later work or an assumption later work must keep, such as a rubric-judge `doubts` entry; at merge it becomes a follow-up issue labelled `doubt` (Decision 0057-1) | `Doubt`, `doubts` (proposed) | n/a | concern, caveat, risk note | 0057-1 |
 | Follow-up issue | The issue the merge-time job raises for one open nit or doubt: a sub-issue of the PR's triggering issue, with exactly one type label (Decision 0057-1) | `follow_up_issue` (proposed) | n/a | debt ticket, todo issue | 0057-1 |
 | Triggering issue | The issue a PR closes first (`Closes #N`), which the PR's follow-up issues are sub-issues of (Decision 0057-1) | `triggering_issue` (proposed) | n/a | parent ticket, source issue | 0057-1 |
+| Review finding | One item a review raised on a PR: a step-review table row, a Claude review `### Findings` bullet, an unresolved review thread or a rubric-judge doubt; it is a nit or a doubt (Decision 0057-2) | `Finding`, `parse_findings` (proposed, `ci/followups/`) | n/a | comment, issue (for the finding itself) | 0057-2 |
+| Finding id | A review finding's id, taken from its place in its review: `S<round>.<n>` (step review), `C<n>` (Claude review), `D<n>` (rubric-judge doubt) (Decision 0057-2) | `finding_id` (proposed) | n/a | finding number, ref | 0057-2 |
+| Reply table | The implementing session's `### Replies` PR comment, `\| Id \| Response \|`, whose Response starts `Fixed in`, `Kept:`, `Recorded in` or `Later:` (Decision 0057-2) | `REPLIES_HEADING`, `open_findings` (proposed) | n/a | answers, response comment | 0057-2 |
+| Open finding | A review finding with no closing reply when its PR merges (no reply, `Later:`, or unreadable); it becomes a follow-up issue (Decision 0057-2) | `open_findings` (proposed) | n/a | unresolved nit, leftover | 0057-2 |
 
 ## Content
 
