@@ -246,10 +246,11 @@ Alternatives considered: the library's serializer (ties saves to hecs); binary p
 **Priority:** P0
 **Commit type:** feat
 
-`Snapshot { save_version, seed, tick, components, event_log }` is serialised to JSON. It
-covers components by kind, through a registry in `abhelm-storage`, and the scheduler queue.
-`Sim::from_snapshot` refuses a different `save_version`. `digest(&Snapshot) -> u64` hashes
-canonical bytes.
+`Snapshot { save_version, seed, tick, controlled, awaiting_decision, entities, components,
+scheduler_queue, event_log }` is serialised to JSON. It covers components by kind, through a
+registry in `abhelm-storage`, and the scheduler queue. `Sim::from_snapshot` refuses a
+different `save_version`. `digest(&Snapshot) -> Result<u64, SnapshotError>` hashes canonical
+bytes (serialising can't be unwrapped, Decision 0009-3).
 
 Scenarios:
 - Given a sim advanced 1000 ticks, when snapshotted, restored and advanced 1000 more, then

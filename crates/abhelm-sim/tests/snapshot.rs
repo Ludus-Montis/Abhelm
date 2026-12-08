@@ -95,3 +95,24 @@ fn a_known_small_state_digests_to_the_pinned_constant() {
     let snapshot = Sim::new(7).snapshot().unwrap();
     assert_eq!(digest(&snapshot).unwrap(), NEW_SIM_DIGEST);
 }
+
+#[test]
+fn a_snapshot_queuing_an_actor_before_its_clock_is_refused() {
+    let mut sim = busy_sim();
+    advance(&mut sim, first_command(), 100);
+    let mut snapshot = sim.snapshot().unwrap();
+    snapshot.scheduler_queue[0].tick = snapshot.tick.checked_sub(1).unwrap();
+
+    let refused = Sim::from_snapshot(snapshot);
+    assert!(
+        matches!(
+            refused,
+            Err(SnapshotError::QueuedBeforeTick {
+                queued: 99,
+                tick: 100
+            })
+        ),
+        "{:?}",
+        refused.err()
+    );
+}
