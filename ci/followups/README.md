@@ -71,7 +71,8 @@ each with `number` and `milestone`); the first closing issue is the triggering i
 
 The follow-up marker is `<!-- review-followup: pr <P> <nit|doubt> <item> -->`. The item is
 the finding id, a thread's URL fragment (`discussion_r…`), or for an unreadable finding its
-id or source plus a digest of its raw text. `existing_markers` holds the text inside such
+id or source plus a digest of its raw text. Findings that would share a marker get `-2`,
+`-3`, … in sorted order, so none is dropped and a rerun gives each the same marker. `existing_markers` holds the text inside such
 lines; a finding whose marker is in it is not planned again. The plan is the same whatever
 the order of the findings.
 

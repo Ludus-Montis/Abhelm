@@ -100,6 +100,15 @@ class PlanFollowUps(unittest.TestCase):
         self.assertEqual(len({p.marker for p in first}), 2)
         self.assertEqual(first, again)
 
+    def test_findings_sharing_a_marker_each_get_their_own(self):
+        bad = findings.unreadable(replies.REPLY, "| S9.9 | Done |", COMMENT_URL, "S9.9")
+        planned = plan.plan_follow_ups(pull_request(), [bad, bad, bad], set())
+        markers = [p.marker for p in planned]
+        self.assertEqual(len(set(markers)), 3)
+        self.assertEqual(markers, sorted(markers))
+        again = plan.plan_follow_ups(pull_request(), [bad, bad, bad], {markers[0]})
+        self.assertEqual([p.marker for p in again], markers[1:])
+
     def test_thread_is_known_by_its_thread_id(self):
         [planned] = plan.plan_follow_ups(pull_request(issue(34)), [THREAD], set())
         self.assertEqual(planned.marker, "pr 61 nit discussion_r7")

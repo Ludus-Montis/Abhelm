@@ -11,7 +11,9 @@ plans before it applies.
 - Each follow-up issue carries the follow-up marker `<!-- review-followup: pr <P> <nit|doubt>
   <item> -->`; `existing_markers` holds the text inside such lines (`pr 61 nit S1.1`). The item
   is the finding id, a thread's id (its URL fragment), or, for an unreadable finding, its id
-  or source plus a digest of its raw text, so a rerun gives the same marker.
+  or source plus a digest of its raw text, so a rerun gives the same marker. Findings that
+  would share a marker get `-2`, `-3`, … in sorted order, so none is dropped and a rerun
+  still gives each the same marker.
 """
 
 import hashlib
@@ -131,10 +133,12 @@ def plan_follow_ups(pr, found, existing_markers):
     trigger = triggering_issue(pr)
     parent = trigger["number"] if trigger else None
     milestone = (trigger.get("milestone") or {}).get("number") if trigger else None
-    planned = {}
+    planned, seen = {}, {}
     for finding in sorted(found, key=replies.order):  # the same plan whatever the input order
-        marker = follow_up_marker(pr, finding)
-        if marker in existing_markers or marker in planned:
+        base = follow_up_marker(pr, finding)
+        seen[base] = seen.get(base, 0) + 1
+        marker = base if seen[base] == 1 else f"{base}-{seen[base]}"  # never drop a finding
+        if marker in existing_markers:
             continue
         planned[marker] = FollowUpIssue(
             marker,
