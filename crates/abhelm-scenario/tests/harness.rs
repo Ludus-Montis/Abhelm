@@ -8,42 +8,63 @@
 
 use std::path::{Path, PathBuf};
 
-use abhelm_quantities::Tick;
 use abhelm_scenario::{Scenario, run};
 
-/// A scenario file under the repository's `scenarios/`.
-fn scenario(name: &str) -> Scenario {
-    let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../scenarios")
-        .join(name);
-    Scenario::load(&path).expect("the scenario loads")
+/// Every scenario under the repository's `scenarios/`, with its file name.
+fn scenarios() -> Vec<(String, Scenario)> {
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios");
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(directory)
+        .expect("scenarios/ is read")
+        .map(|entry| entry.expect("an entry").path())
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "json")
+        })
+        .collect();
+    paths.sort();
+    assert!(!paths.is_empty(), "scenarios/ holds a scenario");
+    paths
+        .into_iter()
+        .map(|path| {
+            let name = path
+                .file_name()
+                .expect("a name")
+                .to_string_lossy()
+                .into_owned();
+            (name, Scenario::load(&path).expect("the scenario loads"))
+        })
+        .collect()
 }
 
 #[test]
 fn a_scenario_run_twice_gives_equal_digests() {
-    let scenario = scenario("two-waiting-actors.json");
-    let first = run(&scenario).expect("the first run");
-    let second = run(&scenario).expect("the second run");
-    assert_eq!(first.digest, second.digest);
-    assert!(
-        !first.snapshot.event_log.is_empty(),
-        "the run resolved actions"
-    );
+    for (name, scenario) in scenarios() {
+        let first = run(&scenario).expect("the first run");
+        let second = run(&scenario).expect("the second run");
+        assert_eq!(first.digest, second.digest, "{name}");
+        assert!(
+            !first.snapshot.event_log.is_empty(),
+            "{name} resolved actions"
+        );
+    }
 }
 
 #[test]
 fn reversing_creation_order_changes_no_actors_resolutions() {
-    let scenario = scenario("two-waiting-actors.json");
-    let forward = run(&scenario).expect("the run in file order");
-    let mut reversed = run(&scenario.with_actors_reversed()).expect("the reversed run");
-    reversed.resolutions_by_actor.reverse();
-    assert_eq!(forward.resolutions_by_actor, reversed.resolutions_by_actor);
-    assert_eq!(
-        forward
-            .resolutions_by_actor
-            .first()
-            .and_then(|ticks| ticks.first()),
-        Some(&Tick(1200)),
-        "the first actor resolves every 1.2 s"
-    );
+    for (name, scenario) in scenarios() {
+        let forward = run(&scenario).expect("the run in file order");
+        let mut reversed = run(&scenario.with_actors_reversed()).expect("the reversed run");
+        reversed.resolutions_by_actor.reverse();
+        assert_eq!(
+            forward.resolutions_by_actor, reversed.resolutions_by_actor,
+            "{name}"
+        );
+        assert!(
+            forward
+                .resolutions_by_actor
+                .iter()
+                .all(|ticks| !ticks.is_empty()),
+            "{name}: every actor resolved"
+        );
+    }
 }

@@ -214,6 +214,14 @@ Scenarios:
   test fails and shows the diff.
 - Given a symmetric scenario with creation order swapped, then outcomes agree.
 
+Settled while building (owner, Decision 0026-1): the launcher is its own crate,
+`crates/abhelm-scenario` (the composition root); `xtask arch-check` lets only a frontend
+binary's root file name it. The scenario format is interim JSON
+`{ seed, actors: [{ wait }], script: [{ tick, command }], last_tick }`. The harness tests
+live in `crates/abhelm-scenario/tests/` (the workspace root has no package for a
+top-level `tests/`). This step also touches `xtask/src/arch_check.rs`, `xtask/src/main.rs`
+and their tests, and `Cargo.toml`.
+
 ### Step 7: Glyph capture and showcase
 **Needs:** step 6
 **Touches:** `frontends/abhelm-glyph/`, `ci/showcase/`, `.github/workflows/showcase-capture.yml`
@@ -343,6 +351,7 @@ Scenarios:
 - Step 2: architecture gates: `xtask arch-check`, `size-check`, `api-units`; strict lint tables in sim, perception and api (#46).
 - Step 3: Gate 1 metrics: `xtask metrics`, `metrics-comment` and `metrics.yml` (coverage, sticky comment, `main` baseline artifact).
 - Step 4: PR lint, Decisions and docs checks: `xtask pr-lint`, `decisions`, `docs`, `glossary` (advisory); `pr-lint.yml`, `docs.yml`; generated `INDEX.md`.
+- Step 6: headless runner and run harness: the launcher `abhelm-scenario` (`Scenario`, `run`, `RunRecord`), `abhelm-headless <scenario> [out]` writing `snapshot.json`, `event-log.json`, `digest.txt`; golden runs (`insta`), the determinism digest and the swapped-order trial in `crates/abhelm-scenario/tests/`; arch-check's launcher role (Decision 0026-1).
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
 - Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
 - Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).
