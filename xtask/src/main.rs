@@ -118,6 +118,10 @@ fn run_arch_check(root: &Path) -> ExitCode {
                     allowed.join(", ")
                 }
             ),
+            arch_check::Violation::Confined { from, to, owners } => format!(
+                "{from} -> {to} is not allowed (only {} may depend on {to})",
+                owners.join(", ")
+            ),
             arch_check::Violation::Unlisted { name } => {
                 format!("{name} has no allow-list: add it to xtask/src/arch_check.rs")
             }

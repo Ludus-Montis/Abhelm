@@ -26,15 +26,16 @@ Columns:
 | Command | A request from a frontend to the sim (move, attack, craft, ask…) | `Command` (proposed) | n/a | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
-| RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` (proposed) | truth | rng, random | 08, 0004-6 |
-| Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` (proposed) | truth | roll, rand | 0004-6 |
+| RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
+| Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
 | Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
 | Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
-| World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` (proposed) | truth | registry, store, ECS | 0004-1 |
-| Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` (proposed) | truth | handle, key, index | 0004-1 |
-| Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound (proposed) | truth | property, attribute (traits are data, not components) | 0004-1 |
-| Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (proposed) | truth | action request, delta | 0004-2 |
-| Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `apply` in `resolution` (proposed) | truth | update, tick (a tick is time) | 0004-2 |
+| World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` | truth | registry, store, ECS | 0004-1 |
+| Entity id | Names an entity; never ranks it (no `Ord`) | `EntityId` | truth | handle, key, index | 0004-1 |
+| Component | One kind of state an entity may hold (a body, an inventory, a mind); gained and lost at runtime | `Component` bound; `ComponentRef` (a borrow from `World::get`) | truth | property, attribute (traits are data, not components) | 0004-1 |
+| Intent | What a rule's gather phase proposes for one entity, before apply resolves it | `Intent` (the type parameter of `resolution::gather`; each rule names its own, e.g. `Move`) | truth | action request, delta | 0004-2 |
+| Gather, apply | The two phases of resolution: pure (parallel) gather of intents from one state, then serial apply by rule | `gather`, `gather_then_apply` in `resolution`; a rule's `apply` closure | truth | update, tick (a tick is time) | 0004-2 |
+| Actor | An entity that takes actions on the clock; a resolution batch is a set of actors | `actor`, `actors` | truth | agent, unit, mover | 03, 0004-2 |
 | Stop condition | When `advance` returns: a decision needed, ticks elapsed, a tick reached, an auto-pause | `StopCondition` (proposed) | n/a | breakpoint | 0004-5 |
 | Command script | A run's commands as `(Tick, Command)` pairs | `CommandScript` (proposed) | n/a | input log, macro | 0004-5 |
 | Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` (proposed) | truth | log line | 0004-8 |
@@ -151,6 +152,13 @@ Columns:
 | Override | A package's whole replacement of a dependency's entry, written in its `overrides` section by entry id; keeps the target's entry id and key | `overrides` section, `Override` (proposed) | n/a | patch, shadow, replace (as nouns) | 0088-2 |
 | Shadowed definition | A definition of an entry that an override replaced; listed by `explain` | (in `Provenance`, proposed) | n/a | hidden, overwritten | 0088-2 |
 | Display name | An entry's truth-side name in a locale file (`base:grey_wolf.name`); never what a character perceives a thing as | `DisplayNames` (proposed), `content/<ns>/locale/<lang>.json` | truth | label, title; perceived name (belief, #79) | 0088-3 |
+| Content file | One JSON file under `content/`: a section per kind of entry, each mapping ids to entries | `ContentFile` | n/a | asset, data file | 0004-7 |
+| Raw content | Content as deserialised, before references are resolved and fields checked | `RawContent`, `RawCreature` (`raw`) | n/a | unparsed data | 0004-7 |
+| Sourced entry | A content entry together with the file it is defined in | `Sourced<T>` | n/a | located, tagged | 0004-7 |
+| Content error | One load error with its file and JSON path; a load collects them all | `ContentError`, `ContentErrorKind`, `ContentErrors` | n/a | validation failure | 0004-7 |
+| JSON path | Where in a content file something is, as `$.creatures.grey_wolf.wind_up` | `JsonPath` | n/a | pointer, location | 0004-7 |
+| Dangling reference | A reference to an entry id that doesn't exist; a load error | `ContentErrorKind::DanglingReference` | n/a | broken link | 0004-7 |
+| Creature | A content entry for a kind of living thing (`grey_wolf`), keyed by id in `creatures` | `RawCreature`, `CheckedCreature`, `CreatureId` | truth | monster, mob, unit | 0004-7 |
 | Reference | A content entry naming another entry by id (a trait, later a body plan); content composes by reference and inherits nothing | `*Id` types (proposed) | n/a | template, parent, inheritance, prototype | 0078-1 |
 | Provenance | Where a checked value came from: its file and JSON path, or the trait that conferred it | `Provenance` (proposed), `cargo xtask content explain` | n/a | origin, lineage, source map | 0078-1 |
 | Trait | A data-defined quality with a level (fiendish, fire affinity 2); may confer other traits and modifiers | `Trait`, `TraitId` (proposed) | truth | perk, feat, tag | 0004-7 |
@@ -158,7 +166,7 @@ Columns:
 | Listed traits | The traits a holder's entry names, with levels; kept as authored, and expanded at spawn and on every gain or loss | `traits` field (proposed) | truth | base traits, innate traits | 0078-2 |
 | Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
-| Checked content | Content after references are resolved and checked; the only form the sim receives | `Checked*` types (proposed) | truth | validated data | 0004-7 |
+| Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
 | Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
 
 ## Units (Decision 0009-2)
