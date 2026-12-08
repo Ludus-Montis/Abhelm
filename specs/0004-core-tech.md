@@ -317,25 +317,46 @@ Done when: `crates/abhelm-content/tests/trait_expansion.rs` goes red to green.
 
 ### Step 10: Generated content schema
 **Needs:** step 8
-**Touches:** `xtask/src/schema.rs`, `xtask/tests/schema.rs`, `content/schema/`, `.github/workflows/ci.yml`
-**Pattern:** *Single source of truth with generated artefacts:* the JSON Schema is
-generated from the Rust content types (`schemars`), and CI fails when the committed copy
-is stale. Alternatives considered: a hand-written schema (drifts); no schema (no editor
-or designer support). Decision 0004-7.
+**Touches:** `crates/abhelm-content/src/raw.rs`, `crates/abhelm-content/src/schema.rs`, `xtask/src/schema.rs`, `xtask/tests/schema.rs`, `xtask/tests/fixtures/schema/`, `xtask/Cargo.toml`, `schema/`, `.vscode/settings.json`, `content/`, `.github/workflows/ci.yml`, `docs/reference/content-format.md`
+**Pattern:** *Single source of truth with generated artefacts, held by an agreement test:*
+the JSON Schema is generated from the annotated raw content types (`schemars`), CI fails
+when the committed copy is stale, and a test asserts the schema and the loader give the
+same verdict on every fixture. Alternatives considered: a hand-written schema (drifts);
+separate authored-shape types (a second definition); post-processing the generated JSON (a
+hidden second source); no schema (no editor or designer support). Decisions 0004-7,
+0105-1 to 0105-3.
 **Priority:** P1
 **Commit type:** feat
 **Land again:** PR #69 built this, but merged into PR #65's branch, which closed.
 Cherry-pick `01e94621383b191a1fc23b61aea8a13b0d059969` (on branch
 `feature/staged-content-loading`) onto step 8.
+**Amended by #105:** PR #101 builds this step; it takes on the valid shape, the names and
+the location below before it merges.
 
-`cargo xtask schema` writes `content/schema/*.schema.json`. `cargo xtask schema --check`
-fails on a difference. Content files reference their schema (`$schema`).
+`cargo xtask schema` writes `schema/content-file.schema.json` at the repository root.
+`cargo xtask schema --check` fails on a difference. The schema describes the valid authored
+shape (Decision 0105-1): generator settings drop `null` from `Option`,
+`#[schemars(required)]` marks each field the checked stage requires, `extend` adds
+`exclusiveMinimum: 0` to durations, and one transform removes non-standard `format`
+values. Raw types are renamed to glossary terms (`Creature`, Decision 0105-2). A committed
+`.vscode/settings.json` maps the schema to `content/**/*.json` (Decision 0105-3); content
+files drop `$schema`, which stays allowed and ignored.
 
 Scenarios:
 - Given a new field on a content type and no regenerated schema, when `schema --check`
   runs, then it fails and names the file.
 - Given the committed content files, when validated against the generated schema, then all
   pass.
+- Given each fixture in `fixtures/schema/valid/` and `invalid/`, then the schema and the
+  loader give the same verdict; given each fixture in `loader-only/`, then the schema
+  accepts it and the loader rejects it, and the fixture names why the schema can't.
+- Given every field of every entry in the valid fixtures, when it is removed, and when it is
+  set to `null`, then the schema and the loader give the same verdict (`{"creatures":
+  {"x": {}}}` and `"wind_up": null` are rejected by both).
+- Given a `wind_up` of `0`, then both reject it; given one that rounds to zero ticks, then
+  only the loader does (a `loader-only` fixture).
+- Given the generated schema, then no `$defs` name or `title` starts with `Raw`, each is a
+  glossary term, and no `format` is `double`.
 - Given a content file with an unknown field, then schema validation rejects it, as the
   loader does.
 

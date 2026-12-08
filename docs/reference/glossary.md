@@ -173,7 +173,10 @@ Columns:
 | Expanded traits | The closure of a holder's listed traits through the registry, each traced to listed or conferred-by | `TraitRegistry::expand` (proposed) | truth | effective traits, all traits | 0078-2 |
 | Holder | Whatever holds a trait: a creature, one of its parts, or an item | `TraitHolder` (proposed) | truth | owner, bearer, carrier | 0078-2 |
 | Checked content | Content after references are resolved and checked; the only form the sim receives | `CheckedContent`, `Checked*` types | truth | validated data | 0004-7 |
-| Content schema | The JSON Schema generated from the content types | `content/schema/` | n/a | | 0004-7 |
+| Content schema | The JSON Schema of a content file: the valid authored shape, generated from the annotated raw content types | `schema/content-file.schema.json`, `cargo xtask schema` | n/a | | 0004-7, 0105-1 |
+| Package schema | The JSON Schema of a package manifest (`package.json`) | `schema/package.schema.json` (proposed) | n/a | | 0105-3 |
+| Locale schema | The JSON Schema of a locale file (`locale/<lang>.json`) | `schema/locale.schema.json` (proposed) | n/a | | 0105-3 |
+| Schema agreement | The check that a schema and the loader give the same verdict on every fixture, and on every field removed or set to null | `xtask/tests/schema.rs` | n/a | raw schema test | 0105-1 |
 
 ## Units (Decision 0009-2)
 
