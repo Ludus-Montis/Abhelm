@@ -310,6 +310,7 @@ Cherry-pick `4ba629a3ffe176a2d7d09ebe367556d235f61af7` (on branch
 may be gained or lost.
 
 A `Trait` has an id, a description, and `confers` (trait ids with levels, plus modifiers).
+Modifiers wait for #67 (Decision 0078-2); this step builds conferral only.
 Expansion takes a set of `(TraitId, level)` and returns the closure. Where the same trait
 arrives twice, the higher level wins, which is order-independent. Cycles are a load error.
 Entities can gain or lose traits at runtime by re-expanding.
@@ -412,4 +413,5 @@ the scenario.
 - Step 8: `abhelm-content` loads `content/` in raw → checked stages (`load`, `ContentFile`, `CheckedContent`, `CheckedCreature`), composed by reference with no `parent` (Decision 0078-1), every error collected with its file and JSON path; format in `docs/reference/content-format.md`.
 - Step 5: event log: `abhelm_sim::event_log` (`EventLog`, `LoggedEvent`, `WorldEvent`), append-only with `append` (refuses a tick before the last as `TickBeforeLast`) and `read` by tick range in O(log n); `trybuild` checks no public method edits or removes an entry.
 - Step 6: the entry contract: `abhelm_sim::sim` (`Sim::new(seed)`, `Sim::advance` to a `StopCondition`, `Advance`, `StopReason`), `abhelm_sim::action` (`Action::Wait`, `RepeatAction`), `Scheduler::next_batch_until`; the port in `abhelm-api` (`Port`, `Command`, `CommandScript`, `PerceivedView`) and its adapter `abhelm_perception::sim_port::SimPort`; arch-check layering made hexagonal (Decision 0039-1).
+- Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
 - Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).

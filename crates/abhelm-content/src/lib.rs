@@ -2,7 +2,8 @@
 //!
 //! Loading is staged, and the sim sees only the last stage:
 //! 1. **raw** ([`raw`]): each file deserialised, strictly (`deny_unknown_fields`);
-//! 2. **checked** ([`checked`]): every required field present, seconds converted to ticks.
+//! 2. **checked** ([`checked`]): every required field present, seconds converted to ticks,
+//!    trait conferrals resolved and acyclic ([`traits`]).
 //!
 //! Entries compose by reference and inherit nothing: there is no `parent` and no template
 //! (Decision 0078-1). Every stage collects its errors, each with its file and JSON path,
@@ -14,11 +15,13 @@ mod error;
 mod file;
 pub mod raw;
 pub mod schema;
+pub mod traits;
 
 pub use checked::{CheckedContent, CheckedCreature};
 pub use error::{ContentError, ContentErrorKind, ContentErrors, JsonPath};
 pub use file::ContentFile;
 pub use raw::CreatureId;
+pub use traits::{CheckedTrait, TraitId, TraitLevel, TraitRegistry, UnregisteredTrait};
 
 /// Loads `files` through every stage into [`CheckedContent`].
 ///
@@ -27,7 +30,8 @@ pub use raw::CreatureId;
 pub fn load(files: &[ContentFile]) -> Result<CheckedContent, ContentErrors> {
     let mut errors = Vec::new();
     let raw = raw::parse(files, &mut errors);
-    let checked = checked::check(raw.creatures, &mut errors);
+    let mut checked = checked::check(raw.creatures, &mut errors);
+    checked.traits = traits::check(&raw.traits, &mut errors);
     if errors.is_empty() {
         return Ok(checked);
     }

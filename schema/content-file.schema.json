@@ -25,6 +25,32 @@
         "recovery"
       ],
       "type": "object"
+    },
+    "Trait": {
+      "additionalProperties": false,
+      "description": "A data-defined quality with a level, keyed by id in `traits`.",
+      "properties": {
+        "confers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TraitLevel"
+          },
+          "description": "The traits held by whatever holds this one, each at its level. A set: an id given\ntwice is a load error.",
+          "type": "object"
+        },
+        "description": {
+          "description": "A line describing the trait.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
+    "TraitLevel": {
+      "description": "How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two\nlevels, the higher wins.",
+      "minimum": 0,
+      "type": "integer"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -41,6 +67,13 @@
         "$ref": "#/$defs/Creature"
       },
       "description": "The creature entries, by id.",
+      "type": "object"
+    },
+    "traits": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Trait"
+      },
+      "description": "The trait entries, by id.",
       "type": "object"
     }
   },

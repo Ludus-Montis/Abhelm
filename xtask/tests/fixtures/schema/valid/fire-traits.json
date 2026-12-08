@@ -1,0 +1,10 @@
+{
+  "traits": {
+    "fiendish": {
+      "description": "Touched by a fiend.",
+      "confers": { "fire_affinity": 2, "fire_natural_attacks": 1 }
+    },
+    "fire_affinity": { "description": "At home in fire." },
+    "fire_natural_attacks": { "description": "Bites and claws that burn." }
+  }
+}
