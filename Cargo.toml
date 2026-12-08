@@ -18,7 +18,6 @@ abhelm-sim = { path = "crates/abhelm-sim" }
 abhelm-storage = { path = "crates/abhelm-storage" }
 # The storage library: only `abhelm-storage` may name it (Decision 0004-1, arch-check).
 hecs = "0.11"
-proptest = "1"
 rayon = "1"
 
 # Lint policy: Decision 0009-3. Every crate inherits this with `[lints] workspace = true`.

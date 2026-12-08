@@ -1,5 +1,6 @@
 //! The headless, deterministic simulation: the world as it is (truth).
 //!
-//! The core tech is spec 0004. Sim code follows `docs/process/sim-rules.md`.
+//! Built by spec 0004 (core tech). Sim code follows `docs/process/sim-rules.md`.
 
+pub mod random;
 pub mod resolution;

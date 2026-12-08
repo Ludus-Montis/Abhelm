@@ -26,8 +26,8 @@ Columns:
 | Command | A request from a frontend to the sim (move, attack, craft, ask…) | `Command` (proposed) | n/a | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
-| RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` (proposed) | truth | rng, random | 08, 0004-6 |
-| Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` (proposed) | truth | roll, rand | 0004-6 |
+| RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
+| Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
 | Event log | Append-only record of meaningful world events | `EventLog`, `WorldEvent` (proposed) | truth | history list, journal (journal is the character's) | 08 |
 | Snapshot | A serialised copy of the whole world state, versioned; JSON through our own serde types | `Snapshot`, `save_version` (proposed) | truth | save state, dump | 08 |
 | World | The storage facade holding every entity and its components; hides the storage library | `World` in `abhelm-storage` | truth | registry, store, ECS | 0004-1 |

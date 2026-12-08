@@ -371,3 +371,4 @@ the scenario.
 ## Built
 - Step 1: storage facade (`abhelm-storage`: `World`, `EntityId`, `Component`) and gather/apply resolution (`abhelm-sim::resolution`); arch-check confines `hecs` to `abhelm-storage`.
 - Step 2: `abhelm-quantities` with `Tick`, `Ticks`, `Seconds`, `TICK_LENGTH` and `Ticks::try_from_seconds`; on the `arch-check` allow-list for sim, content and api.
+- Step 3: keyed random draws: `abhelm_sim::random` (`RngStream`, `draw`, `draw_unit`, `draw_range`), SplitMix64 mixing pinned by a known-answer test.
