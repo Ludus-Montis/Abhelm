@@ -1,0 +1,5 @@
+error[E0596]: cannot borrow data in a `&` reference as mutable
+ --> tests/event_log/edit_entry.rs:6:26
+  |
+6 |     if let Some(entry) = log.read(..).first_mut() {
+  |                          ^^^^^^^^^^^^ cannot borrow as mutable
