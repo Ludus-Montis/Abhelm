@@ -155,8 +155,10 @@ Done when: `crates/abhelm-content/tests/classifications.rs` is green.
 Built as: a part count is exact (`quadruped` needs exactly 4 `leg`; a six-legged plan
 doesn't fit), required traits are held at any level, and part kinds a classification
 doesn't name are free. `fits` takes the expanded traits and any part kinds, so a plan,
-a copied body or (step 7) perceived parts all go through it. "At least" counts and near
-misses are #81's.
+a copied body or (step 7) perceived parts all go through it. A count of 0 means none of
+that kind. "At least" counts and near misses are #81's. Step 7 must say how a partly
+perceived creature (some traits or parts unseen) maps to the Category tier: `fits` on
+only what is perceived answers false, not "maybe".
 
 ### Step 4: Detail map and positions behind the space module
 **Needs:** step 1
