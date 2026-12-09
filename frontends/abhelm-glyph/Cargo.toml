@@ -9,6 +9,16 @@ publish.workspace = true
 
 [dependencies]
 abhelm-api.workspace = true
+# The launcher, named only in `src/main.rs` (Decision 0026-1).
+abhelm-scenario.workspace = true
+# The renderer: its test backend draws a screen into a cell buffer, no terminal needed.
+ratatui = { version = "0.30", default-features = false }
+# The 8×8 bitmap font a captured screen is rasterised with.
+font8x8 = "0.3"
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
 
 [lints]
 workspace = true
