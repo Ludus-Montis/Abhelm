@@ -136,3 +136,55 @@ fn a_restored_snapshot_keeps_positions_and_the_occupancy_index() {
         );
     }
 }
+
+#[test]
+fn a_map_that_isnt_one_is_refused_naming_why() {
+    let grass = || GroundId::from("grass");
+    let ragged = DetailMap::from_rows(vec![vec![grass(), grass()], vec![grass()]], Metres(1.0));
+    assert!(ragged.unwrap_err().to_string().contains("row 1"));
+    for size in [0.0, -1.0, f64::NAN] {
+        let refused = DetailMap::from_rows(vec![vec![grass()]], Metres(size)).unwrap_err();
+        assert!(refused.to_string().contains("not a length"), "{refused}");
+    }
+}
+
+#[test]
+fn a_map_answers_its_size_and_grounds() {
+    let rows = vec![
+        vec![GroundId::from("grass"), GroundId::from("tree")],
+        vec![GroundId::from("camp"), GroundId::from("brush")],
+    ];
+    let map = DetailMap::from_rows(rows.clone(), Metres(2.0)).unwrap();
+    assert_eq!((map.width(), map.height()), (2, 2));
+    assert_eq!(map.ground(tile(1, 0)), Some(&GroundId::from("tree")));
+    assert_eq!(map.ground(tile(2, 0)), None);
+    assert_eq!(map.rows(), rows);
+    let sim = Sim::on_map(7, map);
+    assert_eq!(sim.tiles_within(tile(0, 0), Metres(2.0)).len(), 3);
+}
+
+#[test]
+fn placing_off_the_map_or_a_missing_entity_is_refused_naming_it() {
+    let mut sim = Sim::on_map(7, detail_map(24, 10));
+    let creature = spawn_at(&mut sim, tile(0, 0));
+    let off = sim.place(creature, tile(30, 1)).unwrap_err();
+    assert!(off.to_string().contains("(30, 1)"), "{off}");
+    sim.despawn(creature).unwrap();
+    let gone = sim.place(creature, tile(1, 1)).unwrap_err();
+    assert!(gone.to_string().contains("no entity"), "{gone}");
+    assert_eq!(sim.distance(creature, creature), None);
+}
+
+#[test]
+fn a_snapshot_with_a_position_off_its_map_or_a_ragged_map_is_refused() {
+    let mut sim = Sim::on_map(7, detail_map(24, 10));
+    spawn_at(&mut sim, tile(20, 9));
+    let mut shrunk = sim.snapshot().unwrap();
+    shrunk.detail_map.rows.truncate(2);
+    let refused = Sim::from_snapshot(shrunk).err().unwrap();
+    assert!(refused.to_string().contains("off the map"), "{refused}");
+    let mut ragged = sim.snapshot().unwrap();
+    ragged.detail_map.rows[1].pop();
+    let refused = Sim::from_snapshot(ragged).err().unwrap();
+    assert!(refused.to_string().contains("the detail map"), "{refused}");
+}
