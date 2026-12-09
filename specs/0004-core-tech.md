@@ -435,7 +435,7 @@ go red to green, and `scenarios/` holds only content-reference actors.
 
 ### Step 11b: Showcase: two wolves on one clock
 **Needs:** step 11a
-**Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `tests/core_tech_showcase.rs`
+**Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `crates/abhelm-scenario/tests/core_tech_showcase.rs`
 **Pattern:** *Golden-run scenario* (a seed plus a command script, with a snapshot of the
 end state). It shows the slice end to end. Alternatives considered: unit tests only (no
 showcase for Gate 2).
@@ -457,7 +457,7 @@ Scenarios:
 - Given the golden snapshot, when an action duration in content changes, then the snapshot
   test fails and shows the diff.
 
-Done when: `tests/core_tech_showcase.rs` goes red to green, and the showcase capture shows
+Done when: `crates/abhelm-scenario/tests/core_tech_showcase.rs` goes red to green, and the showcase capture shows
 the scenario.
 
 ## Built
@@ -472,3 +472,4 @@ the scenario.
 - Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
 - Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).
 - Step 11a: `abhelm-traits` holds the trait types and expansion, shared by content and the sim (Decision 0044-1); `Sim::spawn` replaces `spawn_actor`, keeping a `Traits` component (listed plus cached expanded set) and logging `Spawned` with the expanded traits; scenario actors are `{ "creature": <id> }`, resolved by the launcher (`load_content`) before any spawn, each repeating wind-up plus recovery; snapshot `save_version` 2.
+- Step 11b: the showcase `scenarios/core-tech-two-wolves.json` (renamed from `two-waiting-actors.json`, golden run included) and `crates/abhelm-scenario/tests/core_tech_showcase.rs` (the workspace has no root package for `tests/`): the two wolves interleave on one clock and meet at 4.0 s; equal digests run twice and on 1 against 4 threads; the reversed creation order agrees per actor; a changed duration in content fails the golden snapshot.
