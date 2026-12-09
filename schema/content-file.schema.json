@@ -48,7 +48,7 @@
       "type": "object"
     },
     "Sense": {
-      "description": "A way a character perceives. An open set that grows one sense at a time (#79); sight is\nthe first. A sense content names that isn't here yet fails the load.",
+      "description": "A way a character perceives: a closed enum that grows one variant per sense (#79); sight\nis the first. A sense content names that isn't here yet fails the load.",
       "oneOf": [
         {
           "const": "sight",

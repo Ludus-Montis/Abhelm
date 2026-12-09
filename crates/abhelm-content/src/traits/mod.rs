@@ -24,8 +24,8 @@ pub use check::check;
 /// A trait entry as authored. It takes no `parent` and inherits nothing (Decision 0078-1).
 ///
 /// The schema names it by its glossary term (Decision 0105-2). `description` is required by
-/// serde and schema alike; `confers` and
-/// `revealed_by` may be left out, but not given as `null`.
+/// serde and schema alike; `confers` and `revealed_by` may be left out, but not given as
+/// `null`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
