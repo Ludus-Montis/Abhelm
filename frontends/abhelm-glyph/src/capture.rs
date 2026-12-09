@@ -138,3 +138,37 @@ fn write_record(
     )
     .map_err(CaptureError::Io)
 }
+
+#[cfg(test)]
+mod tests {
+    use abhelm_api::{Command, CommandScript, Tick, Ticks};
+
+    use super::{moments, screen_ticks};
+
+    fn script_at(ticks: &[u64]) -> CommandScript {
+        CommandScript {
+            entries: ticks
+                .iter()
+                .map(|&tick| (Tick(tick), Command::Wait(Ticks(1))))
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn without_commands_there_is_no_key_moment() {
+        let screens = screen_ticks(Tick(100));
+        assert_eq!(
+            moments(&screens, &script_at(&[]))["key"],
+            serde_json::Value::Null
+        );
+    }
+
+    #[test]
+    fn the_key_moment_is_the_first_screen_on_or_after_the_last_command() {
+        // Screens at 0, 33, 66, 99, 100.
+        let screens = screen_ticks(Tick(100));
+        assert_eq!(moments(&screens, &script_at(&[0, 40]))["key"], 2);
+        assert_eq!(moments(&screens, &script_at(&[66]))["key"], 2);
+        assert_eq!(moments(&screens, &script_at(&[100]))["key"], 4);
+    }
+}

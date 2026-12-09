@@ -39,7 +39,10 @@ fn capture_writes_a_screen_per_clock_step_and_the_moments() {
     for index in [0, screens - 1] {
         let picture = std::fs::read(out.join(format!("screen{index:08}.ppm")))
             .expect("every screen is written");
-        assert!(picture.starts_with(b"P6\n"), "a binary PPM");
+        assert!(
+            picture.starts_with(b"P6\n1280 720\n255\n"),
+            "a 1280x720 binary PPM"
+        );
     }
     assert!(!out.join(format!("screen{screens:08}.ppm")).exists());
 

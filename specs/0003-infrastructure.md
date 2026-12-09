@@ -254,6 +254,8 @@ since arch-check lets it depend only on the port and the launcher.
 
 ### Step 7b: Showcase capture in CI
 **Split at build:** the second half of step 7 (see 7a).
+**Note from 7a:** the `key` capture moment is the script's last command, a stand-in until
+spec 0137 fills the perceived view (for two-wolves it equals `first`). Revisit it then.
 **Needs:** step 7a; spec 0075 step 2
 **Touches:** `ci/showcase/`, `.github/workflows/showcase-capture.yml`
 **Pattern:** Ported from Breach's showcase capture (render → encode → publish to a release → manifest); the render is 7a's `abhelm-glyph capture`, encoded by `ffmpeg` from its PPM screens. Alternatives: asciinema recording (needs a terminal; less control over frames).
