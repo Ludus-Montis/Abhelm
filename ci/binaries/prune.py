@@ -10,7 +10,8 @@ Run from a full checkout (all history and tags) with GH_TOKEN and GH_REPO set. K
 - every other key (a PR's, a dispatch's) for 14 days.
 Deletes the rest; then, while the store is past 1 GB, the oldest assets it doesn't keep
 forever. A store key is `<inputs>-<toolchain>-<profile>-<target>` (store_key.sh), so the
-prune works by inputs: a key's assets for every toolchain live and die together.
+prune works by inputs: a key's assets for every toolchain live and die together under
+the age rules. The 1 GB trim goes asset by asset, oldest first.
 
 store.sh labels each asset with where it was first built (`main <sha>`, `pr <n> <sha>`,
 `release <sha>`, `dispatch <sha>`). The upload skips a key already stored, so a key first

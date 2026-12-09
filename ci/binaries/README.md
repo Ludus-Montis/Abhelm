@@ -17,4 +17,9 @@ Content, scenarios and schemas are read at run time, so a PR that changes only t
 `store_key.sh` and to `ALLOWED_PREFIXES` in `check_build_inputs.py`; `test_store_key.py`
 fails, naming the member, until you do.
 
+The prune assumes a full checkout: a release tag or `origin/main` that doesn't resolve
+adds no kept inputs, so those keys fall to the 14-day rule. Its `KEY` pattern matches the
+`release` profile only (all `store.sh` builds); adding a profile means adding it there, or
+its zips are never pruned.
+
 Tests: `python3 -m unittest discover -s ci/binaries -p "test_*.py"`.
