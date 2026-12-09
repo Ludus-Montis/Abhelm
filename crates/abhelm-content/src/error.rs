@@ -63,6 +63,8 @@ pub enum ContentErrorKind {
     MissingField,
     /// A duration of zero seconds: every authored duration is above zero (Decision 0105-1).
     ZeroDuration,
+    /// A size that isn't a length above zero.
+    NotASize,
     /// A duration in seconds that can't become ticks.
     TickConversion(TickConversionError),
 }
@@ -93,6 +95,9 @@ impl fmt::Display for ContentError {
             }
             ContentErrorKind::MissingField => formatter.write_str("required field missing"),
             ContentErrorKind::ZeroDuration => formatter.write_str("a duration must be above zero"),
+            ContentErrorKind::NotASize => {
+                formatter.write_str("a size must be a finite length above zero")
+            }
             ContentErrorKind::TickConversion(error) => error.fmt(formatter),
         }
     }

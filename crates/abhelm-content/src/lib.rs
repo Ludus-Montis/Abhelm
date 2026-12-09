@@ -4,13 +4,15 @@
 //! 1. **raw** ([`raw`]): each file deserialised, strictly (`deny_unknown_fields`);
 //! 2. **checked** ([`checked`]): every required field present, seconds converted to ticks,
 //!    trait conferrals resolved and acyclic ([`traits`]), every listed trait registered;
-//!    grounds ([`grounds`]) pass as parsed.
+//!    every body plan's `inside` names a part of the plan ([`body_plans`]), every named
+//!    body plan exists; grounds ([`grounds`]) pass as parsed.
 //!
 //! Entries compose by reference and inherit nothing: there is no `parent` and no template
 //! (Decision 0078-1). Every stage collects its errors, each with its file and JSON path,
 //! and [`load`] returns them all at once. The result doesn't depend on the order the files
 //! are given in.
 
+pub mod body_plans;
 pub mod checked;
 mod error;
 mod file;
@@ -19,6 +21,7 @@ pub mod raw;
 pub mod schema;
 pub mod traits;
 
+pub use body_plans::{BodyPlanId, CheckedBodyPlan, CheckedPart, PartId, PartKind};
 pub use checked::{CheckedContent, CheckedCreature};
 pub use error::{ContentError, ContentErrorKind, ContentErrors, JsonPath};
 pub use file::ContentFile;
@@ -34,7 +37,7 @@ pub fn load(files: &[ContentFile]) -> Result<CheckedContent, ContentErrors> {
     let mut errors = Vec::new();
     let raw = raw::parse(files, &mut errors);
     let traits = traits::check(&raw.traits, &mut errors);
-    let checked = checked::check(raw.creatures, traits, raw.grounds, &mut errors);
+    let checked = checked::check(raw, traits, &mut errors);
     if errors.is_empty() {
         return Ok(checked);
     }

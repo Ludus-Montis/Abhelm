@@ -1,0 +1,16 @@
+{
+  "body_plans": {
+    "quadruped": {
+      "parts": {
+        "head": { "kind": "head", "revealed_by": ["sight"] },
+        "torso": { "kind": "torso", "revealed_by": ["sight"] },
+        "front_left_leg": { "kind": "leg", "revealed_by": ["sight"] },
+        "front_right_leg": { "kind": "leg", "revealed_by": ["sight"] },
+        "hind_left_leg": { "kind": "leg", "revealed_by": ["sight"] },
+        "hind_right_leg": { "kind": "leg", "revealed_by": ["sight"] },
+        "tail": { "kind": "tail", "revealed_by": ["sight"] },
+        "heart": { "kind": "heart", "inside": "torso" }
+      }
+    }
+  }
+}

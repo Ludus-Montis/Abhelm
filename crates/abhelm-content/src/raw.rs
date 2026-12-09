@@ -3,10 +3,11 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use abhelm_quantities::Seconds;
+use abhelm_quantities::{Length, Seconds};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
+use crate::body_plans::{BodyPlanId, RawBodyPlan, present};
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
 use crate::grounds::{GroundId, RawGround};
@@ -34,6 +35,17 @@ pub struct RawSeconds(pub Seconds);
 impl From<f64> for RawSeconds {
     fn from(seconds: f64) -> Self {
         RawSeconds(Seconds(seconds))
+    }
+}
+
+/// A length in metres as authored: [`Length`], read from a JSON number.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
+#[serde(from = "f64")]
+pub struct RawLength(pub Length);
+
+impl From<f64> for RawLength {
+    fn from(metres: f64) -> Self {
+        RawLength(Length(metres))
     }
 }
 
@@ -65,6 +77,15 @@ pub struct RawCreature {
     /// out, but not given as `null`.
     #[serde(default)]
     pub traits: TraitSet,
+    /// The body plan the creature is made from, by reference (Decision 0078-3). May be
+    /// left out, but not given as `null`.
+    #[serde(default, deserialize_with = "present")]
+    #[schemars(with = "BodyPlanId")]
+    pub body_plan: Option<BodyPlanId>,
+    /// The creature's typical size, in metres. May be left out, but not given as `null`.
+    #[serde(default, deserialize_with = "present")]
+    #[schemars(with = "f64", extend("exclusiveMinimum" = 0))]
+    pub size: Option<RawLength>,
 }
 
 /// One content file's shape: a section per kind of entry.
@@ -89,6 +110,9 @@ pub(crate) struct RawContentFile {
     /// The ground entries, by id.
     #[serde(default)]
     grounds: BTreeMap<GroundId, RawGround>,
+    /// The body plan entries, by id.
+    #[serde(default)]
+    body_plans: BTreeMap<BodyPlanId, RawBodyPlan>,
 }
 
 /// An entry, with the file it came from.
@@ -109,6 +133,8 @@ pub struct RawContent {
     pub traits: BTreeMap<TraitId, Sourced<RawTrait>>,
     /// The ground entries.
     pub grounds: BTreeMap<GroundId, Sourced<RawGround>>,
+    /// The body plan entries.
+    pub body_plans: BTreeMap<BodyPlanId, Sourced<RawBodyPlan>>,
 }
 
 /// Deserialises every file and gathers the entries by id.
@@ -168,6 +194,17 @@ fn gather(
         .into_iter()
         .map(|(id, entry)| (id.0.clone(), id, entry));
     gather_section(&mut content.grounds, "grounds", file, grounds, errors);
+    let body_plans = raw
+        .body_plans
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(
+        &mut content.body_plans,
+        "body_plans",
+        file,
+        body_plans,
+        errors,
+    );
 }
 
 /// Gathers one section's entries, each given with its id's text, reporting an id already
