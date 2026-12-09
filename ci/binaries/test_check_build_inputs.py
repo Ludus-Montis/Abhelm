@@ -1,10 +1,11 @@
 """check_build_inputs.py: no build flag is set outside the build inputs (spec 0075 step 1)."""
 
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from check_build_inputs import REPO_ROOT, find_build_inputs, tracked_files
+from check_build_inputs import ALLOWED_FILES, ALLOWED_PREFIXES, REPO_ROOT, find_build_inputs, tracked_files
 
 
 def _write(root: Path, rel: str, text: str) -> str:
@@ -70,6 +71,14 @@ class CheckBuildInputsTest(unittest.TestCase):
     def test_a_comment_is_not_a_setting(self):
         rel = _write(self.root, ".github/workflows/ci.yml", "env:\n  # No global RUSTFLAGS here.\n")
         self.assertEqual(find_build_inputs(self.root, [rel]), [])
+
+    def test_every_key_input_is_allowed_to_set_flags(self):
+        script = Path(__file__).resolve().parent / "store_key.sh"
+        inputs = subprocess.run(
+            ["bash", str(script), "--inputs"], check=True, capture_output=True, text=True
+        ).stdout.split()
+        disallowed = [i for i in inputs if i not in ALLOWED_FILES and f"{i}/" not in ALLOWED_PREFIXES]
+        self.assertEqual(disallowed, [], "add these to check_build_inputs.py's allowed paths")
 
     def test_todays_workflows_and_scripts_pass(self):
         self.assertEqual(find_build_inputs(REPO_ROOT, tracked_files(REPO_ROOT)), [])
