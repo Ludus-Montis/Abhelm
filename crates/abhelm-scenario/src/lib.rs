@@ -12,6 +12,6 @@ mod run_record;
 mod scenario;
 mod spawning;
 
-pub use run_record::{RunRecord, run};
+pub use run_record::{RunRecord, run, start};
 pub use scenario::{Scenario, ScenarioActor, ScenarioCommand, ScenarioError, ScriptEntry};
 pub use spawning::load_content;

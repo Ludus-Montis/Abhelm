@@ -1,0 +1,140 @@
+//! The glyph capture (spec 0003 step 7a): a scenario's command script played on the port,
+//! one screen drawn and rasterised every [`TICKS_PER_SCREEN`], and `capture.json` naming the
+//! moments the showcase cuts its stills at. It sees only the port (`abhelm-api`).
+
+use std::fmt;
+use std::path::Path;
+
+use abhelm_api::{Advance, AdvanceError, Command, CommandScript, Port, StopCondition, Tick};
+
+use crate::{raster, screen};
+
+/// The clock's step between screens: 33 ticks, about 30 screens a second of play.
+pub const TICKS_PER_SCREEN: u64 = 33;
+
+/// What a capture is of: the scenario's name and seed, its script and its last tick.
+pub struct CaptureRequest<'script> {
+    pub scenario_name: &'script str,
+    pub seed: u64,
+    pub script: &'script CommandScript,
+    pub last_tick: Tick,
+}
+
+/// A capture that couldn't finish.
+#[derive(Debug)]
+pub enum CaptureError {
+    /// The port refused an advance.
+    Advance(AdvanceError),
+    /// A screen or `capture.json` couldn't be written.
+    Io(std::io::Error),
+}
+
+impl fmt::Display for CaptureError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            CaptureError::Advance(error) => write!(formatter, "advance refused: {error}"),
+            CaptureError::Io(error) => write!(formatter, "could not write: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for CaptureError {}
+
+/// The ticks a screen is drawn on: every [`TICKS_PER_SCREEN`] from 0, then the last tick.
+pub fn screen_ticks(last_tick: Tick) -> Vec<Tick> {
+    let mut ticks: Vec<Tick> = (0..=last_tick.0)
+        .step_by(usize::try_from(TICKS_PER_SCREEN).unwrap_or(usize::MAX))
+        .map(Tick)
+        .collect();
+    if ticks.last() != Some(&last_tick) {
+        ticks.push(last_tick);
+    }
+    ticks
+}
+
+/// Plays `request` on `port` and writes `screen<NNNNNNNN>.ppm` for each screen tick and
+/// `capture.json` into `out` (created if missing). Commands are given at their ticks, as
+/// [`CommandScript::run`] gives them.
+///
+/// # Errors
+/// [`CaptureError`]: a refused advance, or a file that couldn't be written.
+pub fn capture(
+    port: &mut dyn Port,
+    request: &CaptureRequest,
+    out: &Path,
+) -> Result<(), CaptureError> {
+    std::fs::create_dir_all(out).map_err(CaptureError::Io)?;
+    let screens = screen_ticks(request.last_tick);
+    let entries = &request.script.entries;
+    let (mut next_entry, mut pending) = (0, Vec::new());
+    let mut last_text = String::new();
+    // Bound: one advance per screen tick and per script entry, in tick order.
+    for (index, &screen_tick) in screens.iter().enumerate() {
+        while let Some(&(tick, command)) = entries.get(next_entry)
+            && tick < screen_tick
+        {
+            advance(port, &mut pending, tick)?;
+            pending.push(command);
+            next_entry += 1;
+        }
+        let advanced = advance(port, &mut pending, screen_tick)?;
+        let buffer = screen::render(request.scenario_name, &advanced).map_err(CaptureError::Io)?;
+        let picture = out.join(format!("screen{index:08}.ppm"));
+        std::fs::write(picture, raster::ppm(&buffer)).map_err(CaptureError::Io)?;
+        last_text = screen::text(&buffer);
+        while let Some(&(tick, command)) = entries.get(next_entry)
+            && tick == screen_tick
+        {
+            pending.push(command);
+            next_entry += 1;
+        }
+    }
+    if !pending.is_empty() {
+        advance(port, &mut pending, request.last_tick)?;
+    }
+    write_record(request, &screens, &last_text, out)
+}
+
+/// Advances to `tick`, giving the pending commands.
+fn advance(
+    port: &mut dyn Port,
+    pending: &mut Vec<Command>,
+    tick: Tick,
+) -> Result<Advance, CaptureError> {
+    port.advance(std::mem::take(pending), StopCondition::UntilTick(tick))
+        .map_err(CaptureError::Advance)
+}
+
+/// The screen a moment's still is cut from: `first`, `key` (the first screen on or after the
+/// script's last command; none without commands), `midpoint` and `last`.
+pub fn moments(screens: &[Tick], script: &CommandScript) -> serde_json::Value {
+    let last = screens.len().saturating_sub(1);
+    let key = script
+        .entries
+        .last()
+        .and_then(|&(tick, _)| screens.iter().position(|&screen| screen >= tick));
+    serde_json::json!({ "first": 0, "key": key, "midpoint": screens.len() / 2, "last": last })
+}
+
+fn write_record(
+    request: &CaptureRequest,
+    screens: &[Tick],
+    last_text: &str,
+    out: &Path,
+) -> Result<(), CaptureError> {
+    let record = serde_json::json!({
+        "scenario": request.scenario_name,
+        "seed": request.seed,
+        "last_tick": request.last_tick.0,
+        "ticks_per_screen": TICKS_PER_SCREEN,
+        "screens": screens.len(),
+        "moments": moments(screens, request.script),
+        "last_screen": last_text,
+    });
+    let json = serde_json::to_string_pretty(&record).map_err(std::io::Error::other);
+    std::fs::write(
+        out.join("capture.json"),
+        json.map_err(CaptureError::Io)? + "\n",
+    )
+    .map_err(CaptureError::Io)
+}

@@ -9,6 +9,9 @@ mod advance;
 mod command;
 mod port;
 
+/// The clock's quantities, which commands and advances carry: a frontend names them from here,
+/// never from `abhelm-quantities` (arch-check's frontend allow-list).
+pub use abhelm_quantities::{Tick, Ticks};
 pub use advance::{Advance, AdvanceError, PerceivedView, StopCondition, StopReason};
 pub use command::{Command, CommandScript};
 pub use port::Port;

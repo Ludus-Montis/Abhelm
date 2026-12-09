@@ -65,6 +65,23 @@ pub fn run(scenario: &Scenario, content: &CheckedContent) -> Result<RunRecord, S
     })
 }
 
+/// Builds the sim with `scenario`'s actors spawned from `content` and puts it behind the
+/// port, unrun: a frontend that drives the script itself (the glyph capture) starts here.
+///
+/// # Errors
+/// An unknown creature or a refused spawn.
+pub fn start(
+    scenario: &Scenario,
+    content: &CheckedContent,
+) -> Result<Box<dyn Port>, ScenarioError> {
+    let mut sim = Sim::new(scenario.seed);
+    for actor in resolve_actors(&scenario.actors, content)? {
+        sim.spawn(actor.listed, actor.repeat, &content.traits)
+            .map_err(ScenarioError::Spawn)?;
+    }
+    Ok(Box::new(SimPort::new(sim)))
+}
+
 impl RunRecord {
     /// Writes the record into `directory` (created if missing): `snapshot.json` (the end
     /// state), `event-log.json` and `digest.txt` (16 hex digits).

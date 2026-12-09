@@ -223,10 +223,40 @@ top-level `tests/`). This step also touches `xtask/src/arch_check.rs`, `xtask/sr
 and their tests, and `Cargo.toml`; it leaves `crates/abhelm-api/src/` untouched, since
 `CommandScript::run` already drives the port.
 
-### Step 7: Glyph capture and showcase
-**Needs:** step 6; spec 0075 step 2
-**Touches:** `frontends/abhelm-glyph/`, `ci/showcase/`, `.github/workflows/showcase-capture.yml`
-**Pattern:** Ported from Breach's showcase capture (render → encode → publish to a release → manifest), with ratatui's test backend as the renderer. Alternatives: asciinema recording (needs a terminal; less control over frames).
+### Step 7a: Glyph capture
+**Split at build:** step 7 was over the size limit (a renderer plus the ported CI), so it
+was split: 7a is the glyph frontend's capture, 7b the showcase in CI. 7a was built under
+step 7's issue (#27).
+**Needs:** step 6
+**Touches:** `frontends/abhelm-glyph/`, `crates/abhelm-scenario/src/` (a `start` entry), `crates/abhelm-api/src/lib.rs` (re-exports `Tick`, `Ticks`)
+**Pattern:** The render step of Breach's showcase capture, with ratatui's test backend as the renderer: a pure view (`screen::draw`, advance → cells) and a rasteriser (cells → PPM through an 8×8 bitmap font), driven by the command script on `dyn Port`. Alternatives: asciinema recording (needs a terminal; less control over screens); an image crate and a TTF font (more dependencies, for no sharper text at this size).
+**Priority:** P1
+**Commit type:** feat
+
+`abhelm-glyph capture <scenario> <out>` plays the scenario's command script on the port,
+advancing to every 33rd tick (about 30 screens a second of play) and to each command's
+tick. It draws a screen at each 33rd tick and the last, and writes it as
+`screen<NNNNNNNN>.ppm` (1280×720). `capture.json` names the scenario, seed, last tick,
+screen count, the last screen's text and the four capture moments, as screen indices:
+`first`, `key` (the first screen on or after the script's last command, `null` without
+one), `midpoint` and `last`.
+
+Scenarios:
+- Given the two-wolves scenario, when captured, then there is a screen per 33 ticks plus
+  the first, and `capture.json` names the four moments.
+- Given its last screen, then it shows the clock and why the advance stopped.
+- Given a missing scenario file, then capture fails, naming it.
+
+Settled while building (no owner question, flagged in the PR): the key moment is the
+script's last command, the one general rule that needs no perceived view; the screen
+step is 33 ticks; a frontend names `Tick` and `Ticks` through `abhelm-api`'s re-export,
+since arch-check lets it depend only on the port and the launcher.
+
+### Step 7b: Showcase capture in CI
+**Split at build:** the second half of step 7 (see 7a).
+**Needs:** step 7a; spec 0075 step 2
+**Touches:** `ci/showcase/`, `.github/workflows/showcase-capture.yml`
+**Pattern:** Ported from Breach's showcase capture (render → encode → publish to a release → manifest); the render is 7a's `abhelm-glyph capture`, encoded by `ffmpeg` from its PPM screens. Alternatives: asciinema recording (needs a terminal; less control over frames).
 **Priority:** P1
 **Commit type:** feat
 
@@ -251,7 +281,7 @@ Scenarios:
 - Given a capture failure, then the comment says so and the PR's checks are unchanged.
 
 ### Step 8: Pages site
-**Needs:** steps 3, 7
+**Needs:** steps 3, 7b
 **Touches:** `tools/site/`, `.github/workflows/site-pages.yml`
 **Pattern:** Static shell with tabs as folders (ported from Breach's `tools/site/`); data built in CI, never committed. Alternatives: a static-site generator (more tooling for little gain).
 **Priority:** P1
@@ -323,7 +353,7 @@ Scenarios:
   and it doesn't merge.
 
 ### Step 12: Playtests tab and playtester replays
-**Needs:** steps 7, 8
+**Needs:** steps 7b, 8
 **Touches:** `ci/showcase/`, `tools/site/`, `.github/workflows/playtest-capture.yml`
 **Pattern:** Reuses the showcase pipeline with a different scenario source (the playtester's recorded command scripts).
 **Priority:** P3 (activates once H1 has a playable loop)
@@ -362,6 +392,7 @@ Scenarios:
 - Step 3: Gate 1 metrics: `xtask metrics`, `metrics-comment` and `metrics.yml` (coverage, sticky comment, `main` baseline artifact).
 - Step 4: PR lint, Decisions and docs checks: `xtask pr-lint`, `decisions`, `docs`, `glossary` (advisory); `pr-lint.yml`, `docs.yml`; generated `INDEX.md`.
 - Step 6: headless runner and run harness: the launcher `abhelm-scenario` (`Scenario`, `run`, `RunRecord`), `abhelm-headless <scenario> [out]` writing `snapshot.json`, `event-log.json`, `digest.txt`; golden runs (`insta`), the determinism digest and the swapped-order trial in `crates/abhelm-scenario/tests/`; arch-check's launcher role (Decision 0026-1).
+- Step 7a: glyph capture: `abhelm-glyph capture <scenario> <out>` (screens as PPM, `capture.json` with the capture moments); the launcher's `start`; `abhelm-api` re-exports `Tick`, `Ticks`.
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
 - Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
 - Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).

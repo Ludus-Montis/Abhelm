@@ -18,6 +18,8 @@ A Cargo workspace; `rust-toolchain.toml` pins the toolchain, so `rustup` fetches
 ```sh
 cargo build --locked
 cargo run -p abhelm-glyph      # the glyph frontend (nothing to show yet)
+cargo run -p abhelm-glyph -- capture scenarios/core-tech-two-wolves.json target/capture
+                               # its screens as pictures, for the showcase
 cargo run -p abhelm-headless -- scenarios/core-tech-two-wolves.json  # a scenario's run record
 cargo xtask                    # project tasks and checks
 pre-commit install             # local checks on commit (Decision 0009-5)
