@@ -7,7 +7,7 @@ use abhelm_quantities::{Seconds, Ticks};
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::raw::{CreatureId, RawCreature, RawSeconds, Sourced};
-use crate::traits::TraitRegistry;
+use crate::traits::{TraitId, TraitLevel, TraitRegistry, TraitSet};
 
 /// A creature as the sim receives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +18,10 @@ pub struct CheckedCreature {
     pub wind_up: Ticks,
     /// The recovery after the creature's action.
     pub recovery: Ticks,
+    /// The traits the creature lists, each at its level, exactly as authored: never the
+    /// expanded set, which [`TraitRegistry::expand`] gives at spawn and on every gain or
+    /// loss (Decision 0078-2). Every id is registered.
+    pub traits: BTreeMap<TraitId, TraitLevel>,
 }
 
 /// All checked content, by id.
@@ -29,12 +33,17 @@ pub struct CheckedContent {
     pub traits: TraitRegistry,
 }
 
-/// Checks every raw creature; those that fail are left out and their errors pushed.
+/// Checks every raw creature against the checked `traits`; those that fail are left out
+/// and their errors pushed.
 pub fn check(
     creatures: BTreeMap<CreatureId, Sourced<RawCreature>>,
+    traits: TraitRegistry,
     errors: &mut Vec<ContentError>,
 ) -> CheckedContent {
-    let mut content = CheckedContent::default();
+    let mut content = CheckedContent {
+        creatures: BTreeMap::new(),
+        traits,
+    };
     for (id, sourced) in creatures {
         let mut field = FieldCheck {
             id: &id,
@@ -44,12 +53,15 @@ pub fn check(
         let description = field.present("description", sourced.entry.description.clone());
         let wind_up = field.ticks("wind_up", sourced.entry.wind_up);
         let recovery = field.ticks("recovery", sourced.entry.recovery);
-        if let (Some(description), Some(wind_up), Some(recovery)) = (description, wind_up, recovery)
+        let traits = field.registered(&sourced.entry.traits, &content.traits);
+        if let (Some(description), Some(wind_up), Some(recovery), Some(traits)) =
+            (description, wind_up, recovery, traits)
         {
             let creature = CheckedCreature {
                 description,
                 wind_up,
                 recovery,
+                traits,
             };
             content.creatures.insert(id, creature);
         }
@@ -82,6 +94,24 @@ impl FieldCheck<'_> {
         Ticks::try_from_seconds(seconds)
             .map_err(|error| self.push(field, ContentErrorKind::TickConversion(error)))
             .ok()
+    }
+
+    /// The listed traits, if every one is registered; a dangling reference at
+    /// `traits.<id>` for each that isn't.
+    fn registered(
+        &mut self,
+        listed: &TraitSet,
+        registry: &TraitRegistry,
+    ) -> Option<BTreeMap<TraitId, TraitLevel>> {
+        let mut all_registered = true;
+        for id in listed.0.keys() {
+            if registry.get(id).is_none() {
+                all_registered = false;
+                let kind = ContentErrorKind::DanglingReference { id: id.0.clone() };
+                self.push(&format!("traits.{}", id.0), kind);
+            }
+        }
+        all_registered.then(|| listed.0.clone())
     }
 
     fn push(&mut self, field: &str, kind: ContentErrorKind) {

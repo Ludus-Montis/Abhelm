@@ -13,6 +13,13 @@
           "exclusiveMinimum": 0,
           "type": "number"
         },
+        "traits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TraitLevel"
+          },
+          "description": "The traits the creature lists, each at its level: kept as authored and expanded\non demand (Decision 0078-2). A set: an id given twice is a load error. May be left\nout, but not given as `null`.",
+          "type": "object"
+        },
         "wind_up": {
           "description": "The wind-up of the creature's action, in seconds.",
           "exclusiveMinimum": 0,
