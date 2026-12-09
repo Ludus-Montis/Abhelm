@@ -45,6 +45,8 @@ run the task and copy the index it prints.
 | [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
 | [0057-2](0057-2-open-findings-and-the-reply-table.md) | Which findings are open at merge, recorded by a reply table | accepted |
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
+| [0075-1](0075-1-binary-store.md) | Built binaries are reused from a release store, keyed by every build input | accepted |
+| [0075-2](0075-2-showcase-by-spec-milestone.md) | Showcases are grouped by spec milestone and filtered by area and type | accepted |
 | [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | accepted |
 | [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | accepted |
 | [0078-1](0078-1-content-composes-by-reference.md) | Content composes by reference, with no template inheritance | accepted |
