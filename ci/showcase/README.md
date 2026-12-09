@@ -65,6 +65,18 @@ were. A later push that changes no game path makes no capture, so the comment ke
 last capture's stills. The run's logs and each scenario's `capture.json` are kept as the `showcase-capture`
 artifact for 14 days.
 
+## Playtests (step 12)
+
+The same pipeline with a different scenario source: `.github/workflows/playtest-capture.yml`
+runs on a push to `main` that touches `playtests/` (and by hand) and passes `capture.sh` the
+agent playtester's recorded scripts, `playtests/*.json`, with the label `playtest` in place
+of a PR (`entry.py prefix`: `playtest-<sha7>-<name>`). `playtest_record.py record` joins each
+replay to its playtest report (`playtests/<name>.md`) into the playtest record,
+`playtests.json` on the pre-release `playtests`. Every run replays every script and replaces
+the record whole; `playtest_record.py removed` names the last record's assets the new one doesn't,
+and they are deleted. Then `site-pages.yml` is dispatched; the site's Playtests tab reads the
+record. Advisory like the showcase: every step continues on error. See `playtests/README.md`.
+
 ## Tests
 
 `python3 -m unittest discover -s ci/showcase -p "test_*.py"` (CI's `tooling` job and the

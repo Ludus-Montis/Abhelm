@@ -5,12 +5,17 @@
 # content/ from there) by .github/workflows/showcase-capture.yml, with the binaries fetched
 # from the binary store (ci/binaries/store.sh, Decision 0075-1).
 #
-# Usage: ci/showcase/capture.sh <pr> <sha> <release> <run-url> <bin-dir> <out-dir>
-# Writes into <out-dir>: assets/ (pr<N>-<sha7>-<scenario>.webm, a -<moment>.webp still per
-# capture moment) and capture.json (the capture's entry in the PR's record).
+# Usage: ci/showcase/capture.sh <pr|label> <sha> <release> <run-url> <bin-dir> <out-dir> [scenario...]
+# The scenarios default to scenarios/*.json; the playtest capture (step 12) passes the
+# playtester's recorded scripts, playtests/*.json, with the label `playtest`.
+# Writes into <out-dir>: assets/ (pr<N>-<sha7>-<scenario>.webm or <label>-<sha7>-<scenario>.webm,
+# a -<moment>.webp still per capture moment) and capture.json (the capture's entry in the
+# PR's record, or the runs the playtest record is built from).
 set -euo pipefail
 
 pr=$1 sha=$2 release=$3 run_url=$4 bin=$5 out=$6
+shift 6
+[ "$#" -gt 0 ] || set -- scenarios/*.json
 here=$(cd "$(dirname "$0")" && pwd)
 RATE=30                  # screens a second: a screen is 33 ticks, so about real time
 MAX_BYTES=$((5 * 1024 * 1024))
@@ -19,7 +24,8 @@ mkdir -p "$out/assets" "$out/work" "$out/entries"
 work=$out/work
 
 i=0
-for path in scenarios/*.json; do
+for path in "$@"; do
+  case "$path" in *'*'*) continue ;; esac   # an unmatched glob: no scenarios there
   i=$((i + 1))
   name=$(basename "$path" .json)
   screens="$work/$name"
@@ -46,7 +52,7 @@ for path in scenarios/*.json; do
     > "$out/entries/$(printf '%02d' "$i")-$name.json"
   rm -rf "$screens"
 done
-[ "$i" -gt 0 ] || { echo "no scenarios in scenarios/"; exit 1; }
+[ "$i" -gt 0 ] || { echo "no scenarios to capture"; exit 1; }
 
 jq -s --arg commit "$sha" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --arg release "$release" --arg run "$run_url" \

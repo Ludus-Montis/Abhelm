@@ -1,10 +1,11 @@
 name: site-pages
 
 # Spec 0003 step 8, ported from Breach's tools/site: the GitHub Pages site, a static shell
-# whose tabs are folders (Showcase, Metrics, Devlog; tools/site/build.py). Its data is
-# fetched here and never committed: the showcase manifest from the showcase-index
-# pre-release (step 7b), the Metrics history from the gate1-metrics artifacts (step 3) and
-# the entries in devlog/. Deployed on push to main and dispatched by showcase capture.
+# whose tabs are folders (Showcase, Playtests, Metrics, Devlog; tools/site/build.py). Its data
+# is fetched here and never committed: the showcase manifest from the showcase-index
+# pre-release (step 7b), the playtest record from the playtests pre-release (step 12), the
+# Metrics history from the gate1-metrics artifacts (step 3) and the entries in devlog/.
+# Deployed on push to main and dispatched by showcase and playtest capture.
 # The Pages source is GitHub Actions (owner checklist, issue #7).
 # GitHub-owned actions only, SHA-pinned, like the repository's other workflows.
 
@@ -26,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read     # the showcase-index pre-release
+      contents: read     # the showcase-index and playtests pre-releases
       actions: read      # the gate1-metrics artifacts
     env:
       GH_TOKEN: ${{ github.token }}
@@ -40,11 +41,17 @@ jobs:
           gh release download showcase-index -p manifest.json -D data \
             || echo "No showcase manifest yet: the Showcase tab says so."
 
+      - name: Fetch the playtest record
+        run: |
+          gh release download playtests -p playtests.json -D data \
+            || echo "No playtest record yet: the Playtests tab says so."
+
       - name: Fetch the Metrics history
         run: bash tools/site/fetch_metrics.sh data/metrics
 
       - name: Build
-        run: python3 tools/site/build.py site data/manifest.json data/metrics devlog
+        run: python3 tools/site/build.py site data/manifest.json data/metrics devlog \
+          data/playtests.json
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

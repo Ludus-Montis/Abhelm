@@ -4,7 +4,8 @@ from html import escape
 
 # The project's Pages address is https://ludus-montis.github.io/abhelm/.
 BASE = "/abhelm"
-TABS = (("showcase", "Showcase"), ("metrics", "Metrics"), ("devlog", "Devlog"))
+TABS = (("showcase", "Showcase"), ("playtests", "Playtests"), ("metrics", "Metrics"),
+        ("devlog", "Devlog"))
 
 
 def link(path: str) -> str:

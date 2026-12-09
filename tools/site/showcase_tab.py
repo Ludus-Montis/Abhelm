@@ -68,7 +68,9 @@ def _filters(pages: dict, chosen) -> str:
     return f'<div class="filters">{"".join(rows)}{every}</div>'
 
 
-def _scenario(made: dict) -> str:
+def scenario_capture(made: dict) -> str:
+    """One scenario's capture: its stills, its clip's link, last tick and screens. The
+    Playtests tab shows a replay the same way."""
     stills = "".join(
         f'<figure><img src="{escape(made["stills"][m])}" alt="{escape(made["name"])}: {m}" '
         f'loading="lazy"><figcaption>{m}</figcaption></figure>'
@@ -89,7 +91,7 @@ def _pull(captures: list) -> str:
     shown = "".join(
         f'<div class="capture"><p class="when">{escape(c["date"][:10])} · '
         f'<code>{escape(c["commit"][:7])}</code> · <a href="{escape(c["run"])}">run</a></p>'
-        f'{"".join(_scenario(made) for made in c["scenarios"])}</div>'
+        f'{"".join(scenario_capture(made) for made in c["scenarios"])}</div>'
         for c in captures
     )
     return (

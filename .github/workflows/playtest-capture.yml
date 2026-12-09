@@ -1,0 +1,122 @@
+name: playtest-capture
+
+# Spec 0003 step 12: the showcase pipeline with a different scenario source. The agent
+# playtester's recorded command scripts (playtests/<name>.json, a scenario each) are played
+# headless through the glyph frontend's renderer (ci/showcase/capture.sh, with the binaries
+# from the binary store, Decision 0075-1) into a clip and stills each, under the label
+# `playtest`. ci/showcase/playtest_record.py joins each replay to its playtest report
+# (playtests/<name>.md) into the playtest record, playtests.json on the pre-release
+# `playtests`, replaced whole by every run (the last record's assets it doesn't name are
+# deleted). Then the site (site-pages.yml) is dispatched to rebuild its Playtests tab.
+#
+# Runs when a recorded script or report lands on main, and by hand. Advisory: every step
+# continues on error, and a failure says so in the job summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ["playtests/**"]
+  workflow_dispatch:
+
+# A newer run waits rather than cancelling one mid-publish, which could leave the record and
+# its assets out of step.
+concurrency:
+  group: playtest-capture
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # the pre-release, its assets and the binary store
+  actions: write         # dispatches the site's rebuild (site-pages.yml)
+
+env:
+  RELEASE: playtests
+  TARGET: x86_64-unknown-linux-gnu
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Any recorded scripts?
+        id: scripts
+        continue-on-error: true
+        run: |
+          if compgen -G "playtests/*.json" > /dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No recorded playtest scripts in playtests/: nothing to capture." \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install ffmpeg
+        id: apt
+        if: steps.scripts.outputs.found == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends ffmpeg > /dev/null
+
+      - name: Fetch the binaries from the store
+        id: binaries
+        if: steps.apt.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 45
+        run: bash ci/binaries/store.sh fetch "$GITHUB_SHA" release "$TARGET" "$RUNNER_TEMP/bin"
+
+      - name: Replay every recorded script
+        id: capture
+        if: steps.binaries.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          bash ci/showcase/capture.sh playtest "$GITHUB_SHA" "$RELEASE" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            "$RUNNER_TEMP/bin" out playtests/*.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        continue-on-error: true
+        with:
+          name: playtest-capture
+          path: |
+            out/capture.json
+            out/work/*.log
+            out/work/*.capture.json
+          retention-days: 14
+
+      - name: Publish the playtest record
+        id: publish
+        if: steps.capture.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          gh release view "$RELEASE" > /dev/null 2>&1 || \
+            gh release create "$RELEASE" --prerelease --title "Playtests" \
+              --notes "The agent playtester's replays (spec 0003 step 12); listed in playtests.json."
+          python3 ci/showcase/playtest_record.py record out/capture.json playtests > playtests.json
+          mkdir -p old
+          gh release download "$RELEASE" -p playtests.json -D old 2>/dev/null || true
+          gh release upload "$RELEASE" out/assets/* playtests.json --clobber
+          python3 ci/showcase/playtest_record.py removed old/playtests.json playtests.json \
+            | while read -r name; do
+                gh release delete-asset "$RELEASE" "$name" -y || echo "no $name in $RELEASE"
+              done
+
+      - name: Rebuild the site
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        run: gh workflow run site-pages.yml --ref main
+
+      - name: Say the capture failed
+        if: >-
+          !cancelled() && (steps.apt.outcome == 'failure' || steps.binaries.outcome == 'failure' ||
+          steps.capture.outcome == 'failure' || steps.publish.outcome == 'failure')
+        continue-on-error: true
+        run: |
+          echo "Playtest capture failed (advisory): see the steps above." >> "$GITHUB_STEP_SUMMARY"

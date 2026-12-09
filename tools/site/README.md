@@ -7,6 +7,7 @@ plain HTML file with no script.
 | Tab | Folder | Built from |
 |---|---|---|
 | Showcase | `showcase/`, and one page per filter: `showcase/area/<area>/`, `showcase/type/<type>/`, `showcase/state/<state>/` | `manifest.json` on the `showcase-index` pre-release (`ci/showcase/`, step 7b) |
+| Playtests | `playtests/` | `playtests.json` on the `playtests` pre-release (`ci/showcase/playtest_record.py`, step 12): the last replay of each of the agent playtester's scripts, its clip, stills and playtest report |
 | Metrics | `metrics/` | the `gate1-metrics` artifact of each push to `main` (`metrics.yml`, step 3); artifacts expire after 90 days, so the tab shows about the last 90 days |
 | Devlog | `devlog/`, one page per entry `devlog/<date-slug>/` | `devlog/YYYY-MM-DD-<slug>.md` |
 
@@ -19,12 +20,14 @@ type and state, so a filter shows only the PRs that carry it.
 ## Build and deploy
 
 `.github/workflows/site-pages.yml` runs on push to `main`, by hand, and when a showcase
-capture publishes or a captured PR closes (`showcase-capture.yml` dispatches it). It fetches
+capture publishes or a captured PR closes (`showcase-capture.yml` dispatches it), and when
+a playtest capture publishes (`playtest-capture.yml`, step 12). It fetches
 the data (`gh release download`, `fetch_metrics.sh`), builds with
-`build.py <out> <manifest.json> <metrics-history> <devlog>` and deploys to Pages. The data is
+`build.py <out> <manifest.json> <metrics-history> <devlog> <playtests.json>` and deploys to Pages. The data is
 never committed. The Pages source must be GitHub Actions (owner checklist, issue #7).
 
-Modules: `page.py` (the shell and tabs), `showcase_tab.py`, `metrics_tab.py`,
+Modules: `page.py` (the shell and tabs), `showcase_tab.py`, `playtests_tab.py` (a replay
+shown as a showcase scenario is, its report rendered as a devlog entry is), `metrics_tab.py`,
 `devlog_tab.py` (a small Markdown renderer for what an entry uses; HTML is escaped and
 `<!-- owner: … -->` markers left out), `style.css`.
 
