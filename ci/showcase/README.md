@@ -1,0 +1,69 @@
+# ci/showcase: the showcase capture
+
+Spec 0003 step 7b, ported from Breach's showcase capture; Decisions 0075-1 and 0075-2. Every
+PR that changes the game shows it: `.github/workflows/showcase-capture.yml` plays every
+scenario in `scenarios/` through the glyph frontend's renderer and puts a clip and its
+stills on the PR, and in the manifest the site's Showcase tab reads (step 8).
+
+## Which PRs
+
+`is_game_change.py`: a PR whose diff touches `crates/`, `frontends/`, `content/`,
+`scenarios/`, `Cargo.toml` or `Cargo.lock`, `.md` files excepted. A PR touching only
+`docs/`, specs, CI or `xtask/` is skipped. A PR from a fork is skipped, and says so in the
+job summary.
+
+## What a capture makes
+
+`store.sh fetch` (`ci/binaries/`) puts the PR head's `abhelm-headless` and `abhelm-glyph`
+in a folder: from the binary store, or built once and stored. Then `capture.sh`, for each
+`scenarios/*.json` in name order:
+- `abhelm-glyph capture <scenario> <dir>` (step 7a): a 1280×720 screen every 33 ticks and
+  `capture.json` with the capture moments.
+- `pr<N>-<sha7>-<scenario>.webm` (VP9 at 30 screens a second, about real time; re-encoded
+  at a lower rate if over 5 MB) and `pr<N>-<sha7>-<scenario>-<moment>.webp` for `first`,
+  `key`, `midpoint` and `last`, each its moment's screen (no `key` still without a command).
+  `<sha7>` is the PR's head commit.
+
+`entry.py` turns each scenario's `capture.json` into its entry: asset URLs, moments, seed,
+last tick, screen count and the last screen's text.
+
+Until spec 0137 fills the perceived view, screens show only the clock and why each advance
+stopped, and `key` is the script's last command (for two-wolves it equals `first`).
+
+## Where it is kept
+
+- The assets go to the pre-release `showcase-YYYY-MM` (UTC month of the capture), made if
+  missing.
+- Each PR's showcase record, `pr-<N>.json`, goes to the pre-release `showcase-index`. Only
+  that PR's runs write it (one concurrency group a PR), so two PRs never overwrite each
+  other.
+- `manifest.json`, beside the records, is rebuilt from every record on every run
+  (`manifest.py merge`, `index.sh`): `{"version": 1, "captures": [...]}`, newest first. Each
+  capture carries its PR's `pr`, `title`, `state` (`open`, `merged` or `closed`), `url`,
+  `closed_at` once closed, and its showcase category (Decision 0075-2): `milestone` (its
+  title, or `null`: "Unfiled"), `areas` (its `area:*` labels, without the prefix) and `type`
+  (from the Conventional Commit title). Then its `commit`, `date`, `release`, `run` and
+  `scenarios`. The PR's fields come from the workflow's event, so they are refreshed on
+  every capture and when the PR closes.
+
+**Retention** (as in Breach): an open PR keeps its last two captures, and a new capture of a
+commit already captured replaces it. On close, merged or not, only the last is kept; no
+capture is made on close, and a capture still running is cancelled. The assets let go are
+deleted from their release.
+
+## The PR comment
+
+One comment, marked `<!-- showcase-capture -->` and edited in place (`comment.py`,
+`post_comment.sh`): a row per scenario with its stills, the clip's link, its last tick and
+screen count, then the run and a link to the Showcase tab.
+
+**Advisory:** every capture step continues on error (`test_workflow.py` checks it). A
+failure edits the comment to say so, with the run's link, and the PR's checks stay as they
+were. The run's logs and each scenario's `capture.json` are kept as the `showcase-capture`
+artifact for 14 days.
+
+## Tests
+
+`python3 -m unittest discover -s ci/showcase -p "test_*.py"` (CI's `tooling` job and the
+`hook-unittests` pre-commit hook). The workflow's run itself is checked by its runs on game
+PRs.

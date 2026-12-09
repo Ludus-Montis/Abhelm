@@ -1,0 +1,9 @@
+{
+  "scenario": "core-tech-two-wolves",
+  "seed": 7,
+  "last_tick": 300,
+  "ticks_per_screen": 33,
+  "screens": 11,
+  "moments": {"first": 0, "key": 0, "midpoint": 5, "last": 10},
+  "last_screen": "tick 300\nstopped: the script's last tick"
+}

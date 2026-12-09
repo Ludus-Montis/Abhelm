@@ -1,0 +1,171 @@
+name: showcase-capture
+
+# Spec 0003 step 7b, ported from Breach's showcase capture. On a PR that changes the game
+# (ci/showcase/is_game_change.py), every scenario in scenarios/ is played headless through
+# the glyph frontend's renderer (`abhelm-glyph capture`, step 7a), with the binaries fetched
+# from the binary store (ci/binaries/store.sh, Decision 0075-1): a WebM clip (VP9, at most
+# 5 MB) and a WebP still per capture moment (ci/showcase/capture.sh). They go to the
+# pre-release showcase-YYYY-MM; the PR's record (pr-<N>.json, with its milestone, areas and
+# type, Decision 0075-2) and manifest.json go to the pre-release showcase-index
+# (ci/showcase/index.sh); one PR comment, edited in place, shows the stills. Retention: an
+# open PR keeps its last two captures, a closed one its last, its record refreshed.
+#
+# Advisory only: every capture step continues on error, a failure edits the comment to say
+# so, and the PR's checks stay as they were. A PR from a fork is skipped. One group a PR: a
+# new push, or the PR closing, cancels the capture still running.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: showcase-capture-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write        # the pre-releases, their assets and the binary store
+  pull-requests: write   # the PR comment
+  issues: write          # the comment goes through the issues API
+
+env:
+  INDEX: showcase-index
+  PR: ${{ github.event.pull_request.number }}
+  SHA: ${{ github.event.pull_request.head.sha }}
+  SITE: https://ludus-montis.github.io/abhelm/#showcase
+  TARGET: x86_64-unknown-linux-gnu
+
+jobs:
+  decide:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      game: ${{ steps.game.outputs.game }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Does this PR change the game?
+        id: game
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "Showcase capture skipped: a PR from a fork ($HEAD_REPO) can't publish." \
+              >> "$GITHUB_STEP_SUMMARY"
+            echo "game=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 ci/showcase/is_game_change.py "origin/${{ github.base_ref }}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  capture:
+    needs: decide
+    if: needs.decide.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Install ffmpeg
+        id: apt
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends ffmpeg > /dev/null
+
+      - name: Fetch the binaries from the store
+        id: binaries
+        if: steps.apt.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 45
+        run: bash ci/binaries/store.sh fetch "$SHA" release "$TARGET" "$RUNNER_TEMP/bin"
+
+      - name: Capture every scenario
+        id: capture
+        if: steps.binaries.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          echo "RELEASE=showcase-$(date -u +%Y-%m)" >> "$GITHUB_ENV"
+          bash ci/showcase/capture.sh "$PR" "$SHA" "showcase-$(date -u +%Y-%m)" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            "$RUNNER_TEMP/bin" out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        continue-on-error: true
+        with:
+          name: showcase-capture
+          path: |
+            out/capture.json
+            out/work/*.log
+            out/work/*.capture.json
+          retention-days: 14
+
+      - name: Publish the capture
+        id: publish
+        if: steps.capture.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          gh release view "$RELEASE" > /dev/null 2>&1 || \
+            gh release create "$RELEASE" --prerelease --title "Showcase $RELEASE" \
+              --notes "Showcase captures (spec 0003 step 7b); listed in $INDEX's manifest.json."
+          gh release view "$INDEX" > /dev/null 2>&1 || \
+            gh release create "$INDEX" --prerelease --title "Showcase index" \
+              --notes "Each PR's showcase record and manifest.json, which the site reads."
+          gh release upload "$RELEASE" out/assets/* --clobber
+          mkdir -p idx
+          gh release download "$INDEX" -p "pr-$PR.json" -D idx 2>/dev/null || true
+          python3 ci/showcase/manifest.py add "idx/pr-$PR.json" out/capture.json \
+            "$GITHUB_EVENT_PATH" > removed.txt
+          bash ci/showcase/index.sh "idx/pr-$PR.json" removed.txt
+
+      - name: The PR comment
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 ci/showcase/comment.py body out/capture.json "$SITE" > comment.md
+          bash ci/showcase/post_comment.sh "$PR" comment.md
+
+      - name: Say the capture failed
+        if: >-
+          !cancelled() && (steps.apt.outcome == 'failure' || steps.binaries.outcome == 'failure' ||
+          steps.capture.outcome == 'failure' || steps.publish.outcome == 'failure')
+        continue-on-error: true
+        run: |
+          python3 ci/showcase/comment.py failed \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$SHA" > comment.md
+          bash ci/showcase/post_comment.sh "$PR" comment.md
+          echo "Showcase capture failed (advisory): see the steps above." >> "$GITHUB_STEP_SUMMARY"
+
+  # On close, merged or not, the PR keeps only its last capture, and its record takes the
+  # PR's milestone, areas and type as they are now. No new capture is made.
+  close:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Keep only the last capture
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p idx
+          if ! gh release download "$INDEX" -p "pr-$PR.json" -D idx 2>/dev/null; then
+            echo "PR $PR has no showcase record; nothing to keep." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 ci/showcase/manifest.py close "idx/pr-$PR.json" "$GITHUB_EVENT_PATH" > removed.txt
+          bash ci/showcase/index.sh "idx/pr-$PR.json" removed.txt

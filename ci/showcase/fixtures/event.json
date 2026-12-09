@@ -1,0 +1,11 @@
+{
+  "pull_request": {
+    "number": 42,
+    "title": "feat(sim): wolves circle their prey",
+    "html_url": "https://github.com/Ludus-Montis/abhelm/pull/42",
+    "merged": false,
+    "closed_at": null,
+    "milestone": {"title": "Spec 0137: Know your enemy, seen"},
+    "labels": [{"name": "area:sim"}, {"name": "enhancement"}, {"name": "area:frontend"}]
+  }
+}

@@ -395,6 +395,7 @@ Scenarios:
 - Step 4: PR lint, Decisions and docs checks: `xtask pr-lint`, `decisions`, `docs`, `glossary` (advisory); `pr-lint.yml`, `docs.yml`; generated `INDEX.md`.
 - Step 6: headless runner and run harness: the launcher `abhelm-scenario` (`Scenario`, `run`, `RunRecord`), `abhelm-headless <scenario> [out]` writing `snapshot.json`, `event-log.json`, `digest.txt`; golden runs (`insta`), the determinism digest and the swapped-order trial in `crates/abhelm-scenario/tests/`; arch-check's launcher role (Decision 0026-1).
 - Step 7a: glyph capture: `abhelm-glyph capture <scenario> <out>` (screens as PPM, `capture.json` with the capture moments); the launcher's `start`; `abhelm-api` re-exports `Tick`, `Ticks`.
+- Step 7b: showcase capture in CI: `.github/workflows/showcase-capture.yml` and `ci/showcase/` (`is_game_change.py`, `capture.sh`, `entry.py`, `manifest.py` with the showcase category, `index.sh`, `comment.py`, `post_comment.sh`); binaries from the binary store.
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
 - Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
 - Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).
