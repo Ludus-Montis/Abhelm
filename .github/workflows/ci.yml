@@ -139,7 +139,7 @@ jobs:
       - name: Python unittests
         run: |
           # Each directory holding tests is its own top level (no packages).
-          for dir in $(find .claude/hooks ci -name 'test_*.py' -printf '%h\n' 2>/dev/null | sort -u); do
+          for dir in $(find .claude/hooks ci tools -name 'test_*.py' -printf '%h\n' 2>/dev/null | sort -u); do
             python -m unittest discover -s "$dir" -p 'test_*.py'
           done
       # Every build flag lives in a build input, so the binary store's key covers it

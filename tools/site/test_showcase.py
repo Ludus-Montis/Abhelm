@@ -1,0 +1,118 @@
+"""The Showcase tab (spec 0003 step 8; Decision 0075-2): built from the showcase manifest,
+each PR's captures under its milestone ("Unfiled" without one), one page a filter."""
+import os
+import tempfile
+import unittest
+
+from build import build
+from showcase_tab import filter_pages, milestone_groups
+
+
+def capture(pr, *, milestone=None, areas=(), kind="feat", state="open", date="2026-12-09T10:00:00Z"):
+    return {
+        "pr": pr,
+        "title": f"{kind}(sim): change {pr}",
+        "state": state,
+        "url": f"https://github.com/Ludus-Montis/abhelm/pull/{pr}",
+        "milestone": milestone,
+        "areas": list(areas),
+        "type": kind,
+        "commit": f"{pr:07d}abcdef",
+        "date": date,
+        "release": "showcase-2026-12",
+        "run": "https://github.com/Ludus-Montis/abhelm/actions/runs/1",
+        "scenarios": [{
+            "name": "two-wolves",
+            "clip": f"https://example.test/pr{pr}-two-wolves.webm",
+            "stills": {m: f"https://example.test/pr{pr}-two-wolves-{m}.webp"
+                       for m in ("first", "midpoint", "last")},
+            "last_tick": 990,
+            "screens": 31,
+        }],
+    }
+
+
+def built(captures):
+    """The site built from a manifest of <captures>: {relative path: text}."""
+    with tempfile.TemporaryDirectory() as out:
+        build(out, {"version": 1, "captures": captures}, [], [])
+        pages = {}
+        for root, _, files in os.walk(out):
+            for name in files:
+                path = os.path.join(root, name)
+                with open(path, encoding="utf-8") as f:
+                    pages[os.path.relpath(path, out)] = f.read()
+        return pages
+
+
+class EmptyManifest(unittest.TestCase):
+    def test_empty_manifest_says_there_are_no_captures_yet(self):
+        page = built([])[os.path.join("showcase", "index.html")]
+        self.assertIn("No captures yet", page)
+
+
+class PublishedCapture(unittest.TestCase):
+    def test_published_capture_shows_its_clip_and_stills_under_its_pr_and_milestone(self):
+        page = built([capture(7, milestone="Spec 0137: Know your enemy, seen")])[
+            os.path.join("showcase", "index.html")]
+        milestone = page.index("Spec 0137: Know your enemy, seen")
+        pr = page.index("#7")
+        self.assertLess(milestone, pr)
+        self.assertIn('href="https://example.test/pr7-two-wolves.webm"', page)
+        for moment in ("first", "midpoint", "last"):
+            self.assertIn(f'src="https://example.test/pr7-two-wolves-{moment}.webp"', page)
+        self.assertGreater(page.index("pr7-two-wolves.webm"), pr)
+
+    def test_pr_without_milestone_is_unfiled(self):
+        groups = milestone_groups([capture(3), capture(4, milestone="Spec 0004: Core tech")])
+        self.assertEqual([name for name, _ in groups], ["Spec 0004: Core tech", "Unfiled"])
+        self.assertEqual([c["pr"] for c in dict(groups)["Unfiled"]], [3])
+
+    def test_a_milestones_prs_read_in_pr_order(self):
+        groups = milestone_groups([
+            capture(9, milestone="M", date="2026-12-09T12:00:00Z"),
+            capture(5, milestone="M", date="2026-12-08T12:00:00Z"),
+        ])
+        self.assertEqual([c["pr"] for c in dict(groups)["M"]], [5, 9])
+
+    def test_html_in_a_title_is_escaped(self):
+        risky = capture(8)
+        risky["title"] = "feat: <script>alert(1)</script>"
+        page = built([risky])[os.path.join("showcase", "index.html")]
+        self.assertNotIn("<script>alert", page)
+        self.assertIn("&lt;script&gt;", page)
+
+
+class Filters(unittest.TestCase):
+    def setUp(self):
+        self.captures = [
+            capture(1, areas=["sim"], kind="feat"),
+            capture(2, areas=["perception"], kind="fix", state="merged"),
+            capture(3, areas=["sim", "perception"], kind="fix"),
+        ]
+
+    def test_area_filter_shows_only_prs_with_that_area_label(self):
+        page = built(self.captures)[os.path.join("showcase", "area", "perception", "index.html")]
+        self.assertNotIn("pull/1\"", page)
+        self.assertIn("pull/2\"", page)
+        self.assertIn("pull/3\"", page)
+
+    def test_type_filter_shows_only_prs_of_that_type(self):
+        page = built(self.captures)[os.path.join("showcase", "type", "feat", "index.html")]
+        self.assertIn("pull/1\"", page)
+        self.assertNotIn("pull/2\"", page)
+        self.assertNotIn("pull/3\"", page)
+
+    def test_state_filter_shows_only_prs_in_that_state(self):
+        pages = filter_pages(self.captures)
+        self.assertEqual([c["pr"] for c in pages[("state", "merged")]], [2])
+
+    def test_every_filter_is_linked_from_the_tab(self):
+        page = built(self.captures)[os.path.join("showcase", "index.html")]
+        for link in ("area/sim/", "area/perception/", "type/feat/", "type/fix/",
+                     "state/open/", "state/merged/"):
+            self.assertIn(f'href="/abhelm/showcase/{link}"', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

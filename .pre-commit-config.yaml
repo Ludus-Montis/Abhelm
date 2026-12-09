@@ -27,10 +27,10 @@ repos:
       - id: hook-unittests
         name: hook unittests
         entry: >-
-          bash -c 'for dir in $(find .claude/hooks ci -name "test_*.py" -printf "%h\n" 2>/dev/null | sort -u);
+          bash -c 'for dir in $(find .claude/hooks ci tools -name "test_*.py" -printf "%h\n" 2>/dev/null | sort -u);
           do python3 -m unittest discover -s "$dir" -p "test_*.py" || exit 1; done'
         language: system
-        files: ^(\.claude/hooks|ci)/
+        files: ^(\.claude/hooks|ci|tools)/
         pass_filenames: false
       - id: branch-name
         name: Conventional Branch name
