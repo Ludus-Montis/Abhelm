@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use abhelm_content::{CheckedContent, CreatureId};
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_scenario::{RunRecord, Scenario, load_content, run};
-use abhelm_sim::snapshot::WorldEventRecord;
+use abhelm_sim::snapshot::{TraitsRecord, WorldEventRecord};
 
 const SHOWCASE: &str = "core-tech-two-wolves";
 
@@ -38,13 +38,13 @@ fn on_threads(threads: usize, scenario: &Scenario) -> RunRecord {
 }
 
 /// Each scenario actor's expanded traits, as its `Spawned` logged them, in scenario order.
-fn spawned_traits(record: &RunRecord) -> Vec<(u64, String)> {
+fn spawned_traits(record: &RunRecord) -> Vec<(u64, TraitsRecord)> {
     record
         .snapshot
         .event_log
         .iter()
         .filter_map(|logged| match &logged.event {
-            WorldEventRecord::Spawned { traits, .. } => Some((logged.tick, format!("{traits:?}"))),
+            WorldEventRecord::Spawned { traits, .. } => Some((logged.tick, traits.clone())),
             _ => None,
         })
         .collect()
@@ -59,13 +59,22 @@ fn the_showcase_interleaves_both_wolves_on_one_clock() {
         spawned.iter().all(|(tick, _)| *tick == 0),
         "Spawned at tick 0"
     );
-    let fiendish = spawned.get(1).expect("fiendish_wolf's Spawned");
-    for trait_id in ["fiendish", "fire_affinity", "fire_natural_attacks"] {
-        assert!(
-            fiendish.1.contains(trait_id),
-            "expanded traits hold {trait_id}"
-        );
-    }
+    let expanded: TraitsRecord = [
+        ("fiendish", 1),
+        ("fire_affinity", 2),
+        ("fire_natural_attacks", 1),
+    ]
+    .into_iter()
+    .map(|(trait_id, level)| (trait_id.to_owned(), level))
+    .collect();
+    assert_eq!(
+        spawned
+            .iter()
+            .map(|(_, traits)| traits.clone())
+            .collect::<Vec<_>>(),
+        vec![TraitsRecord::new(), expanded],
+        "grey_wolf lists none; fiendish_wolf's expand"
+    );
     let ticks = |seconds: &[u64]| seconds.iter().map(|&tick| Tick(tick)).collect::<Vec<_>>();
     assert_eq!(
         record.resolutions_by_actor,

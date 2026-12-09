@@ -435,7 +435,7 @@ go red to green, and `scenarios/` holds only content-reference actors.
 
 ### Step 11b: Showcase: two wolves on one clock
 **Needs:** step 11a
-**Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `tests/core_tech_showcase.rs`
+**Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `crates/abhelm-scenario/tests/core_tech_showcase.rs`
 **Pattern:** *Golden-run scenario* (a seed plus a command script, with a snapshot of the
 end state). It shows the slice end to end. Alternatives considered: unit tests only (no
 showcase for Gate 2).
@@ -457,7 +457,7 @@ Scenarios:
 - Given the golden snapshot, when an action duration in content changes, then the snapshot
   test fails and shows the diff.
 
-Done when: `tests/core_tech_showcase.rs` goes red to green, and the showcase capture shows
+Done when: `crates/abhelm-scenario/tests/core_tech_showcase.rs` goes red to green, and the showcase capture shows
 the scenario.
 
 ## Built
