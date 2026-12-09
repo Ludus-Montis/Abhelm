@@ -1,7 +1,7 @@
 """The small REST client sync.py and priority_sync.py use (ported from Breach): list and
 create labels, milestones and issues, close and comment on an issue, add a sub-issue, add
 and remove an issue's labels, set its milestone, read and open or close a milestone, list a PR's changed files;
-nothing more."""
+read a PR, its issue comments and the issues carrying a label (ci/followups/run.py); nothing more."""
 
 import json
 import re
@@ -129,3 +129,23 @@ class GitHubClient:
     def pull_files(self, number):
         """(filename, patch) per changed file; patch is None for a binary or huge diff."""
         return [(f["filename"], f.get("patch")) for f in self._list(f"pulls/{number}/files")]
+
+    def pull_request(self, number):
+        """A PR's number, link and body."""
+        pr = self._request("GET", f"{self.base}/pulls/{number}")[0]
+        return {"number": pr["number"], "html_url": pr["html_url"], "body": pr.get("body") or ""}
+
+    def issue_comments(self, number):
+        """A PR's or an issue's comments, oldest first: link, body and times."""
+        return [
+            {key: c.get(key) for key in ("html_url", "body", "created_at", "updated_at")}
+            for c in self._list(f"issues/{number}/comments")
+        ]
+
+    def issues_labelled(self, name):
+        """Every issue (not PR), open or closed, carrying the label `name`."""
+        return [
+            {"number": i["number"], "title": i["title"], "body": i.get("body") or "", "state": i["state"]}
+            for i in self._list(f"issues?state=all&labels={urllib.parse.quote(name, safe='')}")
+            if "pull_request" not in i
+        ]

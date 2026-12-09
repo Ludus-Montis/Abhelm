@@ -11,7 +11,7 @@ run changes nothing, and it never renames or deletes.
 
 | Desired state | Comes from |
 |---|---|
-| The fixed labels: type, area, horizon, `needs-triage`, `question`, `raise-when:*`, `priority:p0`–`p3`, `handoff`, `cascade` | `labels.FIXED`; a new label is a line there |
+| The fixed labels: type, area, horizon, `needs-triage`, `question`, `raise-when:*`, `priority:p0`–`p3`, `handoff`, `cascade`, `tech-debt`, `doubt` | `labels.FIXED`; a new label is a line there |
 | A `raise-when:spec-NNNN` label and a milestone `Spec NNNN: <title>` per spec | each `specs/NNNN-*.md` |
 | A step issue per `### Step <id>` heading, a sub-issue of the spec's own issue, in the milestone, labelled `implementation` | the spec's front matter `issue:` (else its number) |
 | A step issue whose heading is gone: closed as not planned, with a comment naming the spec's steps now | |
@@ -50,6 +50,14 @@ removed and a milestone someone set stays. It fails when there is no type, when 
 issues are in two milestones and the PR has none, or when its token can't write (a fork's;
 Dependabot's labels come from `.github/dependabot.yml` so it writes nothing). The owner makes
 `filing` a required check.
+
+## review-followups (`ci/followups/run.py`)
+Run by `.github/workflows/review-followups.yml` when a PR merges (spec 0057 step 5, Decision
+0057-1). It files each review finding still open as a follow-up issue labelled `tech-debt`
+or `doubt` and `needs-triage`, a sub-issue of the PR's triggering issue in its milestone,
+known by `<!-- review-followup: pr <P> <nit|doubt> <item> -->`. It uses `github_client`
+(the PR, its comments, `issues_labelled`, `create_issue`, `add_sub_issue`) and
+`graphql_client` (`pull_request_review`). See `ci/followups/README.md`.
 
 ## milestones (`milestones.py`)
 Run by `.github/workflows/milestones.yml` when an issue closes, reopens, or joins or leaves a

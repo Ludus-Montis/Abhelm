@@ -1,0 +1,31 @@
+name: review-followups
+
+# Spec 0057 step 5, Decisions 0057-1 and 0057-2. When a PR merges, each review finding still
+# open (a step-review row, a Claude review bullet, a rubric-judge doubt, an unresolved review
+# thread) becomes a follow-up issue labelled `tech-debt` or `doubt`, plus `needs-triage`: a
+# sub-issue of the PR's triggering issue, in its milestone (ci/followups/run.py). A rerun files
+# nothing twice. A PR closed without merging is skipped.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: review-followups-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  followups:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: File the follow-up issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/followups/run.py

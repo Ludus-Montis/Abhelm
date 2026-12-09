@@ -265,3 +265,4 @@ the PR.
 - Step 2: reply table and open findings (`ci/followups/replies.py`).
 - Step 3: reviewer and reply conventions (`.claude/agents/step-reviewer.md`, `/implement-step` step 7, `ci/followups/test_conventions.py`).
 - Step 4: follow-up issue plan (`ci/followups/plan.py`).
+- Step 5: the merge-time job (`ci/followups/run.py`, `.github/workflows/review-followups.yml`).
