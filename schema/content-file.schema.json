@@ -21,6 +21,35 @@
       "description": "A body plan's id, the key it is listed under in `body_plans`.",
       "type": "string"
     },
+    "Classification": {
+      "additionalProperties": false,
+      "description": "A form a creature fits, derived from its traits and parts, keyed by id in `classifications`.",
+      "properties": {
+        "description": {
+          "description": "A line describing the classification.",
+          "type": "string"
+        },
+        "parts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "The part kinds a creature's body must have, each with its exact count.",
+          "type": "object"
+        },
+        "traits": {
+          "description": "The traits a creature must hold, at any level.",
+          "items": {
+            "$ref": "#/$defs/TraitId"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
     "Creature": {
       "additionalProperties": false,
       "description": "A kind of living thing, keyed by id in `creatures`.",
@@ -176,6 +205,10 @@
       ],
       "type": "object"
     },
+    "TraitId": {
+      "description": "A trait's id, the key it is listed under in `traits`.",
+      "type": "string"
+    },
     "TraitLevel": {
       "description": "How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two\nlevels, the higher wins.",
       "minimum": 0,
@@ -196,6 +229,13 @@
         "$ref": "#/$defs/BodyPlan"
       },
       "description": "The body plan entries, by id.",
+      "type": "object"
+    },
+    "classifications": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Classification"
+      },
+      "description": "The classification entries, by id.",
       "type": "object"
     },
     "creatures": {

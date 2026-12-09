@@ -152,6 +152,12 @@ Scenarios:
 
 Done when: `crates/abhelm-content/tests/classifications.rs` is green.
 
+Built as: a part count is exact (`quadruped` needs exactly 4 `leg`; a six-legged plan
+doesn't fit), required traits are held at any level, and part kinds a classification
+doesn't name are free. `fits` takes the expanded traits and any part kinds, so a plan,
+a copied body or (step 7) perceived parts all go through it. "At least" counts and near
+misses are #81's.
+
 ### Step 4: Detail map and positions behind the space module
 **Needs:** step 1
 **Touches:** `crates/abhelm-sim/src/space/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-scenario/src/`, `docs/reference/scenario-format.md`
@@ -308,3 +314,4 @@ Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the re
 ## Built
 - Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).
 - Step 2: body plans as content entries (`content/body_plans/`, `CheckedContent::body_plans`; parts with `PartKind`, `inside` and `revealed_by`); `body_plan` and `size` (a `Length`) on creatures, both optional for now.
+- Step 3: classifications as content entries (`content/classifications/`, `CheckedContent::classifications`; required `traits` and exact `parts` counts) and `fits(classification, traits, parts)`; the `scaled` trait (`content/traits/coverings.json`).

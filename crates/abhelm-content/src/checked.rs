@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use abhelm_quantities::{Length, Seconds, Ticks};
 
 use crate::body_plans::{self, BodyPlanId, CheckedBodyPlan};
+use crate::classifications::{self, CheckedClassification, ClassificationId};
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::grounds::{CheckedGround, GroundId};
 use crate::raw::{CreatureId, RawContent, RawCreature, RawLength, RawSeconds, Sourced};
@@ -42,12 +43,15 @@ pub struct CheckedContent {
     pub grounds: BTreeMap<GroundId, CheckedGround>,
     /// The body plans: every part's `inside` names a part of the same plan.
     pub body_plans: BTreeMap<BodyPlanId, CheckedBodyPlan>,
+    /// The classifications: every trait one requires is registered. Never held by a
+    /// creature; `fits` derives them (Decision 0078-3).
+    pub classifications: BTreeMap<ClassificationId, CheckedClassification>,
 }
 
 /// Checks every raw body plan, then every raw creature against the checked `traits` and
 /// the raw plans' ids (so a plan with its own error isn't reported again by each creature
-/// naming it); entries that fail are left out and their errors pushed. Grounds need no
-/// check past the raw stage.
+/// naming it), and every classification against `traits`; entries that fail are left out
+/// and their errors pushed. Grounds need no check past the raw stage.
 pub fn check(
     raw: RawContent,
     traits: TraitRegistry,
@@ -59,11 +63,13 @@ pub fn check(
         .map(|(id, sourced)| (id, CheckedGround::from(sourced.entry)))
         .collect();
     let plan_ids: BTreeSet<BodyPlanId> = raw.body_plans.keys().cloned().collect();
+    let classifications = classifications::check(raw.classifications, &traits, errors);
     let mut content = CheckedContent {
         creatures: BTreeMap::new(),
         traits,
         grounds,
         body_plans: body_plans::check(raw.body_plans, errors),
+        classifications,
     };
     for (id, sourced) in raw.creatures {
         let mut field = FieldCheck {

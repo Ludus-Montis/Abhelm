@@ -186,12 +186,37 @@ not in the plan is a dangling reference at `$.body_plans.<plan>.parts.<part>.ins
 the plan is left out. A heart is inside the torso and revealed by no sense: only knowledge
 of the kind supplies it. The committed plans are in `content/body_plans/`.
 
+## Classifications (`classifications`)
+
+| Key | Type | After checking | Meaning |
+|---|---|---|---|
+| `description` | string | `String` | A line describing the classification |
+| `traits` | array of trait ids (optional) | `BTreeSet<TraitId>` | The traits a creature must hold, at any level |
+| `parts` | part kind → count (optional) | `BTreeMap<PartKind, u32>` | The part kinds a creature's body must have, each with its exact count |
+
+```json
+{
+  "classifications": {
+    "quadruped": { "description": "Walks on four legs.", "parts": { "leg": 4 } },
+    "reptile": { "description": "Covered in scales.", "traits": ["scaled"] }
+  }
+}
+```
+
+A classification is a predicate as data, never held by a creature: it is derived from the
+creature's traits and parts (Decision 0078-3). `fits(classification, traits, parts)` is
+true when every required trait is held and each named part kind appears exactly its count
+times; part kinds it doesn't name are free. A trait not registered is a dangling reference
+at `$.classifications.<id>.traits[<index>]`, and the classification is left out. The
+committed ones are in `content/classifications/`.
+
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).
 2. **Checked:** every required field present, durations above zero, seconds converted to
    ticks (`Ticks::try_from_seconds`), trait conferrals resolved and acyclic, every trait a
    creature lists registered, every body plan a creature names defined, every part's
-   `inside` a part of its plan, every size above zero.
+   `inside` a part of its plan, every size above zero, every trait a classification
+   requires registered.
 
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
 each with its file and JSON path (`content/creatures/a.json $.creatures.wolf.colour: …`).
