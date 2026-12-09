@@ -80,6 +80,10 @@ Scenarios:
 - Given a push to `main` that changes a build input, then `binary-store.yml` fills its key
   labelled `main <sha>`.
 
+Note from step 1: `store_key.sh` keys with the toolchain pin of the checkout that runs it,
+not of the keyed commit. Build a miss with that same pin (`RUSTUP_TOOLCHAIN` from the
+head, as Breach does), so the key's toolchain is the one the binary was built with.
+
 Done when: `ci/binaries/test_store.py` is green (with `gh` stubbed).
 
 ### Step 3: Prune
@@ -102,3 +106,4 @@ Scenarios:
 Done when: `ci/binaries/test_prune.py` is green.
 
 ## Built
+- Step 1: `ci/binaries/store_key.sh` (the store key) and `check_build_inputs.py` (the build-input check, run in CI's `tooling` job).
