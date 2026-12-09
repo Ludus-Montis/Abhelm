@@ -81,7 +81,7 @@ pub struct RawCreature {
     /// The body plan the creature is made from, by reference (Decision 0078-3). May be
     /// left out, but not given as `null`.
     #[serde(default, deserialize_with = "present")]
-    #[schemars(with = "BodyPlanId")]
+    #[schemars(with = "String")]
     pub body_plan: Option<BodyPlanId>,
     /// The creature's typical size, in metres. May be left out, but not given as `null`.
     #[serde(default, deserialize_with = "present")]

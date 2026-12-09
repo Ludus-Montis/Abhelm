@@ -17,10 +17,6 @@
       ],
       "type": "object"
     },
-    "BodyPlanId": {
-      "description": "A body plan's id, the key it is listed under in `body_plans`.",
-      "type": "string"
-    },
     "Classification": {
       "additionalProperties": false,
       "description": "A form a creature fits, derived from its traits and parts, keyed by id in `classifications`.",
@@ -34,13 +30,13 @@
             "minimum": 0,
             "type": "integer"
           },
-          "description": "The part kinds a creature's body must have, each with its exact count.",
+          "description": "The part kinds a creature's body must have, each with its exact count; a count of 0\nmeans the body has none of that kind.",
           "type": "object"
         },
         "traits": {
           "description": "The traits a creature must hold, at any level.",
           "items": {
-            "$ref": "#/$defs/TraitId"
+            "type": "string"
           },
           "type": "array"
         }
@@ -55,8 +51,8 @@
       "description": "A kind of living thing, keyed by id in `creatures`.",
       "properties": {
         "body_plan": {
-          "$ref": "#/$defs/BodyPlanId",
-          "description": "The body plan the creature is made from, by reference (Decision 0078-3). May be\nleft out, but not given as `null`."
+          "description": "The body plan the creature is made from, by reference (Decision 0078-3). May be\nleft out, but not given as `null`.",
+          "type": "string"
         },
         "description": {
           "description": "A line describing the creature.",
@@ -111,8 +107,8 @@
       "description": "A node of a body plan, keyed by id in the plan's `parts`.",
       "properties": {
         "inside": {
-          "$ref": "#/$defs/PartId",
-          "description": "The part of the same plan this one is inside of, if any."
+          "description": "The part of the same plan this one is inside of, if any.",
+          "type": "string"
         },
         "kind": {
           "$ref": "#/$defs/PartKind",
@@ -131,10 +127,6 @@
         "kind"
       ],
       "type": "object"
-    },
-    "PartId": {
-      "description": "A part's id, the key it is listed under in its plan's `parts`.",
-      "type": "string"
     },
     "PartKind": {
       "description": "What kind of part a part is: a closed enum that grows with the anatomy slice (#81). A\nkind content names that isn't here fails the load.",
@@ -204,10 +196,6 @@
         "description"
       ],
       "type": "object"
-    },
-    "TraitId": {
-      "description": "A trait's id, the key it is listed under in `traits`.",
-      "type": "string"
     },
     "TraitLevel": {
       "description": "How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two\nlevels, the higher wins.",

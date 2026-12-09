@@ -38,6 +38,7 @@ pub struct RawClassification {
     pub description: String,
     /// The traits a creature must hold, at any level.
     #[serde(default)]
+    #[schemars(with = "Vec<String>")]
     pub traits: Vec<TraitId>,
     /// The part kinds a creature's body must have, each with its exact count; a count of 0
     /// means the body has none of that kind.
