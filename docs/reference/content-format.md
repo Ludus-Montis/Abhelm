@@ -59,8 +59,11 @@ has one written source, a file and a JSON path. A variant repeats the few fields
 | `wind_up` | seconds, above zero | `Ticks` | The wind-up of the creature's action |
 | `recovery` | seconds, above zero | `Ticks` | The recovery after the creature's action |
 | `traits` | set of trait id → level (optional) | `BTreeMap<TraitId, TraitLevel>` | The traits the creature lists |
+| `body_plan` | body plan id (optional) | `Option<BodyPlanId>` | The body plan the creature is made from (Decision 0078-3) |
+| `size` | metres, above zero (optional) | `Option<Length>` | The creature's typical size |
 
-Every key but `traits` is required.
+`description`, `wind_up` and `recovery` are required; the others may be left out, but not
+given as `null`.
 
 ```json
 {
@@ -69,6 +72,8 @@ Every key but `traits` is required.
       "description": "A wolf touched by a fiend.",
       "wind_up": 0.3,
       "recovery": 0.5,
+      "body_plan": "quadruped",
+      "size": 1.1,
       "traits": { "fiendish": 1 }
     }
   }
@@ -80,6 +85,10 @@ must be a registered trait, else a dangling reference at `$.creatures.<id>.trait
 The checked creature keeps exactly the listed set (`fiendish 1`), never the expanded one:
 expansion (below) gives `fiendish 1`, `fire_affinity 2` and `fire_natural_attacks 1` at
 spawn, and again whenever a trait is gained or lost (Decision 0078-2).
+
+`body_plan` must name a body plan entry, else a dangling reference at
+`$.creatures.<id>.body_plan`, naming the plan. A `size` of zero, below zero or not finite is
+an error at `$.creatures.<id>.size`.
 
 ## Traits (`traits`)
 
@@ -142,11 +151,47 @@ A ground is what a tile is made of (Decision 0137-4). Each is an entry, so a new
 needs no code; `CheckedContent::grounds` holds them by id. The committed ones are in
 `content/grounds/`.
 
+## Body plans (`body_plans`)
+
+| Key | Type | After checking | Meaning |
+|---|---|---|---|
+| `parts` | part id → part | `BTreeMap<PartId, CheckedPart>` | The parts a creature made from the plan has |
+
+A part:
+
+| Key | Type | After checking | Meaning |
+|---|---|---|---|
+| `kind` | part kind | `PartKind` | `head`, `torso`, `leg`, `tail` or `heart` |
+| `inside` | part id (optional) | `Option<PartId>` | The part of the same plan this one sits within |
+| `revealed_by` | array of senses (optional) | `BTreeSet<Sense>` | The senses that can reveal the part; left out, none can |
+
+```json
+{
+  "body_plans": {
+    "quadruped": {
+      "parts": {
+        "torso": { "kind": "torso", "revealed_by": ["sight"] },
+        "front_left_leg": { "kind": "leg", "revealed_by": ["sight"] },
+        "heart": { "kind": "heart", "inside": "torso" }
+      }
+    }
+  }
+}
+```
+
+A creature names one body plan by reference; the sim copies it at spawn and the creature
+owns its body from then on (Decisions 0078-1, 0078-3). A part kind not in the list fails
+the load at `$.body_plans.<plan>.parts.<part>.kind`, naming it. An `inside` naming a part
+not in the plan is a dangling reference at `$.body_plans.<plan>.parts.<part>.inside`, and
+the plan is left out. A heart is inside the torso and revealed by no sense: only knowledge
+of the kind supplies it. The committed plans are in `content/body_plans/`.
+
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).
 2. **Checked:** every required field present, durations above zero, seconds converted to
    ticks (`Ticks::try_from_seconds`), trait conferrals resolved and acyclic, every trait a
-   creature lists registered.
+   creature lists registered, every body plan a creature names defined, every part's
+   `inside` a part of its plan, every size above zero.
 
 The sim receives only `CheckedContent`. Every error from every stage is reported at once,
 each with its file and JSON path (`content/creatures/a.json $.creatures.wolf.colour: …`).
