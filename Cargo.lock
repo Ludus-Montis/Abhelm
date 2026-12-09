@@ -65,6 +65,7 @@ dependencies = [
  "abhelm-perception",
  "abhelm-quantities",
  "abhelm-sim",
+ "abhelm-storage",
  "insta",
  "rayon",
  "serde",

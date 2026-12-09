@@ -63,6 +63,7 @@ fn a_changed_outcome_fails_the_golden_run() {
     let mut changed = unchanged.clone();
     changed.actors.push(ScenarioActor {
         creature: abhelm_content::CreatureId("grey_wolf".to_owned()),
+        position: abhelm_scenario::ScenarioPosition { x: 1, y: 0 },
     });
     settings.bind(|| {
         assert_golden("core-tech-two-wolves", &unchanged);

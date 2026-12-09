@@ -20,7 +20,7 @@ use crate::space::{DetailMapError, PlaceError};
 
 pub use record::{
     ActionRecord, ComponentRecord, DetailMapRecord, EntityRecord, HeldTraitsRecord,
-    LoggedEventRecord, QueuedRecord, TraitsRecord, WorldEventRecord,
+    LoggedEventRecord, QueuedRecord, TilePositionRecord, TraitsRecord, WorldEventRecord,
 };
 pub(crate) use run_state::{RunState, RunStateRef};
 
