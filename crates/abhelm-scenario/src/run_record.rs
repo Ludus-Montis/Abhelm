@@ -10,8 +10,6 @@ use abhelm_sim::event_log::WorldEvent;
 use abhelm_sim::sim::Sim;
 use abhelm_sim::snapshot::{Snapshot, digest};
 
-use abhelm_storage::EntityId;
-
 use crate::map::check_grounds;
 use crate::scenario::{Scenario, ScenarioError};
 use crate::spawning::resolve_actors;
@@ -38,7 +36,17 @@ pub struct RunRecord {
 /// advance, or a failed snapshot.
 pub fn run(scenario: &Scenario, content: &CheckedContent) -> Result<RunRecord, ScenarioError> {
     let script = scenario.command_script()?;
-    let (sim, actors) = build(scenario, content)?;
+    let sim = build(scenario, content)?;
+    // The actors' entities in scenario order: setup logs one `Spawned` per actor, in order.
+    let actors: Vec<_> = sim
+        .event_log()
+        .read(..)
+        .iter()
+        .filter_map(|logged| match logged.event {
+            WorldEvent::Spawned { entity, .. } => Some(entity),
+            _ => None,
+        })
+        .collect();
     let mut port = SimPort::new(sim);
     script
         .run(&mut port as &mut dyn Port, Tick(scenario.last_tick))
@@ -73,28 +81,23 @@ pub fn start(
     scenario: &Scenario,
     content: &CheckedContent,
 ) -> Result<Box<dyn Port>, ScenarioError> {
-    let (sim, _) = build(scenario, content)?;
+    let sim = build(scenario, content)?;
     Ok(Box::new(SimPort::new(sim)))
 }
 
 /// The sim on `scenario`'s map, its actors spawned from `content` and placed, in the
-/// scenario's order; and their entities, in that order.
-fn build(
-    scenario: &Scenario,
-    content: &CheckedContent,
-) -> Result<(Sim, Vec<EntityId>), ScenarioError> {
+/// scenario's order.
+fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, ScenarioError> {
     check_grounds(&scenario.map, content)?;
     let mut sim = Sim::on_map(scenario.seed, scenario.detail_map()?);
-    let mut actors = Vec::with_capacity(scenario.actors.len());
     for actor in resolve_actors(&scenario.actors, content)? {
         let spawned = sim
             .spawn(actor.listed, actor.repeat, &content.traits)
             .map_err(ScenarioError::Spawn)?;
         sim.place(spawned, actor.position)
             .map_err(ScenarioError::Place)?;
-        actors.push(spawned);
     }
-    Ok((sim, actors))
+    Ok(sim)
 }
 
 impl RunRecord {
