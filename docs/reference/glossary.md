@@ -165,6 +165,10 @@ Columns:
 | Filing | The labels and milestone a PR carries: inherited from the issues it closes, its type from its title, its areas from its paths (Decision 0071-1) | `Filing`, `filing`, `pr_filing.py` (`ci/github/`) | n/a | PR metadata, tagging | 0071-1 |
 | Playtest issue | The one issue labelled `playtest` that opens when a spec's milestone closes, carrying its showcase scenario, how to run it and the prompts (Decision 0076-1) | `playtest_issue`, `playtest_marker` (`ci/github/milestones.py`) | n/a | review ticket, QA issue | 0076-1 |
 | Gate 1 metrics | The mechanical trend for one run: tests, line coverage per crate, clippy warnings, files over the size limit (Decision 0002-9) | `Metrics`, `metrics` (`xtask/src/metrics.rs`) | n/a | stats, progress log | spec 0003 |
+| Binary store | The `binary-store` pre-release holding built `abhelm-headless` and `abhelm-glyph`, one zip per store key | `ci/binaries/store.sh` (proposed) | n/a | cache, artifact store | 0075-1 |
+| Store key | A built binary's identity: a hash of the git trees of every build input, plus toolchain, profile and target | `ci/binaries/store_key.sh` (proposed) | n/a | cache key, hash | 0075-1 |
+| Build input | A path whose change can change a build: `crates/`, `frontends/`, `xtask/`, `Cargo.toml`, `Cargo.lock`, `.cargo/`, `rust-toolchain.toml`; build flags may be set only there | `check_build_inputs.py` (proposed) | n/a | source, dependency | 0075-1 |
+| Showcase category | Where a PR's captures appear on the Showcase tab: its spec milestone; areas and type are filters | `milestone`, `areas`, `type` in the manifest record (proposed) | n/a | tag, group | 0075-2 |
 | Baseline | The Gate 1 metrics of the latest push to `main`, kept as the `gate1-metrics` artifact, that a PR is compared with | `baseline` | n/a | reference, previous | spec 0003 |
 | Regression | A Gate 1 metric worse than the baseline: a removed test, lower coverage, more warnings or long files | `Standing::Regressed` | n/a | drop, decline | spec 0003 |
 | Drop reason | The PR body line `Metrics drop: <reason>` that lets a regression pass | `DROP_REASON` | n/a | waiver, excuse | spec 0003 |

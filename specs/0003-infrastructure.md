@@ -224,7 +224,7 @@ and their tests, and `Cargo.toml`; it leaves `crates/abhelm-api/src/` untouched,
 `CommandScript::run` already drives the port.
 
 ### Step 7: Glyph capture and showcase
-**Needs:** step 6
+**Needs:** step 6; spec 0075 step 2
 **Touches:** `frontends/abhelm-glyph/`, `ci/showcase/`, `.github/workflows/showcase-capture.yml`
 **Pattern:** Ported from Breach's showcase capture (render → encode → publish to a release → manifest), with ratatui's test backend as the renderer. Alternatives: asciinema recording (needs a terminal; less control over frames).
 **Priority:** P1
@@ -236,6 +236,13 @@ midpoint, last). Assets go to a monthly pre-release, and the PR's record and `ma
 to a `showcase-index` pre-release. One PR comment (`<!-- showcase-capture -->`) shows the
 stills and links the clips. The capture is advisory: a failure edits the comment and
 leaves checks alone. Retention as in Breach.
+
+Amended by design round #75: capture fetches `abhelm-headless` and `abhelm-glyph` from
+the binary store (spec 0075, Decision 0075-1) instead of building them. Each PR's manifest
+record carries its `milestone`, `areas` (its `area:*` labels) and `type` (from the title),
+refreshed when the PR closes (Decision 0075-2). Until spec 0137 fills the perceived view,
+frames show only the clock and why each advance stopped: the owner chose to build capture
+now, sparse.
 
 Scenarios:
 - Given a PR touching `crates/`, when capture runs, then the comment shows a row per
@@ -257,7 +264,9 @@ capture. The owner sets Pages source to GitHub Actions (issue #7).
 Scenarios:
 - Given an empty manifest, when the site builds, then the Showcase tab says there are no
   captures yet.
-- Given a published capture, then its clip and stills appear under its PR.
+- Given a published capture, then its clip and stills appear under its PR, grouped under
+  the PR's milestone (Decision 0075-2); a PR with no milestone is under "Unfiled".
+- Given an area or type filter, then only PRs with that `area:*` label or type are shown.
 
 ### Step 9: Devlog and changelog generation
 **Needs:** none
