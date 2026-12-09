@@ -107,3 +107,4 @@ Done when: `ci/binaries/test_prune.py` is green.
 
 ## Built
 - Step 1: `ci/binaries/store_key.sh` (the store key) and `check_build_inputs.py` (the build-input check, run in CI's `tooling` job).
+- Step 2: `ci/binaries/store.sh` (fetch, or build from the commit's tree and upload when the run may write) and `.github/workflows/binary-store.yml` (fills `main`'s key).
