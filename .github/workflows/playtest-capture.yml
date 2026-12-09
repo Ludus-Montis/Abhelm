@@ -118,4 +118,5 @@ jobs:
           !cancelled() && (steps.apt.outcome == 'failure' || steps.binaries.outcome == 'failure' ||
           steps.capture.outcome == 'failure' || steps.publish.outcome == 'failure')
         continue-on-error: true
-        run: echo "Playtest capture failed (advisory): see the steps above." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Playtest capture failed (advisory): see the steps above." >> "$GITHUB_STEP_SUMMARY"
