@@ -1,0 +1,156 @@
+---
+source: crates/abhelm-scenario/tests/golden.rs
+expression: record.snapshot
+---
+{
+  "save_version": 1,
+  "seed": 7,
+  "tick": 6000,
+  "controlled": 4294967296,
+  "awaiting_decision": true,
+  "entities": [
+    4294967296,
+    4294967297,
+    4294967298
+  ],
+  "components": {
+    "repeat_action": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "wait": {
+            "ticks": 1200
+          }
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "wait": {
+            "ticks": 800
+          }
+        }
+      }
+    ]
+  },
+  "scheduler_queue": [
+    {
+      "tick": 6400,
+      "actors": [
+        4294967298
+      ]
+    },
+    {
+      "tick": 7200,
+      "actors": [
+        4294967297
+      ]
+    }
+  ],
+  "event_log": [
+    {
+      "tick": 800,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 1200,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    },
+    {
+      "tick": 1600,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 2400,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    },
+    {
+      "tick": 2400,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 3200,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 3600,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    },
+    {
+      "tick": 4000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 4800,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    },
+    {
+      "tick": 4800,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 5600,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 6000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967296
+        }
+      }
+    },
+    {
+      "tick": 6000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    }
+  ]
+}

@@ -47,7 +47,11 @@ Columns:
 | Controlled character | The character the player's commands are for; the run needs a decision when its action ends | `Sim::controlled` | truth | player, avatar, hero | 03, 0004-5 |
 | Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` | truth | log line | 0004-8 |
 | Tick before last | A refused event-log append: its tick is earlier than the log's last entry (the log stays in tick order) | `TickBeforeLast` | truth | out of order error, invalid tick | 0004-8 |
-| Scenario | A seed, starting content and a command script, run headless | `Scenario` (proposed), `scenarios/` | n/a | test case, level | 0002-11 |
+| Scenario | A seed, starting content and a command script, run headless | `Scenario` (`seed`, `actors`, `script`, `last_tick`, `load`, `with_actors_reversed`), `ScenarioActor`, `ScriptEntry`, `ScenarioCommand`, `ScenarioError` in `abhelm-scenario`; `scenarios/` | n/a | test case, level | 0002-11, 0026-1 |
+| Launcher | The composition root a frontend starts from: builds the sim behind the port and runs it; only a frontend binary's root file may name it | `abhelm-scenario` | truth | bootstrap, harness, runner | 0026-1 |
+| Run record | What a scenario run leaves: the end snapshot (event log included), its digest, and each actor's resolution ticks | `RunRecord` (`snapshot`, `digest`, `resolutions_by_actor`, `write`), `run` in `abhelm-scenario` | truth | result, report, output | 0026-1 |
+| Golden run | A scenario whose end snapshot is pinned (`insta`); a changed outcome fails it and shows the diff | `tests/snapshots/golden__<scenario>.snap` in `abhelm-scenario` | n/a | baseline, fixture | 08, spec 0003 |
+| Swapped-order trial | A scenario rerun with its actors created in reverse order; each actor's outcomes must agree | `Scenario::with_actors_reversed` | n/a | shuffle test | spec 0003, 0004-6 |
 | Digest | A pinned hash (FNV-1a) of a snapshot's canonical bytes, compared for determinism | `digest` in `abhelm_sim::snapshot` | n/a | checksum | spec 0003, 0004-8 |
 
 ## Time

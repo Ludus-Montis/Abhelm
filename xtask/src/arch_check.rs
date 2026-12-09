@@ -8,14 +8,20 @@
 //! build included: a frontend's tests must not see truth either. External crates are
 //! cargo-deny's concern, except the few confined to one crate below (the storage library
 //! stays behind its facade, Decision 0004-1).
+//!
+//! A launcher is the composition root a frontend starts from (Decision 0026-1): it builds
+//! the sim and its port and hands the frontend a `dyn Port`. A frontend may depend on one,
+//! but only its binary's root file may name it; its library and tests see only the port.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::Value;
 
+use crate::banned_names::collect_rust_files;
+
 /// The workspace crates each named crate may depend on.
-const ALLOW_LIST: [(&str, &[&str]); 7] = [
+const ALLOW_LIST: [(&str, &[&str]); 8] = [
     ("abhelm-storage", &[]),
     ("abhelm-quantities", &[]),
     ("abhelm-sim", &["abhelm-storage", "abhelm-quantities"]),
@@ -25,14 +31,25 @@ const ALLOW_LIST: [(&str, &[&str]); 7] = [
         &["abhelm-sim", "abhelm-api", "abhelm-quantities"],
     ),
     ("abhelm-api", &["abhelm-quantities"]),
+    (
+        "abhelm-scenario",
+        &[
+            "abhelm-sim",
+            "abhelm-perception",
+            "abhelm-api",
+            "abhelm-quantities",
+        ],
+    ),
     ("xtask", &["abhelm-content"]),
 ];
 /// External crates only the named workspace crates may depend on.
 const CONFINED: [(&str, &[&str]); 1] = [("hecs", &["abhelm-storage"])];
 /// The directory whose crates are frontends.
 const FRONTENDS: &str = "frontends";
-/// The workspace crates a frontend may depend on.
-const FRONTEND_ALLOW_LIST: &[&str] = &["abhelm-api"];
+/// The workspace crates a frontend may depend on: the port, and the launchers.
+const FRONTEND_ALLOW_LIST: &[&str] = &["abhelm-api", "abhelm-scenario"];
+/// The launchers: crates only a frontend's binary root file may name (Decision 0026-1).
+const LAUNCHERS: [&str; 1] = ["abhelm-scenario"];
 
 /// A breach of the layering.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -51,6 +68,12 @@ pub enum Violation {
     },
     /// A crate that is neither in the allow-list table nor a frontend.
     Unlisted { name: String },
+    /// A frontend file other than its binary's root names a launcher.
+    LauncherOutsideBinary {
+        frontend: String,
+        launcher: &'static str,
+        path: PathBuf,
+    },
 }
 
 /// One workspace member, as `cargo metadata` describes it.
@@ -58,6 +81,10 @@ struct Member {
     name: String,
     is_frontend: bool,
     dependencies: Vec<String>,
+    /// The package's directory.
+    directory: PathBuf,
+    /// The root source files of its binary targets.
+    binary_roots: Vec<PathBuf>,
 }
 
 /// Every violation in the workspace at `root`, sorted.
@@ -91,9 +118,57 @@ pub fn check(root: &Path) -> Result<Vec<Violation>, String> {
             }
         }
     }
+    for member in members.iter().filter(|member| member.is_frontend) {
+        violations.extend(launcher_violations(member)?);
+    }
     violations.sort();
     violations.dedup();
     Ok(violations)
+}
+
+/// Each file of the frontend `member`, outside its binaries' root files, that names a
+/// launcher it depends on.
+fn launcher_violations(member: &Member) -> Result<Vec<Violation>, String> {
+    let launchers: Vec<&'static str> = LAUNCHERS
+        .into_iter()
+        .filter(|launcher| member.dependencies.iter().any(|name| name == launcher))
+        .collect();
+    if launchers.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut files = Vec::new();
+    collect_rust_files(&member.directory, &mut files)
+        .map_err(|error| format!("{}: {error}", member.directory.display()))?;
+    files.sort();
+    let mut violations = Vec::new();
+    for path in files {
+        if member.binary_roots.contains(&path) {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        for launcher in &launchers {
+            if names_crate(&source, launcher) {
+                violations.push(Violation::LauncherOutsideBinary {
+                    frontend: member.name.clone(),
+                    launcher,
+                    path: path
+                        .strip_prefix(&member.directory)
+                        .unwrap_or(&path)
+                        .to_path_buf(),
+                });
+            }
+        }
+    }
+    Ok(violations)
+}
+
+/// Whether `source` names the crate `name` (as its identifier, with `_` for `-`).
+fn names_crate(source: &str, name: &str) -> bool {
+    let identifier = name.replace('-', "_");
+    source
+        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .any(|word| word == identifier)
 }
 
 fn confined_to(dependency: &str) -> Option<&'static [&'static str]> {
@@ -136,18 +211,39 @@ fn members(root: &Path) -> Result<Vec<Member>, String> {
     let packages = metadata["packages"].as_array().cloned().unwrap_or_default();
     Ok(packages
         .iter()
-        .map(|package| Member {
-            name: package["name"].as_str().unwrap_or_default().to_owned(),
-            is_frontend: Path::new(package["manifest_path"].as_str().unwrap_or_default())
-                .strip_prefix(workspace_root)
-                .is_ok_and(|relative| relative.starts_with(FRONTENDS)),
-            dependencies: package["dependencies"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|dependency| dependency["name"].as_str())
-                .map(str::to_owned)
-                .collect(),
+        .map(|package| {
+            let manifest = Path::new(package["manifest_path"].as_str().unwrap_or_default());
+            Member {
+                name: package["name"].as_str().unwrap_or_default().to_owned(),
+                is_frontend: manifest
+                    .strip_prefix(workspace_root)
+                    .is_ok_and(|relative| relative.starts_with(FRONTENDS)),
+                directory: manifest.parent().unwrap_or(workspace_root).to_path_buf(),
+                binary_roots: binary_roots(package),
+                dependencies: package["dependencies"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|dependency| dependency["name"].as_str())
+                    .map(str::to_owned)
+                    .collect(),
+            }
         })
         .collect())
+}
+
+/// The root source files of `package`'s binary targets, from `cargo metadata`.
+fn binary_roots(package: &Value) -> Vec<PathBuf> {
+    package["targets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|target| {
+            target["kind"]
+                .as_array()
+                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
+        })
+        .filter_map(|target| target["src_path"].as_str())
+        .map(PathBuf::from)
+        .collect()
 }

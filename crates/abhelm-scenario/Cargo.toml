@@ -1,0 +1,45 @@
+[package]
+name = "abhelm-scenario"
+description = "The launcher: loads a scenario, builds the sim behind the port and runs it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+abhelm-api.workspace = true
+abhelm-perception.workspace = true
+abhelm-quantities.workspace = true
+abhelm-sim.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+insta = { version = "1", features = ["json"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The sim, perception and api crates' table (spec 0003 step 2): the launcher sees truth, so
+# it keeps the same rules. Tests are exempt from the panic lints through `clippy.toml`.
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+# Unordered iteration breaks determinism (docs/process/sim-rules.md); see `clippy.toml`.
+disallowed_types = "deny"
+# Functions stay short; the threshold (40) is in `clippy.toml`.
+too_many_lines = "deny"
+# Panic policy (Decision 0009-3).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+float_cmp = "deny"
+# Exemptions use `#[expect(…, reason = "…")]`, which fails once it is no longer needed.
+allow_attributes = "warn"

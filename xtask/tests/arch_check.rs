@@ -143,3 +143,89 @@ fn storage_depending_on_hecs_passes() {
     let output = xtask("arch-check", &root);
     assert!(output.status.success(), "{output:?}");
 }
+
+// The launcher role (Decision 0026-1): a frontend's binary may name the composition root,
+// `abhelm-scenario`; its library and tests see only the port.
+const SCENARIO: (&str, &[&str]) = (
+    "crates/abhelm-scenario",
+    &["abhelm-sim", "abhelm-perception", "abhelm-api"],
+);
+const HEADLESS: (&str, &[&str]) = (
+    "frontends/abhelm-headless",
+    &["abhelm-api", "abhelm-scenario"],
+);
+const NAMES_THE_LAUNCHER: &str = "use abhelm_scenario as _;\n";
+
+/// A layered workspace with a headless frontend whose binary names the launcher.
+fn launched_workspace(test: &str) -> PathBuf {
+    let root = workspace(test, &[SIM, PERCEPTION, API, SCENARIO, HEADLESS]);
+    write(
+        &root,
+        "frontends/abhelm-headless/src/main.rs",
+        &format!("{NAMES_THE_LAUNCHER}fn main() {{}}\n"),
+    );
+    root
+}
+
+#[test]
+fn a_frontend_binary_naming_the_launcher_passes() {
+    let root = launched_workspace("launcher_in_binary");
+    let output = xtask("arch-check", &root);
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn a_frontend_library_naming_the_launcher_fails_and_names_the_file() {
+    let root = launched_workspace("launcher_in_library");
+    write(
+        &root,
+        "frontends/abhelm-headless/src/lib.rs",
+        NAMES_THE_LAUNCHER,
+    );
+    let output = xtask("arch-check", &root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        report(&output).contains("src/lib.rs names abhelm-scenario"),
+        "{output:?}"
+    );
+}
+
+#[test]
+fn a_frontend_test_naming_the_launcher_fails() {
+    let root = launched_workspace("launcher_in_test");
+    write(
+        &root,
+        "frontends/abhelm-headless/tests/run.rs",
+        NAMES_THE_LAUNCHER,
+    );
+    let output = xtask("arch-check", &root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        report(&output).contains("tests/run.rs names abhelm-scenario"),
+        "{output:?}"
+    );
+}
+
+#[test]
+fn the_launcher_depending_on_a_frontend_fails() {
+    let glyph = ("frontends/abhelm-glyph", &["abhelm-api"][..]);
+    let scenario = (
+        "crates/abhelm-scenario",
+        &[
+            "abhelm-sim",
+            "abhelm-perception",
+            "abhelm-api",
+            "abhelm-glyph",
+        ][..],
+    );
+    let root = workspace(
+        "launcher_to_frontend",
+        &[SIM, PERCEPTION, API, glyph, scenario],
+    );
+    let output = xtask("arch-check", &root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        report(&output).contains("abhelm-scenario -> abhelm-glyph"),
+        "{output:?}"
+    );
+}

@@ -18,14 +18,16 @@ A Cargo workspace; `rust-toolchain.toml` pins the toolchain, so `rustup` fetches
 ```sh
 cargo build --locked
 cargo run -p abhelm-glyph      # the glyph frontend (nothing to show yet)
+cargo run -p abhelm-headless -- scenarios/two-waiting-actors.json  # a scenario's run record
 cargo xtask                    # project tasks and checks
 pre-commit install             # local checks on commit (Decision 0009-5)
 ```
 
 Layout: `crates/` holds the simulation (`abhelm-sim`), its storage facade (`abhelm-storage`,
 the only crate that may name the storage library), perception, the frontend port
-(`abhelm-api`) and content; `frontends/` holds the binaries, which depend on `abhelm-api`
-only (`cargo xtask arch-check` enforces the layering); `xtask/` holds the project's checks. CI (`.github/workflows/ci.yml`) runs the tests;
+(`abhelm-api`), content and the launcher (`abhelm-scenario`); `frontends/` holds the
+binaries, which depend on `abhelm-api` only, bar the launcher their `main` names
+(`cargo xtask arch-check` enforces the layering); `scenarios/` holds headless scenarios; `xtask/` holds the project's checks. CI (`.github/workflows/ci.yml`) runs the tests;
 `.github/workflows/metrics.yml` posts the Gate 1 metrics on each PR (`cargo xtask metrics`).
 
 ## Contributing
