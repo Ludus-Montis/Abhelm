@@ -106,7 +106,9 @@ model.
 > Under discussion. Examples and a mental-stats proposal to react to.
 
 ### Subjects, aspects and depth
-- **Subjects** sit in a taxonomy: `Beast → Canine → Wolf → Grey wolf`. Knowing a
+- **Subjects** sit in a taxonomy: `Beast → Canine → Wolf → Grey wolf`. (The taxonomy is
+  not authored: Decision 0137-2 recognises by best overlap of perceived elements with
+  held kinds and classifications, and carries facts over as assumed.) Knowing a
   parent partly covers unknown children. A new canine is recognisably "canine", and
   canine anatomy partly transfers. This is also what drives the identification
   fallback in `01`.
