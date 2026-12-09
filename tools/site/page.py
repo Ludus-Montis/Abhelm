@@ -2,8 +2,9 @@
 and the tab's content. A tab is a folder, so every page is a plain static file."""
 from html import escape
 
-# The project's Pages address is https://ludus-montis.github.io/abhelm/.
-BASE = "/abhelm"
+# The project's Pages address is https://ludus-montis.github.io/Abhelm/. The path keeps the
+# repository's case: /abhelm/ does not serve the site's files.
+BASE = "/Abhelm"
 TABS = (("showcase", "Showcase"), ("playtests", "Playtests"), ("metrics", "Metrics"),
         ("devlog", "Devlog"))
 

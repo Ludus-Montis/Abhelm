@@ -1,7 +1,7 @@
 # tools/site: the Pages site
 
 Spec 0003 step 8, ported from Breach's `tools/site/`. The site lives at
-<https://ludus-montis.github.io/abhelm/>: a static shell whose tabs are folders, each page a
+<https://ludus-montis.github.io/Abhelm/>: a static shell whose tabs are folders, each page a
 plain HTML file with no script.
 
 | Tab | Folder | Built from |

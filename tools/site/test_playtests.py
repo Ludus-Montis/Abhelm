@@ -43,7 +43,7 @@ class Playtests(unittest.TestCase):
         self.assertIn("No playtests yet", playtests_page({}))
 
     def test_the_tab_is_linked_from_every_page(self):
-        self.assertIn('href="/abhelm/playtests/"', playtests_page({}))
+        self.assertIn('href="/Abhelm/playtests/"', playtests_page({}))
 
 
 if __name__ == "__main__":

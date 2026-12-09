@@ -3,7 +3,7 @@ import unittest
 from comment import FOOTER, MARKER, body, failed
 
 RUN = "https://github.com/Ludus-Montis/abhelm/actions/runs/1"
-SITE = "https://ludus-montis.github.io/abhelm/#showcase"
+SITE = "https://ludus-montis.github.io/Abhelm/showcase/"
 
 
 def made(name, stills=("first", "key", "midpoint", "last")):

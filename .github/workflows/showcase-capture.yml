@@ -33,7 +33,7 @@ env:
   INDEX: showcase-index
   PR: ${{ github.event.pull_request.number }}
   SHA: ${{ github.event.pull_request.head.sha }}
-  SITE: https://ludus-montis.github.io/abhelm/showcase/
+  SITE: https://ludus-montis.github.io/Abhelm/showcase/
   TARGET: x86_64-unknown-linux-gnu
 
 jobs:
