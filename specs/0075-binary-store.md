@@ -86,6 +86,12 @@ head, as Breach does), so the key's toolchain is the one the binary was built wi
 
 Done when: `ci/binaries/test_store.py` is green (with `gh` stubbed).
 
+Note from step 2: `binary-store.yml` also runs when `ci/binaries/` or the workflow itself
+changes (not build inputs), so a fix to the store's helper refills `main`'s key at once;
+an already stored key is downloaded, not rebuilt. A miss builds in a cold worktree: a PR
+that changes no build input shares `main`'s key, so only a PR that changes one pays a
+full release build.
+
 ### Step 3: Prune
 **Needs:** step 2
 **Touches:** `ci/binaries/prune.py`, `ci/binaries/test_prune.py`, `.github/workflows/binary-store-prune.yml`
@@ -102,6 +108,10 @@ Scenarios:
 - Given a store over 1 GB after that, then the oldest keys not kept forever go until it
   isn't.
 - Given `--dry-run`, then it lists what would go and deletes nothing.
+
+Uploads are labelled `main <sha>`, `pr <n> <sha>`, `release <sha>` or `dispatch <sha>`
+(step 2). `release` is kept forever; a `dispatch` key is pruned like a PR's unless it is
+one of `main`'s.
 
 Done when: `ci/binaries/test_prune.py` is green.
 
