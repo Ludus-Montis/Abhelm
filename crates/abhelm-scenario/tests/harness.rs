@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use abhelm_scenario::{Scenario, run};
+use abhelm_scenario::{Scenario, load_content, run};
 
 /// Every scenario under the repository's `scenarios/`, with its file name.
 fn scenarios() -> Vec<(String, Scenario)> {
@@ -36,11 +36,17 @@ fn scenarios() -> Vec<(String, Scenario)> {
         .collect()
 }
 
+/// Everything under the repository's `content/`.
+fn content() -> abhelm_content::CheckedContent {
+    load_content(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"))
+        .expect("content/ loads")
+}
+
 #[test]
 fn a_scenario_run_twice_gives_equal_digests() {
     for (name, scenario) in scenarios() {
-        let first = run(&scenario).expect("the first run");
-        let second = run(&scenario).expect("the second run");
+        let first = run(&scenario, &content()).expect("the first run");
+        let second = run(&scenario, &content()).expect("the second run");
         assert_eq!(first.digest, second.digest, "{name}");
         assert!(
             !first.snapshot.event_log.is_empty(),
@@ -52,8 +58,9 @@ fn a_scenario_run_twice_gives_equal_digests() {
 #[test]
 fn reversing_creation_order_changes_no_actors_resolutions() {
     for (name, scenario) in scenarios() {
-        let forward = run(&scenario).expect("the run in file order");
-        let mut reversed = run(&scenario.with_actors_reversed()).expect("the reversed run");
+        let forward = run(&scenario, &content()).expect("the run in file order");
+        let mut reversed =
+            run(&scenario.with_actors_reversed(), &content()).expect("the reversed run");
         reversed.resolutions_by_actor.reverse();
         assert_eq!(
             forward.resolutions_by_actor, reversed.resolutions_by_actor,

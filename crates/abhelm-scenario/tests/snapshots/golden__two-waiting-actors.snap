@@ -3,7 +3,7 @@ source: crates/abhelm-scenario/tests/golden.rs
 expression: record.snapshot
 ---
 {
-  "save_version": 1,
+  "save_version": 2,
   "seed": 7,
   "tick": 6000,
   "controlled": 4294967296,
@@ -19,7 +19,7 @@ expression: record.snapshot
         "entity": 4294967297,
         "value": {
           "wait": {
-            "ticks": 1200
+            "ticks": 1000
           }
         }
       },
@@ -28,6 +28,28 @@ expression: record.snapshot
         "value": {
           "wait": {
             "ticks": 800
+          }
+        }
+      }
+    ],
+    "traits": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "expanded": {},
+          "listed": {}
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "expanded": {
+            "fiendish": 1,
+            "fire_affinity": 2,
+            "fire_natural_attacks": 1
+          },
+          "listed": {
+            "fiendish": 1
           }
         }
       }
@@ -41,13 +63,35 @@ expression: record.snapshot
       ]
     },
     {
-      "tick": 7200,
+      "tick": 7000,
       "actors": [
         4294967297
       ]
     }
   ],
   "event_log": [
+    {
+      "tick": 0,
+      "event": {
+        "spawned": {
+          "entity": 4294967297,
+          "traits": {}
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "event": {
+        "spawned": {
+          "entity": 4294967298,
+          "traits": {
+            "fiendish": 1,
+            "fire_affinity": 2,
+            "fire_natural_attacks": 1
+          }
+        }
+      }
+    },
     {
       "tick": 800,
       "event": {
@@ -57,7 +101,7 @@ expression: record.snapshot
       }
     },
     {
-      "tick": 1200,
+      "tick": 1000,
       "event": {
         "action_resolved": {
           "actor": 4294967297
@@ -73,7 +117,7 @@ expression: record.snapshot
       }
     },
     {
-      "tick": 2400,
+      "tick": 2000,
       "event": {
         "action_resolved": {
           "actor": 4294967297
@@ -89,6 +133,14 @@ expression: record.snapshot
       }
     },
     {
+      "tick": 3000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    },
+    {
       "tick": 3200,
       "event": {
         "action_resolved": {
@@ -97,7 +149,7 @@ expression: record.snapshot
       }
     },
     {
-      "tick": 3600,
+      "tick": 4000,
       "event": {
         "action_resolved": {
           "actor": 4294967297
@@ -116,15 +168,15 @@ expression: record.snapshot
       "tick": 4800,
       "event": {
         "action_resolved": {
-          "actor": 4294967297
+          "actor": 4294967298
         }
       }
     },
     {
-      "tick": 4800,
+      "tick": 5000,
       "event": {
         "action_resolved": {
-          "actor": 4294967298
+          "actor": 4294967297
         }
       }
     },

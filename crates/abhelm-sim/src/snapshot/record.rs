@@ -1,12 +1,16 @@
 //! The sim's own serde types for a snapshot (Decision 0004-8): plain numbers and tags, so the
 //! format depends on neither the storage library nor the in-memory types.
 
+use std::collections::BTreeMap;
+
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_storage::{ComponentRegistry, EntityId};
+use abhelm_traits::{TraitId, TraitLevel};
 use serde::{Deserialize, Serialize};
 
 use crate::action::{Action, RepeatAction};
 use crate::event_log::{LoggedEvent, WorldEvent};
+use crate::traits::Traits;
 
 use super::SnapshotError;
 
@@ -34,20 +38,37 @@ pub enum ActionRecord {
     Wait { ticks: u64 },
 }
 
+/// Traits with their levels, by id: [`Traits`]'s sets and `Spawned`'s.
+pub type TraitsRecord = BTreeMap<String, u32>;
+
+/// A holder's [`Traits`]: the listed set and its cached expansion.
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
+pub struct HeldTraitsRecord {
+    pub listed: TraitsRecord,
+    pub expanded: TraitsRecord,
+}
+
 /// A [`LoggedEvent`].
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 pub struct LoggedEventRecord {
     pub tick: u64,
     pub event: WorldEventRecord,
 }
 
 /// A [`WorldEvent`].
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum WorldEventRecord {
-    Spawned { entity: EntityRecord },
-    Despawned { entity: EntityRecord },
-    ActionResolved { actor: EntityRecord },
+    Spawned {
+        entity: EntityRecord,
+        traits: TraitsRecord,
+    },
+    Despawned {
+        entity: EntityRecord,
+    },
+    ActionResolved {
+        actor: EntityRecord,
+    },
 }
 
 /// Every component kind a snapshot covers. A new kind is registered here, once.
@@ -60,7 +81,46 @@ pub(crate) fn component_registry() -> ComponentRegistry<serde_json::Value, serde
             serde_json::from_value::<ActionRecord>(value).map(|record| RepeatAction(record.into()))
         },
     );
+    registry.register::<Traits>(
+        "traits",
+        |traits| serde_json::to_value(HeldTraitsRecord::from(traits)),
+        |value| serde_json::from_value::<HeldTraitsRecord>(value).map(Traits::from),
+    );
     registry
+}
+
+/// `traits` as a snapshot writes them.
+fn traits_record(traits: &BTreeMap<TraitId, TraitLevel>) -> TraitsRecord {
+    traits
+        .iter()
+        .map(|(id, level)| (id.0.clone(), level.0))
+        .collect()
+}
+
+/// The traits a snapshot wrote as `record`.
+fn traits(record: TraitsRecord) -> BTreeMap<TraitId, TraitLevel> {
+    record
+        .into_iter()
+        .map(|(id, level)| (TraitId(id), TraitLevel(level)))
+        .collect()
+}
+
+impl From<&Traits> for HeldTraitsRecord {
+    fn from(held: &Traits) -> Self {
+        HeldTraitsRecord {
+            listed: traits_record(&held.listed),
+            expanded: traits_record(&held.expanded),
+        }
+    }
+}
+
+impl From<HeldTraitsRecord> for Traits {
+    fn from(record: HeldTraitsRecord) -> Self {
+        Traits {
+            listed: traits(record.listed),
+            expanded: traits(record.expanded),
+        }
+    }
 }
 
 /// The id a snapshot wrote as `record`.
@@ -86,9 +146,10 @@ impl From<ActionRecord> for Action {
 
 impl From<&LoggedEvent> for LoggedEventRecord {
     fn from(logged: &LoggedEvent) -> Self {
-        let event = match logged.event {
-            WorldEvent::Spawned { entity } => WorldEventRecord::Spawned {
+        let event = match &logged.event {
+            WorldEvent::Spawned { entity, traits } => WorldEventRecord::Spawned {
                 entity: entity.to_bits(),
+                traits: traits_record(traits),
             },
             WorldEvent::Despawned { entity } => WorldEventRecord::Despawned {
                 entity: entity.to_bits(),
@@ -109,8 +170,12 @@ impl TryFrom<LoggedEventRecord> for LoggedEvent {
 
     fn try_from(record: LoggedEventRecord) -> Result<Self, SnapshotError> {
         let event = match record.event {
-            WorldEventRecord::Spawned { entity: id } => WorldEvent::Spawned {
+            WorldEventRecord::Spawned {
+                entity: id,
+                traits: record,
+            } => WorldEvent::Spawned {
                 entity: entity(id)?,
+                traits: traits(record),
             },
             WorldEventRecord::Despawned { entity: id } => WorldEvent::Despawned {
                 entity: entity(id)?,

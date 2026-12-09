@@ -9,7 +9,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 
-use abhelm_scenario::{Scenario, ScenarioActor, run};
+use abhelm_scenario::{Scenario, ScenarioActor, load_content, run};
 
 fn scenarios() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios")
@@ -17,8 +17,14 @@ fn scenarios() -> PathBuf {
 
 /// Asserts `scenario`'s end snapshot against the golden snapshot `name`.
 fn assert_golden(name: &str, scenario: &Scenario) {
-    let record = run(scenario).expect("the scenario runs");
+    let record = run(scenario, &content()).expect("the scenario runs");
     insta::assert_json_snapshot!(name, record.snapshot);
+}
+
+/// Everything under the repository's `content/`.
+fn content() -> abhelm_content::CheckedContent {
+    load_content(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"))
+        .expect("content/ loads")
 }
 
 #[test]
@@ -55,7 +61,9 @@ fn a_changed_outcome_fails_the_golden_run() {
     settings.set_snapshot_path(&copies);
     let unchanged = Scenario::load(&scenarios().join("two-waiting-actors.json")).expect("loads");
     let mut changed = unchanged.clone();
-    changed.actors.push(ScenarioActor { wait: 1.0 });
+    changed.actors.push(ScenarioActor {
+        creature: abhelm_content::CreatureId("grey_wolf".to_owned()),
+    });
     settings.bind(|| {
         assert_golden("two-waiting-actors", &unchanged);
         let failed = catch_unwind(AssertUnwindSafe(|| {

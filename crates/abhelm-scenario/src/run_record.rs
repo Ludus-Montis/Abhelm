@@ -3,14 +3,15 @@
 use std::path::Path;
 
 use abhelm_api::Port;
+use abhelm_content::CheckedContent;
 use abhelm_perception::sim_port::SimPort;
 use abhelm_quantities::Tick;
-use abhelm_sim::action::Action;
 use abhelm_sim::event_log::WorldEvent;
 use abhelm_sim::sim::Sim;
 use abhelm_sim::snapshot::{Snapshot, digest};
 
-use crate::scenario::{Scenario, ScenarioError, ticks};
+use crate::scenario::{Scenario, ScenarioError};
+use crate::spawning::resolve_actors;
 
 /// What a scenario run leaves: its end snapshot (the event log included), the snapshot's
 /// digest, and each actor's resolutions.
@@ -25,18 +26,19 @@ pub struct RunRecord {
     pub resolutions_by_actor: Vec<Vec<Tick>>,
 }
 
-/// Runs `scenario` to its last tick: builds the sim with its actors, puts it behind the
-/// port, and runs the script through `dyn Port`, as a frontend would.
+/// Runs `scenario` to its last tick: builds the sim with its actors spawned from `content`,
+/// puts it behind the port, and runs the script through `dyn Port`, as a frontend would.
 ///
 /// # Errors
-/// The first [`ScenarioError`]: a bad duration, a refused advance, or a failed snapshot.
-pub fn run(scenario: &Scenario) -> Result<RunRecord, ScenarioError> {
+/// The first [`ScenarioError`]: a bad duration, an unknown creature, a refused spawn or
+/// advance, or a failed snapshot.
+pub fn run(scenario: &Scenario, content: &CheckedContent) -> Result<RunRecord, ScenarioError> {
     let script = scenario.command_script()?;
     let mut sim = Sim::new(scenario.seed);
     let mut actors = Vec::with_capacity(scenario.actors.len());
-    for actor in &scenario.actors {
-        let repeat = Action::Wait(ticks(actor.wait)?);
-        actors.push(sim.spawn_actor(repeat).map_err(ScenarioError::Spawn)?);
+    for actor in resolve_actors(&scenario.actors, content)? {
+        let spawned = sim.spawn(actor.listed, actor.repeat, &content.traits);
+        actors.push(spawned.map_err(ScenarioError::Spawn)?);
     }
     let mut port = SimPort::new(sim);
     script

@@ -1,5 +1,7 @@
 //! Spec 0004 step 5: the event log (Decision 0004-8).
 
+use std::collections::BTreeMap;
+
 use abhelm_quantities::Tick;
 use abhelm_sim::event_log::{EventLog, LoggedEvent, TickBeforeLast, WorldEvent};
 use abhelm_sim::resolution::gather_then_apply;
@@ -13,10 +15,22 @@ fn read_from_a_tick_returns_only_events_at_or_after_it() {
     let first = world.spawn();
     let second = world.spawn();
     let mut log = EventLog::new();
-    log.append(Tick(3), WorldEvent::Spawned { entity: first })
-        .expect("ticks rise");
-    log.append(Tick(7), WorldEvent::Spawned { entity: second })
-        .expect("ticks rise");
+    log.append(
+        Tick(3),
+        WorldEvent::Spawned {
+            entity: first,
+            traits: BTreeMap::new(),
+        },
+    )
+    .expect("ticks rise");
+    log.append(
+        Tick(7),
+        WorldEvent::Spawned {
+            entity: second,
+            traits: BTreeMap::new(),
+        },
+    )
+    .expect("ticks rise");
 
     let read = log.read(Tick(4)..);
 
@@ -24,7 +38,10 @@ fn read_from_a_tick_returns_only_events_at_or_after_it() {
         read,
         [LoggedEvent {
             tick: Tick(7),
-            event: WorldEvent::Spawned { entity: second },
+            event: WorldEvent::Spawned {
+                entity: second,
+                traits: BTreeMap::new()
+            },
         }]
     );
 }
@@ -69,8 +86,14 @@ fn an_append_before_the_last_tick_is_refused_and_not_logged() {
     let mut world = World::new();
     let entity = world.spawn();
     let mut log = EventLog::new();
-    log.append(Tick(7), WorldEvent::Spawned { entity })
-        .expect("ticks rise");
+    log.append(
+        Tick(7),
+        WorldEvent::Spawned {
+            entity,
+            traits: BTreeMap::new(),
+        },
+    )
+    .expect("ticks rise");
 
     let refused = log.append(Tick(3), WorldEvent::Despawned { entity });
 
@@ -105,7 +128,7 @@ proptest! {
         let mut log = EventLog::new();
         for &tick in &ticks {
             let entity = world.spawn();
-            log.append(Tick(tick), WorldEvent::Spawned { entity })
+            log.append(Tick(tick), WorldEvent::Spawned { entity, traits: BTreeMap::new() })
                 .expect("ticks rise");
         }
         let range = (start, end);
@@ -113,7 +136,7 @@ proptest! {
             .read(..)
             .iter()
             .filter(|entry| range.contains(&entry.tick))
-            .copied()
+            .cloned()
             .collect();
 
         prop_assert_eq!(log.read(range), expected);

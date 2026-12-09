@@ -379,8 +379,62 @@ Scenarios:
 
 Done when: `xtask/tests/schema.rs` goes red to green.
 
-### Step 11: Showcase: two wolves on one clock
+### Step 11a: Spawning from content
 **Needs:** steps 6, 7, 9; spec 0003 step 6; spec 0078 step 1
+**Touches:** `crates/abhelm-scenario/`, the sim's spawning code (`crates/abhelm-sim/src/sim/`), the `Spawned` event (`crates/abhelm-sim/src/event_log/`), the snapshot record (`crates/abhelm-sim/src/snapshot/`) and `docs/reference/snapshot-format.md`, `scenarios/`
+**Pattern:** *Composition root loading content by reference:* the launcher
+(`abhelm-scenario`, Decision 0026-1) loads checked content, resolves each scenario actor's
+creature reference, and spawns it with its traits expanded through the trait registry at
+spawn (Decision 0078-2). Alternatives considered: keeping the interim `actors: [{ wait }]`
+format (no content in the run); expanding traits at load (Decision 0078-2 rejects storing
+the expanded set at load); a `parent` or template on the scenario actor (Decision 0078-1).
+Decisions 0026-1, 0039-1, 0044-1, 0078-1, 0078-2, 0106-1.
+**Priority:** P1
+**Commit type:** feat
+
+Scenario actors become content references, replacing the interim `actors: [{ wait }]`
+format of spec 0003 step 6. `abhelm-scenario` loads content and spawns each creature into
+the sim with its traits expanded at spawn, replacing the placeholder
+`Sim::spawn_actor(Action)`. The `Spawned` event carries the expanded traits, and the
+snapshot format records them. Frontends still see only `abhelm-api` (Decision 0039-1).
+Arithmetic stays checked (Decision 0106-1).
+
+**Settled by the owner on #132 (Decision 0044-1):**
+1. **Where the sim gets traits:** a shared crate, `abhelm-traits`, holds `TraitId`,
+   `TraitLevel`, `CheckedTrait` and `TraitRegistry` (types and expansion, no loading).
+   Content and the sim depend on it; arch-check allows it.
+2. **Storage on an entity:** one `Traits` component with the listed set and a cached
+   expanded set, re-expanded only on gain or loss.
+3. **What a spawned creature does:** content is the truth. It repeats
+   `Wait(wind_up + recovery)`: `grey_wolf` 1.0 s, `fiendish_wolf` 0.8 s.
+4. **`Spawned` at setup:** every spawn logs `Spawned`, with the expanded traits, at the
+   current tick (tick 0 at setup).
+
+Building it also touched `crates/abhelm-traits/` (new), `crates/abhelm-content/` (the
+types moved out), `crates/abhelm-sim/tests/`, `crates/abhelm-perception/tests/sim_port.rs`,
+`frontends/abhelm-headless/` (loads `content/`), `xtask/src/arch_check.rs`,
+`docs/reference/{scenario-format,glossary}.md` and `docs/decisions/`.
+
+Scenarios:
+- Given a scenario actor referencing `fiendish_wolf`, when the scenario runs, then the log's
+  `Spawned` for it, at tick 0, carries `fiendish 1`, `fire_affinity 2` and
+  `fire_natural_attacks 1`.
+- Given a creature spawned with listed traits, then it holds the listed set and the
+  expanded set.
+- Given a scenario actor referencing an unknown creature, then the run fails naming it and
+  spawns nothing; given an unregistered listed trait, then the sim spawns nothing.
+- Given `fiendish_wolf` (wind-up 0.3 s, recovery 0.5 s), then its first action resolves at
+  tick 800.
+- Given a snapshot of a run with a spawned creature, when restored, then the restored
+  entity holds the same traits, and the digests agree.
+- Given the interim `{ "wait": … }` actor format, then the scenario load rejects it as an
+  unknown field.
+
+Done when: `crates/abhelm-sim/tests/spawning.rs` and `crates/abhelm-scenario/tests/spawning.rs`
+go red to green, and `scenarios/` holds only content-reference actors.
+
+### Step 11b: Showcase: two wolves on one clock
+**Needs:** step 11a
 **Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `tests/core_tech_showcase.rs`
 **Pattern:** *Golden-run scenario* (a seed plus a command script, with a snapshot of the
 end state). It shows the slice end to end. Alternatives considered: unit tests only (no
@@ -391,10 +445,10 @@ showcase for Gate 2).
 **Showcase scenario:**
 - `grey_wolf` and `fiendish_wolf` load from content. Neither names a parent
   (Decision 0078-1). `fiendish_wolf` lists `fiendish` (spec 0078 step 1) and has a shorter
-  action (0.8 s against 1.2 s).
+  action: wind-up plus recovery, 0.8 s against `grey_wolf`'s 1.0 s (Decision 0044-1).
 - The controlled character waits 6 s. The event log shows `Spawned` with the expanded traits,
   then the two wolves' `ActionResolved` events interleaved on one clock, including the
-  simultaneous batch at 2.4 s.
+  simultaneous batch at 4.0 s.
 
 Scenarios:
 - Given the scenario, when it runs twice, then the digests are equal.
@@ -417,3 +471,4 @@ the scenario.
 - Step 7: snapshot and digest: `abhelm_sim::snapshot` (`Snapshot`, `SAVE_VERSION`, `digest`, `SnapshotError`), `Sim::snapshot` and `Sim::from_snapshot` (refuses another `save_version`); `ComponentRegistry` and `World::with_entities` in `abhelm-storage` restore entities under their own ids; the digest is FNV-1a over the canonical JSON, pinned by a test.
 - Step 9: trait registry (`TraitRegistry`, `CheckedTrait`, `TraitId`, `TraitLevel`) loaded from a `traits` section into `CheckedContent::traits`; `confers` is a set, dangling conferrals and conferral cycles are load errors; `TraitRegistry::expand` gives the closure (higher level wins) for spawn and runtime gain or loss; no templates or `parent` (Decisions 0078-1, 0078-2); modifiers wait for #67.
 - Step 10: `cargo xtask schema` writes `schema/content-file.schema.json` from the annotated raw content types (`schemars`, `abhelm_content::schema`): the valid shape (required fields, no `null`, durations above zero), definitions named by glossary terms (`Creature`), non-standard formats removed; `--check` also fails on extra files. `.vscode/settings.json` maps it to `content/**/*.json`. `xtask/tests/schema.rs` holds schema and loader to one verdict on `xtask/tests/fixtures/schema/` and a field sweep. The loader rejects a zero duration (`ZeroDuration`).
+- Step 11a: `abhelm-traits` holds the trait types and expansion, shared by content and the sim (Decision 0044-1); `Sim::spawn` replaces `spawn_actor`, keeping a `Traits` component (listed plus cached expanded set) and logging `Spawned` with the expanded traits; scenario actors are `{ "creature": <id> }`, resolved by the launcher (`load_content`) before any spawn, each repeating wind-up plus recovery; snapshot `save_version` 2.

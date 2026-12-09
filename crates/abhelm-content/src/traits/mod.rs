@@ -7,8 +7,6 @@
 //! gained or lost.
 
 mod check;
-mod expand;
-mod registry;
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -18,26 +16,8 @@ use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 
+pub use abhelm_traits::{CheckedTrait, TraitId, TraitLevel, TraitRegistry, UnregisteredTrait};
 pub use check::check;
-pub use expand::UnregisteredTrait;
-pub use registry::{CheckedTrait, TraitRegistry};
-
-/// A trait's id, the key it is listed under in `traits`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
-#[serde(transparent)]
-pub struct TraitId(pub String);
-
-impl From<&str> for TraitId {
-    fn from(id: &str) -> Self {
-        TraitId(id.to_owned())
-    }
-}
-
-/// How strongly a trait is held (`fire_affinity 2`). Where one trait arrives at two
-/// levels, the higher wins.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, JsonSchema)]
-#[serde(transparent)]
-pub struct TraitLevel(pub u32);
 
 /// A trait entry as authored. It takes no `parent` and inherits nothing (Decision 0078-1).
 ///

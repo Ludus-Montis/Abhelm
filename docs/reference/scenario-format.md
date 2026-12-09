@@ -6,7 +6,7 @@ A scenario is a seed, the starting actors and a command script, run headless
 ```json
 {
   "seed": 7,
-  "actors": [{ "wait": 1.2 }, { "wait": 0.8 }],
+  "actors": [{ "creature": "grey_wolf" }, { "creature": "fiendish_wolf" }],
   "script": [{ "tick": 0, "command": { "wait": 6.0 } }],
   "last_tick": 6000
 }
@@ -15,14 +15,15 @@ A scenario is a seed, the starting actors and a command script, run headless
 | Field | Meaning |
 |---|---|
 | `seed` | The run's seed; every keyed draw derives from it |
-| `actors` | The starting actors, created in this order. Interim: each waits `wait` seconds again and again. They become content references once spawning from content lands (spec 0004 step 11) |
+| `actors` | The starting actors, created in this order, each a content reference: `{ "creature": <creature id> }` (spec 0004 step 11a). Each spawns at tick 0 with its listed traits expanded (`Spawned` logs them) and waits its `wind_up` plus `recovery` again and again. An unknown id fails the run before anything spawns |
 | `script` | The controlled character's commands, in tick order: `tick` (whole ticks, 1 ms each) and `command` (`{ "wait": <seconds> }`) |
 | `last_tick` | The tick the run ends on |
 
 Unknown fields are refused, and a duration shorter than a tick is an error.
 
 ## Running one
-`cargo run -p abhelm-headless -- <scenario> [out]` runs the scenario to `last_tick` and
+`cargo run -p abhelm-headless -- <scenario> [out]` loads `content/` from the working directory
+(see `content-format.md`), runs the scenario to `last_tick` and
 writes its run record to `out` (by default `target/scenarios/<name>/`):
 
 | File | Holds |

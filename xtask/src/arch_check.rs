@@ -21,11 +21,16 @@ use serde_json::Value;
 use crate::banned_names::collect_rust_files;
 
 /// The workspace crates each named crate may depend on.
-const ALLOW_LIST: [(&str, &[&str]); 8] = [
+const ALLOW_LIST: [(&str, &[&str]); 9] = [
     ("abhelm-storage", &[]),
     ("abhelm-quantities", &[]),
-    ("abhelm-sim", &["abhelm-storage", "abhelm-quantities"]),
-    ("abhelm-content", &["abhelm-quantities"]),
+    // Trait types and expansion, shared by content and the sim (Decision 0044-1).
+    ("abhelm-traits", &[]),
+    (
+        "abhelm-sim",
+        &["abhelm-storage", "abhelm-quantities", "abhelm-traits"],
+    ),
+    ("abhelm-content", &["abhelm-quantities", "abhelm-traits"]),
     (
         "abhelm-perception",
         &["abhelm-sim", "abhelm-api", "abhelm-quantities"],
@@ -38,6 +43,8 @@ const ALLOW_LIST: [(&str, &[&str]); 8] = [
             "abhelm-perception",
             "abhelm-api",
             "abhelm-quantities",
+            "abhelm-content",
+            "abhelm-traits",
         ],
     ),
     ("xtask", &["abhelm-content"]),

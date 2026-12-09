@@ -1,0 +1,42 @@
+[package]
+name = "abhelm-traits"
+description = "Trait ids, levels and the trait registry with expansion; shared by content and the sim."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+schemars = { version = "1.2", optional = true }
+serde = { version = "1", features = ["derive"] }
+
+[features]
+# The content schema names trait ids and levels (`abhelm-content` turns this on).
+schema = ["dep:schemars"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The sim crates' table: the sim expands traits with these types.
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+# Unordered iteration breaks determinism (docs/process/sim-rules.md); see `clippy.toml`.
+disallowed_types = "deny"
+# Functions stay short; the threshold (40) is in `clippy.toml`.
+too_many_lines = "deny"
+# Panic policy (Decision 0009-3), and checked arithmetic (Decision 0106-1).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+float_cmp = "deny"
+arithmetic_side_effects = "deny"
+# Exemptions use `#[expect(…, reason = "…")]`, which fails once it is no longer needed.
+allow_attributes = "warn"

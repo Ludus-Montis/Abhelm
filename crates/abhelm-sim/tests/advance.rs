@@ -6,16 +6,29 @@
     reason = "the helpers panic on a broken fixture: a failed test is the point (Decision 0009-3)"
 )]
 
+use std::collections::BTreeMap;
+
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_sim::action::Action;
 use abhelm_sim::event_log::{LoggedEvent, TickBeforeLast, WorldEvent};
 use abhelm_sim::sim::{AdvanceError, Command, Sim, StopCondition, StopReason};
+use abhelm_sim::traits::TraitRegistry;
 
 /// A sim with the controlled character and two actors repeating waits of different lengths.
 fn two_actor_sim(seed: u64) -> Sim {
     let mut sim = Sim::new(seed);
-    sim.spawn_actor(Action::Wait(Ticks(300))).unwrap();
-    sim.spawn_actor(Action::Wait(Ticks(700))).unwrap();
+    sim.spawn(
+        BTreeMap::new(),
+        Action::Wait(Ticks(300)),
+        &TraitRegistry::default(),
+    )
+    .unwrap();
+    sim.spawn(
+        BTreeMap::new(),
+        Action::Wait(Ticks(700)),
+        &TraitRegistry::default(),
+    )
+    .unwrap();
     sim
 }
 
@@ -172,7 +185,11 @@ fn an_actor_whose_action_would_end_past_the_last_tick_is_not_added() {
     sim.advance(Vec::new(), StopCondition::UntilTick(Tick(1)))
         .unwrap();
 
-    let refused = sim.spawn_actor(Action::Wait(Ticks(u64::MAX)));
+    let refused = sim.spawn(
+        BTreeMap::new(),
+        Action::Wait(Ticks(u64::MAX)),
+        &TraitRegistry::default(),
+    );
 
     assert!(refused.is_err(), "{refused:?}");
     // Nothing was queued: only the controlled character could still need a decision.

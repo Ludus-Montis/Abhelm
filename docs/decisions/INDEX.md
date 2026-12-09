@@ -41,6 +41,7 @@ run the task and copy the index it prints.
 | [0009-5](0009-5-local-checks.md) | Local checks: pre-commit and an agent Stop hook | accepted |
 | [0026-1](0026-1-launcher-composition-root.md) | A launcher crate is the composition root; only a frontend's binary names it | accepted |
 | [0039-1](0039-1-hexagonal-port.md) | The api is the port; perception is its adapter | accepted |
+| [0044-1](0044-1-spawning-with-expanded-traits.md) | Trait types live in a shared crate; a spawn caches the expanded set and logs it | accepted |
 | [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
 | [0057-2](0057-2-open-findings-and-the-reply-table.md) | Which findings are open at merge, recorded by a reply table | accepted |
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |

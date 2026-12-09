@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::fmt;
 
-use super::{TraitId, TraitLevel, TraitRegistry};
+use crate::{TraitId, TraitLevel, TraitRegistry};
 
 /// A listed trait the registry doesn't hold.
 #[derive(Debug, Clone, PartialEq, Eq)]
