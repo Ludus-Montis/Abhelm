@@ -11,6 +11,15 @@ class FakeClient:
         self.created_milestones = []
         self.comments = []
         self.sub_issues = []
+        self.pulls = {}
+
+    def add_pull_request(self, number, html_url, body="", comments=(), threads=(), closing=()):
+        """A PR to read: its body, issue comments, review threads and closing issues."""
+        self.pulls[number] = {
+            "pull": {"number": number, "html_url": html_url, "body": body},
+            "comments": [dict(c) for c in comments],
+            "review": {"closing": [dict(i) for i in closing], "threads": [dict(t) for t in threads]},
+        }
 
     def add_issue(self, title, body="", labels=(), number=None, milestone=None):
         number = number if number is not None else 1000 + len(self.records)
@@ -58,3 +67,16 @@ class FakeClient:
             raise ValueError(f"#{child} already has a parent")
         self.parents[child] = parent
         self.sub_issues.append((parent, child))
+
+    def issues_labelled(self, name):
+        return [record for record in self.list_issue_records() if name in record["labels"]]
+
+    def pull_request(self, number):
+        return dict(self.pulls[number]["pull"])
+
+    def issue_comments(self, number):
+        return [dict(c) for c in self.pulls[number]["comments"]]
+
+    def pull_request_review(self, owner, repo, number):
+        review = self.pulls[number]["review"]
+        return {"closing": [dict(i) for i in review["closing"]], "threads": [dict(t) for t in review["threads"]]}

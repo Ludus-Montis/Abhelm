@@ -1,6 +1,7 @@
 """The small GraphQL client project_status.py uses: read a PR, find a Project's Status field,
 find, add and set an item (spec 0003 step 5, ported from Breach); read each issue's Priority
-(priority_sync.py, step 11); read a PR's filing (pr_filing.py, Decision 0071-1); nothing more. One instance
+(priority_sync.py, step 11); read a PR's filing (pr_filing.py, Decision 0071-1); read a PR's
+closing issues and review threads (ci/followups/run.py, spec 0057 step 5); nothing more. One instance
 per token: GITHUB_TOKEN reads the PR, the App's token writes the Project."""
 
 import json
@@ -33,6 +34,19 @@ query($owner: String!, $repo: String!, $number: Int!) {
           labels(first: 100) { nodes { name } }
           milestone { number title }
         }
+      }
+    }
+  }
+}"""
+
+PULL_REQUEST_REVIEW = """
+query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      closingIssuesReferences(first: 50) { nodes { number milestone { number title } } }
+      reviewThreads(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id isResolved comments(first: 1) { nodes { body url } } }
       }
     }
   }
@@ -136,6 +150,33 @@ class ProjectClient:
                 for issue in pr["closingIssuesReferences"]["nodes"]
             ],
         }
+
+    def pull_request_review(self, owner, repo, number):
+        """What the merge-time job reads by GraphQL: the closing issues, in `Closes #N` order,
+        each with `number` and `milestone`; and every review thread, as its first comment."""
+        closing, threads, after = None, [], None
+        while True:
+            pr = self._query(PULL_REQUEST_REVIEW, owner=owner, repo=repo, number=number, after=after)["repository"][
+                "pullRequest"
+            ]
+            if closing is None:
+                closing = [
+                    {"number": i["number"], "milestone": i["milestone"]} for i in pr["closingIssuesReferences"]["nodes"]
+                ]
+            page = pr["reviewThreads"]
+            for thread in page["nodes"]:
+                first = (thread["comments"]["nodes"] or [{}])[0]
+                threads.append(
+                    {
+                        "id": thread["id"],
+                        "isResolved": thread["isResolved"],
+                        "body": first.get("body") or "",
+                        "url": first.get("url") or "",
+                    }
+                )
+            if not page["pageInfo"]["hasNextPage"]:
+                return {"closing": closing, "threads": threads}
+            after = page["pageInfo"]["endCursor"]
 
     def project(self, owner, number):
         project = (self._query(PROJECT, owner=owner, number=number)["repositoryOwner"] or {}).get("projectV2")

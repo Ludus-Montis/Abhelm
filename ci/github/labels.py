@@ -47,6 +47,9 @@ FIXED = [
     ("playtest", "0e8a16", "A finished slice to play; opened when its spec milestone closes"),
     ("mutants", "c5def5", "Run mutation testing on this PR's changed code (advisory)"),
     ("security", "b60205", "A RustSec advisory against a locked crate (daily check)"),
+    # Review follow-ups, filed at merge (spec 0057 step 5, Decision 0057-1).
+    ("tech-debt", "c2e0c6", "A nit left open at merge (review follow-up)"),
+    ("doubt", "d4c5f9", "A concern for later work, raised in review (review follow-up)"),
     # The Claude review in CI's verdict (spec 0003 step 10, Decision 0002-16).
     ("ai-review:approve", "0e8a16", "Claude review in CI: approve"),
     ("ai-review:changes", "e99695", "Claude review in CI: changes needed"),

@@ -1,14 +1,15 @@
 # ci/followups: follow-up issues for review findings left open at merge
 
 Spec 0057, Decisions 0057-1 and 0057-2. When a PR merges, each review finding still open
-becomes a follow-up issue. This directory is built a step at a time; so far it holds the
-parser, the reply fold and the issue plan.
+becomes a follow-up issue. `run.py` is the merge-time job; the other modules are its pure,
+functional core.
 
 | File | What |
 |---|---|
 | `findings.py` | `parse_findings(pr_body, comments, threads)`: every review finding on a PR, as sorted `Finding` records. Pure: no I/O |
 | `replies.py` | `open_findings(found, comments)`: the findings still open once every reply is folded in. Pure: no I/O |
 | `plan.py` | `plan_follow_ups(pr, found, existing_markers)`: the follow-up issues still to create, sorted by marker. Pure: no I/O |
+| `run.py` | The merge-time job: reads a merged PR, runs the three above, and files the plan (below) |
 | `test_conventions.py` | Parses the fenced examples in `.claude/agents/step-reviewer.md` (a step review) and the implement-step skill (a `### Replies` table), so a prompt edit that breaks their shape fails a test |
 | `fixtures/` | Step reviews and PR bodies copied verbatim from merged PRs (#16, #56, #61, #87), and two Claude review comments written from `.github/claude-review-prompt.md` |
 
@@ -77,4 +78,27 @@ id or source plus a digest of its raw text. Findings that would share a marker g
 lines; a finding whose marker is in it is not planned again. The plan is the same whatever
 the order of the findings.
 
-Tests: `python3 -m unittest discover -s ci/followups -p "test_*.py"`.
+## What the merge-time job does
+
+`.github/workflows/review-followups.yml` runs `run.py` on `pull_request: closed`, guarded by
+`github.event.pull_request.merged == true`, with `issues: write` and `pull-requests: read`.
+`run.py`:
+1. reads the PR's body and issue comments (REST), and its closing issues and review threads
+   (GraphQL, `ProjectClient.pull_request_review`; a thread is its first comment);
+2. reads the follow-up markers on every issue labelled `tech-debt` or `doubt`, open or closed;
+3. runs `parse_findings`, `open_findings` and `plan_follow_ups`, and prints each reply tie;
+4. creates each planned issue with its labels and milestone, adds it as a sub-issue of the
+   triggering issue, and writes one line per created issue to the job summary.
+
+A rerun finds the markers it filed and creates nothing. A follow-up issue that loses both
+`tech-debt` and `doubt` in triage is no longer read, so a rerun would file it again.
+Creating an issue and making it a sub-issue are two writes: if the second fails, the issue
+already carries its marker, so a rerun leaves it without a parent. The job fails loudly
+then, and the owner adds the parent by hand.
+
+    python3 ci/followups/run.py --dry-run --pr 61   # GITHUB_TOKEN set: print the plan, write nothing
+
+`tech-debt` and `doubt` are in `labels.FIXED`, so `github-sync` creates them.
+
+Tests: `python3 -m unittest discover -s ci/followups -p "test_*.py"`; `test_run.py` runs the
+job end to end against `ci/github/fake_client.py`.
