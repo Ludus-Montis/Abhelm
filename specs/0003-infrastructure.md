@@ -368,6 +368,12 @@ Scenarios:
 - Given a recorded playtest script, when capture runs, then its clip and report appear on
   the Playtests tab.
 
+Settled while building (the step was silent; a cascade session, so the owner can change it
+in review): a playtest script is `playtests/<name>.json` (the scenario format) and its report
+`playtests/<name>.md` beside it; `playtest-capture.yml` runs on a push to `main` touching
+`playtests/` and by hand, replays every script and replaces the playtest record
+(`playtests.json` on the pre-release `playtests`) whole, keeping only the last replay of each.
+
 ### Step 13: Mutation testing
 **Needs:** step 1
 **Touches:** `.github/workflows/mutants.yml`, `.cargo/mutants.toml`
@@ -401,4 +407,5 @@ Scenarios:
 - Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
 - Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).
 - Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)
+- Step 12: Playtests tab and playtester replays: `playtests/`, `.github/workflows/playtest-capture.yml`, `ci/showcase/playtest_record.py` (the playtest record), `capture.sh` and `entry.py prefix` take another scenario source and label, `tools/site/playtests_tab.py`.
 - Step 13: mutation testing (`.cargo/mutants.toml`, `mutants` workflow, `ci/mutants/`).
