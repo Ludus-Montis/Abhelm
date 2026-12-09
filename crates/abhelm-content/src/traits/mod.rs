@@ -9,20 +9,23 @@
 mod check;
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 
-pub use abhelm_traits::{CheckedTrait, TraitId, TraitLevel, TraitRegistry, UnregisteredTrait};
+pub use abhelm_traits::{
+    CheckedTrait, Sense, TraitId, TraitLevel, TraitRegistry, UnregisteredTrait,
+};
 pub use check::check;
 
 /// A trait entry as authored. It takes no `parent` and inherits nothing (Decision 0078-1).
 ///
 /// The schema names it by its glossary term (Decision 0105-2). `description` is required by
-/// serde and schema alike; `confers` may be left out, but not given as `null`.
+/// serde and schema alike; `confers` and
+/// `revealed_by` may be left out, but not given as `null`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
@@ -36,6 +39,10 @@ pub struct RawTrait {
     /// twice is a load error.
     #[serde(default)]
     pub confers: TraitSet,
+    /// The senses that can reveal the trait (Decision 0137-4); left out, none can, and only
+    /// knowledge supplies it. A sense not yet known fails the load.
+    #[serde(default)]
+    pub revealed_by: BTreeSet<Sense>,
 }
 
 /// A set of trait ids, each with a level, as authored: an id given twice is an error

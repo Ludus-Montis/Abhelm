@@ -1,0 +1,8 @@
+{
+  "grounds": {
+    "grass": { "description": "Short grass." },
+    "brush": { "description": "Low, thick brush." },
+    "tree": { "description": "A tree." },
+    "camp": { "description": "Trampled ground around a camp." }
+  }
+}

@@ -39,6 +39,7 @@ pub fn check(traits: &RawTraits, errors: &mut Vec<ContentError>) -> TraitRegistr
             let checked = CheckedTrait {
                 description: sourced.entry.description.clone(),
                 confers: sourced.entry.confers.0.clone(),
+                revealed_by: sourced.entry.revealed_by.clone(),
             };
             (id.clone(), checked)
         })

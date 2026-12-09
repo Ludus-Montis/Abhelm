@@ -33,6 +33,30 @@
       ],
       "type": "object"
     },
+    "Ground": {
+      "additionalProperties": false,
+      "description": "What a tile is made of, keyed by id in `grounds`.",
+      "properties": {
+        "description": {
+          "description": "A line describing the ground.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
+    "Sense": {
+      "description": "A way a character perceives. An open set that grows one sense at a time (#79); sight is\nthe first. A sense content names that isn't here yet fails the load.",
+      "oneOf": [
+        {
+          "const": "sight",
+          "description": "Seeing: what is in sight range.",
+          "type": "string"
+        }
+      ]
+    },
     "Trait": {
       "additionalProperties": false,
       "description": "A data-defined quality with a level, keyed by id in `traits`.",
@@ -47,6 +71,14 @@
         "description": {
           "description": "A line describing the trait.",
           "type": "string"
+        },
+        "revealed_by": {
+          "description": "The senses that can reveal the trait (Decision 0137-4); left out, none can, and only\nknowledge supplies it. A sense not yet known fails the load.",
+          "items": {
+            "$ref": "#/$defs/Sense"
+          },
+          "type": "array",
+          "uniqueItems": true
         }
       },
       "required": [
@@ -74,6 +106,13 @@
         "$ref": "#/$defs/Creature"
       },
       "description": "The creature entries, by id.",
+      "type": "object"
+    },
+    "grounds": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Ground"
+      },
+      "description": "The ground entries, by id.",
       "type": "object"
     },
     "traits": {

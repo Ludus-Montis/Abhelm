@@ -87,6 +87,7 @@ spawn, and again whenever a trait is gained or lost (Decision 0078-2).
 |---|---|---|---|
 | `description` | string | `String` | A line describing the trait |
 | `confers` | set of trait id → level (optional) | `BTreeMap<TraitId, TraitLevel>` | The traits held by whatever holds this one |
+| `revealed_by` | array of senses (optional) | `BTreeSet<Sense>` | The senses that can reveal the trait; left out, none can (Decision 0137-4) |
 
 ```json
 {
@@ -106,6 +107,11 @@ reference at `$.traits.<id>.confers.<other>`), and no chain of conferrals may le
 its start (else a trait conferral cycle naming it, `a → b → a`, at the cycle's least id).
 A trait takes no `parent`.
 
+`revealed_by` lists senses by name; `sight` is the only one so far (#79 adds more). A sense
+not yet known fails the load at `$.traits.<id>.revealed_by[<n>]`, naming it. A trait
+without `revealed_by` is revealed by no sense: only knowledge can supply it (a wolf's fear
+of fire).
+
 Every trait is one kind (Decision 0078-2): a trait may confer others, and will also be able
 to carry modifiers once #67 settles what a modifier is; modifiers aren't in the format yet.
 Any holder lists traits the same way; creatures are the first.
@@ -116,6 +122,25 @@ trait that arrives more than once is held at its highest level, so the order doe
 matter. It serves spawn and runtime alike: gaining or losing any trait, a grouping one
 included, is expanding the changed listed set again, and a conferred trait goes with its
 conferrer unless it is listed directly or conferred by another trait still held.
+
+## Grounds (`grounds`)
+
+| Key | Type | After checking | Meaning |
+|---|---|---|---|
+| `description` | string | `String` | A line describing the ground |
+
+```json
+{
+  "grounds": {
+    "grass": { "description": "Short grass." },
+    "tree": { "description": "A tree." }
+  }
+}
+```
+
+A ground is what a tile is made of (Decision 0137-4). Each is an entry, so a new ground
+needs no code; `CheckedContent::grounds` holds them by id. The committed ones are in
+`content/grounds/`.
 
 ## Loading stages
 1. **Raw:** each file deserialised (`deny_unknown_fields`).

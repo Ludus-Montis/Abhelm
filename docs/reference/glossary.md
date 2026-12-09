@@ -111,8 +111,8 @@ Columns:
 | Size comparison | A perceived size shown as the nearest held kind's typical size ("about the size of a dog") | `SizeComparison` (proposed) | belief | size class | 0137-2 |
 | Trust mark | How a fact shows on screen: confirmed, heard, assumed (derived, never stored) or open (`?`) | `TrustMark::{Confirmed, Heard, Assumed, Open}` (proposed) | belief | confidence | 0137-5 |
 | Held fact | A fact the character holds about a subject (recognition, a trait, a part), with its evidence; seeded by a scenario for now | `Knowledge` component in `abhelm_sim::mind` (proposed) | truth (of the mind) | memory, lore | 0137-5 |
-| Sense | A way a character perceives; an open set, sight first | `Sense::Sight` (proposed) | both | channel | 01, 0137-4 |
-| Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` (proposed) | truth | visible flag | 0137-4 |
+| Sense | A way a character perceives; an open set, sight first | `Sense::Sight` in `abhelm-traits` | both | channel | 01, 0137-4 |
+| Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` on `RawTrait`/`CheckedTrait` (parts with spec 0137 step 2) | truth | visible flag | 0137-4 |
 | Sight range | How far the controlled character sees; a `Length` | `sight_range` (proposed) | truth | view distance, radius | 0137-4 |
 
 ## Body and physical model
@@ -152,7 +152,7 @@ Columns:
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
 | Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a `Length` | `Tile`, `TilePosition` in `abhelm_sim::space` (proposed) | truth | cell, square, hex | 0137-4 |
-| Ground | A content entry for what a tile is made of (grass, brush, tree, camp) | `RawGround`, `GroundId` (proposed) | truth | terrain type, floor | 0137-4 |
+| Ground | A content entry for what a tile is made of (grass, brush, tree, camp) | `RawGround`, `CheckedGround`, `GroundId` in `abhelm_content::grounds`; `CheckedContent::grounds` | truth | terrain type, floor | 0137-4 |
 | Space module | The facade that alone knows positions are tiles: positions, distances, range queries, an occupancy index | `abhelm_sim::space` (proposed) | truth | grid manager, map system | 0137-4 |
 
 ## Process
