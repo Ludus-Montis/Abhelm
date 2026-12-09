@@ -28,6 +28,13 @@ owner's Project, and the same Status on each issue the PR closes: a draft labell
 `handoff` is Next, another draft In progress, a ready PR In review. Merged or closed is
 left to the Project's built-in workflows (Done). Option names ignore case.
 
+## cascade-status (`cascade_status.py`)
+Run by `.github/workflows/cascade-status.yml` when an issue labelled `cascade` (a cascade
+record) is opened, edited, reopened or labelled. It sets the record's Status from the first
+word of its `**State:**` line: `running` is In progress, `paused` or `blocked` is Next,
+`done` is Done. Any other State leaves the Status as it is. It uses the same App as
+project-status.
+
 **The owner's setup:** a GitHub App with Projects read and write on the owner's account,
 installed there; repo variables `PROJECT_APP_ID`, `PROJECT_OWNER`, `PROJECT_NUMBER` and the
 secret `PROJECT_APP_PRIVATE_KEY`. Until they are set, the job prints a notice and passes.

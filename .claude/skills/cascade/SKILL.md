@@ -33,6 +33,22 @@ comments. The body:
 **Gotchas:** <anything a step session must know>
 ```
 
+The first word of **State** also sets the record's Project Status
+(`.github/workflows/cascade-status.yml`): `running` is In progress, `paused` or `blocked` is
+Next, `done` is Done. Keep that word exact.
+
+The record is **blocked by** each step issue it covers: a GitHub issue dependency, so the
+record links every step and shows how many are still open. A step issue can't be a sub-issue
+of the record as well, because it already has its spec's issue as its parent (Decision
+0002-7). Link a step with:
+
+```bash
+gh api repos/Ludus-Montis/abhelm/issues/<record>/dependencies/blocked_by -F issue_id=$(gh api repos/Ludus-Montis/abhelm/issues/<step issue> --jq .id)
+```
+
+`issue_id` is the step issue's database id, not its number. A link that already exists is
+refused; that is fine.
+
 ## Working out Ready
 A step is ready when:
 - every step in its **Needs** has an open PR or is merged, with at most one unmerged (its
@@ -43,6 +59,8 @@ A step is ready when:
 
 ## Starting
 1. Create or read the record. Confirm the standing rules with the owner once, at the start.
+   In spec mode, link every step issue of the spec as blocking the record (see "The
+   record"). In auto mode, link each step as you start it.
 2. For **every** ready step (no cap), `create_session` with:
    - `source_url` `https://github.com/Ludus-Montis/abhelm` and `source_revision` the step's base
    - `title` `Cascade #C: spec NNNN step <id>`, `tags` `["cascade:<C>"]`
