@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# The showcase capture (spec 0003 step 7b): every scenario in scenarios/ played headless
+# through the glyph frontend's renderer (`abhelm-glyph capture`, step 7a), its screens
+# encoded into a clip and cut into stills. Run from the repo root (abhelm-glyph reads
+# content/ from there) by .github/workflows/showcase-capture.yml, with the binaries fetched
+# from the binary store (ci/binaries/store.sh, Decision 0075-1).
+#
+# Usage: ci/showcase/capture.sh <pr> <sha> <release> <run-url> <bin-dir> <out-dir>
+# Writes into <out-dir>: assets/ (pr<N>-<sha7>-<scenario>.webm, a -<moment>.webp still per
+# capture moment) and capture.json (the capture's entry in the PR's record).
+set -euo pipefail
+
+pr=$1 sha=$2 release=$3 run_url=$4 bin=$5 out=$6
+here=$(cd "$(dirname "$0")" && pwd)
+RATE=30                  # screens a second: a screen is 33 ticks, so about real time
+MAX_BYTES=$((5 * 1024 * 1024))
+base="https://github.com/${GITHUB_REPOSITORY:-Ludus-Montis/abhelm}/releases/download/$release"
+mkdir -p "$out/assets" "$out/work" "$out/entries"
+work=$out/work
+
+i=0
+for path in scenarios/*.json; do
+  i=$((i + 1))
+  name=$(basename "$path" .json)
+  screens="$work/$name"
+  prefix=$(python3 "$here/entry.py" prefix "$pr" "$sha" "$name")
+  echo "== $name: capturing"
+  "$bin/abhelm-glyph" capture "$path" "$screens" > "$work/$name.log" 2>&1 \
+    || { tail -n 30 "$work/$name.log"; exit 1; }
+  count=$(find "$screens" -name 'screen*.ppm' | wc -l)
+  echo "== $name: $count screens, encoding"
+  clip="$out/assets/$prefix.webm"
+  ffmpeg -nostdin -loglevel error -y -framerate "$RATE" -i "$screens/screen%08d.ppm" \
+    -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -pix_fmt yuv420p "$clip"
+  if [ "$(stat -c %s "$clip")" -gt "$MAX_BYTES" ]; then
+    rate=$((MAX_BYTES * 8 * 9 / 10 * RATE / count))
+    ffmpeg -nostdin -loglevel error -y -framerate "$RATE" -i "$screens/screen%08d.ppm" \
+      -c:v libvpx-vp9 -b:v "$rate" -maxrate "$rate" -row-mt 1 -pix_fmt yuv420p "$clip"
+  fi
+  python3 "$here/entry.py" stills "$screens/capture.json" | while read -r moment screen; do
+    ffmpeg -nostdin -loglevel error -y -i "$(printf '%s/screen%08d.ppm' "$screens" "$screen")" \
+      -c:v libwebp -quality 85 "$out/assets/$prefix-$moment.webp"
+  done
+  cp "$screens/capture.json" "$work/$name.capture.json"
+  python3 "$here/entry.py" entry "$screens/capture.json" "$base" "$prefix" \
+    > "$out/entries/$(printf '%02d' "$i")-$name.json"
+  rm -rf "$screens"
+done
+[ "$i" -gt 0 ] || { echo "no scenarios in scenarios/"; exit 1; }
+
+jq -s --arg commit "$sha" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --arg release "$release" --arg run "$run_url" \
+  '{commit: $commit, date: $date, release: $release, run: $run, scenarios: .}' \
+  "$out"/entries/*.json > "$out/capture.json"
+ls -l "$out/assets"
