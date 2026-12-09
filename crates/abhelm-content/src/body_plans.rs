@@ -110,7 +110,8 @@ pub(crate) fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
 }
 
 /// Checks every raw plan; a plan with a part `inside` a part not in it is left out and a
-/// dangling reference pushed at that `inside`.
+/// dangling reference pushed at that `inside`. An `inside` chain is not checked for cycles
+/// (a part inside itself loads), so code that walks `inside` upwards must bound the walk.
 pub fn check(
     plans: BTreeMap<BodyPlanId, Sourced<RawBodyPlan>>,
     errors: &mut Vec<ContentError>,

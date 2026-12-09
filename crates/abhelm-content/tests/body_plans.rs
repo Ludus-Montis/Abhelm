@@ -135,24 +135,28 @@ fn a_size_of_one_point_one_is_one_point_one_metres() {
 }
 
 #[test]
-fn a_size_of_zero_fails_at_the_size() {
-    let wolf = file(
-        "content/creatures/wolves.json",
-        r#"{ "creatures": { "grey_wolf": {
-            "description": "A grey wolf.", "wind_up": 0.4, "recovery": 0.6, "size": 0
-        } } }"#,
-    );
+fn a_size_of_zero_or_below_fails_at_the_size() {
+    for size in ["0", "-1.1"] {
+        let wolf = file(
+            "content/creatures/wolves.json",
+            &format!(
+                r#"{{ "creatures": {{ "grey_wolf": {{
+                    "description": "A grey wolf.", "wind_up": 0.4, "recovery": 0.6, "size": {size}
+                }} }} }}"#
+            ),
+        );
 
-    let errors = load(&[wolf]).expect_err("a zero size fails the load");
+        let errors = load(&[wolf]).expect_err("a size not above zero fails the load");
 
-    let [error] = errors.errors.as_slice() else {
-        panic!("one error expected, got {errors}");
-    };
-    assert_eq!(
-        error.json_path,
-        JsonPath::from("$.creatures.grey_wolf.size")
-    );
-    assert_eq!(error.kind, ContentErrorKind::NotASize);
+        let [error] = errors.errors.as_slice() else {
+            panic!("one error expected for size {size}, got {errors}");
+        };
+        assert_eq!(
+            error.json_path,
+            JsonPath::from("$.creatures.grey_wolf.size")
+        );
+        assert_eq!(error.kind, ContentErrorKind::NotASize);
+    }
 }
 
 #[test]

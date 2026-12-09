@@ -127,6 +127,11 @@ Scenarios:
 
 Done when: `crates/abhelm-content/tests/body_plans.rs` is green.
 
+Built as (PR #189): `body_plan` and `size` are optional on a creature (left out, never
+`null`), so steps 3 and 7 handle a creature with no plan or no size; the anatomy slice
+(#81) may make them required. A part's `inside` must name a part of its plan but is not
+checked for cycles, so a walk up `inside` must bound itself.
+
 ### Step 3: Classifications in content
 **Needs:** step 2
 **Touches:** `crates/abhelm-content/src/`, `schema/`, `content/classifications/`, `docs/reference/content-format.md`
