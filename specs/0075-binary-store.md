@@ -102,3 +102,4 @@ Scenarios:
 Done when: `ci/binaries/test_prune.py` is green.
 
 ## Built
+- Step 1: `ci/binaries/store_key.sh` (the store key) and `check_build_inputs.py` (the build-input check, run in CI's `tooling` job).
