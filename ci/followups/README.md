@@ -9,6 +9,7 @@ parser, the reply fold and the issue plan.
 | `findings.py` | `parse_findings(pr_body, comments, threads)`: every review finding on a PR, as sorted `Finding` records. Pure: no I/O |
 | `replies.py` | `open_findings(found, comments)`: the findings still open once every reply is folded in. Pure: no I/O |
 | `plan.py` | `plan_follow_ups(pr, found, existing_markers)`: the follow-up issues still to create, sorted by marker. Pure: no I/O |
+| `test_conventions.py` | Parses the fenced examples in `.claude/agents/step-reviewer.md` (a step review) and the implement-step skill (a `### Replies` table), so a prompt edit that breaks their shape fails a test |
 | `fixtures/` | Step reviews and PR bodies copied verbatim from merged PRs (#16, #56, #61, #87), and two Claude review comments written from `.github/claude-review-prompt.md` |
 
 ## What `parse_findings` reads

@@ -84,7 +84,7 @@ The title is a Conventional Commit: it becomes the squash commit and the changel
 ## 7. Review
 1. Start the `step-reviewer` agent with the PR number, the step issue (or spec and step)
    and `round: 1`. Post its report as one PR comment. On `changes-needed`, fix it (test
-   first), push, post a reply per finding, and re-run with the next round. At most 3
+   first), push, answer the findings (below), and re-run with the next round. At most 3
    rounds; if round 3 still says `changes-needed`, stop and ask the owner.
 2. Once approved, start the `rubric-judge` agent with the PR number. Put its JSON in the
    PR body between `<!-- rubric-judge -->` and `<!-- /rubric-judge -->`
@@ -95,6 +95,36 @@ The title is a Conventional Commit: it becomes the squash commit and the changel
    where that exists. When woken by a CI failure, read only the failing part of the log,
    run that one test, and push a fix to the same branch. Answer review comments by
    routing them by kind (`docs/process/workflow.md`, "Rework").
+
+### Answering findings
+Every finding gets a reply: step-review rows, Claude review findings and rubric-judge
+doubts, of any severity (Decision 0057-2). Any finding left without a closing reply when the
+PR merges becomes a follow-up issue (`ci/followups/`), so reply to all of them. Post the
+replies as one PR comment headed `### Replies`, a two-column table `| Id | Response |`;
+post a new one for each later round. The ids come from position:
+`S<round>.<#>` for a step-review row, `C<n>` for the n-th Claude review bullet, `D<n>` for
+the n-th rubric-judge doubt. A round-2 finding is `S2.<#>`, even when it repeats a
+round-1 one. A Response starts with one of four words:
+- `Fixed in <sha>`: closed.
+- `Kept: <reason>`: closed; a decision, not debt (including "kept as the spec says").
+- `Recorded in <spec step or Decision>`: closed; a doubt answered where later work reads it.
+- `Later: <reason>`: open; it becomes a follow-up issue at merge.
+
+A row whose Suggested fix is "None needed" is already closed. The latest reply to an id
+wins. For the round-1 example in `.claude/agents/step-reviewer.md`:
+
+```markdown
+### Replies
+| Id | Response |
+|---|---|
+| S1.1 | Fixed in 1a2b3c4: `test_second_scenario` asserts its Then. |
+| S1.2 | Kept: the step adds no module, only a test. |
+| S1.3 | Recorded in spec 0057 step 5 (threads are read at merge). |
+| S1.4 | Later: no title holds multi-byte text yet. |
+```
+
+Here S1.1, S1.2 and S1.3 are closed, and S1.4 stays open.
+`ci/followups/test_conventions.py` parses both examples, so keep them in this shape.
 
 ## 8. Stop
 Don't poll CI and don't merge. Tell the owner the PR link and what landed in two lines,
