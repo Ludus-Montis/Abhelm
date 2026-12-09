@@ -10,6 +10,7 @@ use abhelm_sim::event_log::WorldEvent;
 use abhelm_sim::sim::Sim;
 use abhelm_sim::snapshot::{Snapshot, digest};
 
+use crate::knowledge::{KnowledgeError, seeded_knowledge};
 use crate::map::check_grounds;
 use crate::scenario::{Scenario, ScenarioError};
 use crate::spawning::resolve_actors;
@@ -86,10 +87,19 @@ pub fn start(
 }
 
 /// The sim on `scenario`'s map, its actors spawned from `content` and placed, in the
-/// scenario's order.
-fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, ScenarioError> {
+/// scenario's order, and the controlled character holding the scenario's knowledge. Unrun
+/// and not behind the port: the launcher's own tests read its truth.
+///
+/// # Errors
+/// An unknown ground, creature or held fact, or a refused spawn or placement.
+pub fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, ScenarioError> {
     check_grounds(&scenario.map, content)?;
+    let knowledge =
+        seeded_knowledge(&scenario.knowledge, content).map_err(ScenarioError::Knowledge)?;
     let mut sim = Sim::on_map(scenario.seed, scenario.detail_map()?);
+    let controlled = sim.controlled();
+    sim.seed_knowledge(controlled, knowledge)
+        .map_err(|_| ScenarioError::Knowledge(KnowledgeError::NoControlledCharacter))?;
     for actor in resolve_actors(&scenario.actors, content)? {
         let spawned = sim
             .spawn(actor.listed, actor.repeat, &content.traits)

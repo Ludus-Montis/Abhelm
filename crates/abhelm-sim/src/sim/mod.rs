@@ -16,6 +16,7 @@ use crate::snapshot::{RunState, RunStateRef, Snapshot, SnapshotError};
 use crate::space::{DetailMap, Space};
 
 mod contract;
+mod minds;
 mod positions;
 mod spawn;
 

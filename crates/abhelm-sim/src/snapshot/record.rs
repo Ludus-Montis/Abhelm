@@ -10,10 +10,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::action::{Action, RepeatAction};
 use crate::event_log::{LoggedEvent, WorldEvent};
+use crate::mind::Knowledge;
 use crate::space::TilePosition;
 use crate::traits::Traits;
 
 use super::SnapshotError;
+use super::mind_record::{KnowledgeRecord, knowledge, knowledge_record};
 
 /// An entity id as a snapshot writes it ([`EntityId::to_bits`]).
 pub type EntityRecord = u64;
@@ -110,6 +112,11 @@ pub(crate) fn component_registry() -> ComponentRegistry<serde_json::Value, serde
                 y: record.y,
             })
         },
+    );
+    registry.register::<Knowledge>(
+        "knowledge",
+        |held| serde_json::to_value(knowledge_record(held)),
+        |value| serde_json::from_value::<KnowledgeRecord>(value).map(knowledge),
     );
     registry
 }

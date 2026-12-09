@@ -1,4 +1,5 @@
-//! The scenario format (Decision 0026-1): JSON, `{ seed, map, actors, script, last_tick }`.
+//! The scenario format (Decision 0026-1): JSON,
+//! `{ seed, map, actors, knowledge, script, last_tick }`.
 //! Each actor is a content reference on a tile, `{ "creature": <id>, "position": { x, y } }`
 //! (spec 0004 step 11a, spec 0137 step 4).
 
@@ -13,6 +14,7 @@ use abhelm_sim::snapshot::SnapshotError;
 use abhelm_sim::space::{DetailMapError, PlaceError};
 use serde::{Deserialize, Serialize};
 
+use crate::knowledge::{KnowledgeError, ScenarioFact};
 use crate::map::{ScenarioMap, ScenarioPosition};
 
 /// A seed, the starting actors and a command script, run headless.
@@ -25,6 +27,9 @@ pub struct Scenario {
     pub map: ScenarioMap,
     /// The actors in the starting world, created in this order.
     pub actors: Vec<ScenarioActor>,
+    /// The controlled character's held facts (Decision 0137-5); none if left out.
+    #[serde(default)]
+    pub knowledge: Vec<ScenarioFact>,
     /// The commands for the controlled character, in tick order.
     pub script: Vec<ScriptEntry>,
     /// The tick the run ends on.
@@ -143,6 +148,8 @@ pub enum ScenarioError {
     UnknownCreature(CreatureId),
     /// A creature whose wind-up plus recovery passes the last tick.
     RepeatTooLong(CreatureId),
+    /// A held fact the content doesn't support, or nowhere to hold it.
+    Knowledge(KnowledgeError),
     /// The sim refused a spawn.
     Spawn(SpawnError),
     /// The port refused or failed an advance.
@@ -178,6 +185,7 @@ impl fmt::Display for ScenarioError {
             ScenarioError::RepeatTooLong(id) => {
                 write!(formatter, "`{}`: wind-up plus recovery is too long", id.0)
             }
+            ScenarioError::Knowledge(error) => write!(formatter, "the knowledge: {error}"),
             ScenarioError::Spawn(refused) => write!(formatter, "an actor: {refused}"),
             ScenarioError::Advance(error) => write!(formatter, "the run: {error}"),
             ScenarioError::Snapshot(error) => write!(formatter, "the end snapshot: {error}"),

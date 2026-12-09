@@ -5,6 +5,7 @@
 //! [`Sim::from_snapshot`](crate::sim::Sim::from_snapshot) resumes the run from it. Until the
 //! first public save there are no migrations: another `save_version` is refused.
 
+mod mind_record;
 mod record;
 mod run_state;
 
@@ -25,7 +26,7 @@ pub use record::{
 pub(crate) use run_state::{RunState, RunStateRef};
 
 /// The snapshot format this build writes and reads. Bump it with any change to the format.
-pub const SAVE_VERSION: u32 = 3;
+pub const SAVE_VERSION: u32 = 4;
 
 /// One run's whole state: what a save holds. Every set is written in a canonical order, so
 /// the same state always gives the same bytes and the same [`digest`].

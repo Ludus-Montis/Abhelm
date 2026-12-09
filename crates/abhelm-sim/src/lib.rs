@@ -4,6 +4,7 @@
 
 pub mod action;
 pub mod event_log;
+pub mod mind;
 pub mod random;
 pub mod resolution;
 pub mod scheduler;

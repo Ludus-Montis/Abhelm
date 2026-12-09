@@ -8,12 +8,14 @@
 //! digest and each actor's resolutions. It sees truth, so only a frontend's binary root file
 //! may name it (`xtask arch-check`); the frontend's own code sees only `abhelm-api`.
 
+mod knowledge;
 mod map;
 mod run_record;
 mod scenario;
 mod spawning;
 
+pub use knowledge::{KnowledgeError, ScenarioAspect, ScenarioEvidence, ScenarioFact};
 pub use map::{ScenarioMap, ScenarioPosition};
-pub use run_record::{RunRecord, run, start};
+pub use run_record::{RunRecord, build, run, start};
 pub use scenario::{Scenario, ScenarioActor, ScenarioCommand, ScenarioError, ScriptEntry};
 pub use spawning::load_content;

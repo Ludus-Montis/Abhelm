@@ -3,7 +3,7 @@ source: crates/abhelm-scenario/tests/golden.rs
 expression: record.snapshot
 ---
 {
-  "save_version": 3,
+  "save_version": 4,
   "seed": 7,
   "tick": 6000,
   "controlled": 4294967296,
@@ -24,6 +24,7 @@ expression: record.snapshot
     4294967298
   ],
   "components": {
+    "knowledge": [],
     "repeat_action": [
       {
         "entity": 4294967297,
