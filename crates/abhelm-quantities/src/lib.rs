@@ -19,9 +19,9 @@ pub struct Ticks(pub u64);
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Default)]
 pub struct Seconds(pub f64);
 
-/// A length: a distance, a range or a size.
+/// A distance, in metres: a creature's size, a sight range, a tile's side.
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Default)]
-pub struct Metres(pub f64);
+pub struct Length(pub f64);
 
 /// The length of one tick: 1 ms (Decision 0004-3). The only place the tick length is set.
 pub const TICK_LENGTH: Seconds = Seconds(0.001);

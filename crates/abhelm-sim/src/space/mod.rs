@@ -1,5 +1,5 @@
 //! Space (Decision 0137-4): a *Facade* over a uniform grid. This module alone knows that
-//! positions are tiles. Other sim code asks it for positions, distances (as [`Metres`]) and
+//! positions are tiles. Other sim code asks it for positions, distances (as [`Length`]) and
 //! what is within a range; it keeps an occupancy index from tile to entities, current on
 //! spawn, despawn and move, so a range query visits only the tiles in range.
 
@@ -7,7 +7,7 @@ mod detail_map;
 
 use std::fmt;
 
-use abhelm_quantities::Metres;
+use abhelm_quantities::Length;
 use abhelm_storage::{EntityId, World};
 
 pub use detail_map::{DetailMap, DetailMapError, GroundId};
@@ -99,15 +99,15 @@ impl Space {
     }
 
     /// The distance between the centres of two tiles.
-    pub(crate) fn distance(&self, from: TilePosition, to: TilePosition) -> Metres {
+    pub(crate) fn distance(&self, from: TilePosition, to: TilePosition) -> Length {
         let across = f64::from(from.x.abs_diff(to.x));
         let down = f64::from(from.y.abs_diff(to.y));
-        Metres(across.hypot(down) * self.map.tile_size().0)
+        Length(across.hypot(down) * self.map.tile_size().0)
     }
 
     /// Every tile within `range` of `at`, row-major. Visits only the square of tiles that
     /// `range` can reach.
-    pub(crate) fn tiles_within(&self, at: TilePosition, range: Metres) -> Vec<TilePosition> {
+    pub(crate) fn tiles_within(&self, at: TilePosition, range: Length) -> Vec<TilePosition> {
         let reach = self.reach(range);
         let rows = at.y.saturating_sub(reach)..at.y.saturating_add(reach).saturating_add(1);
         let columns = at.x.saturating_sub(reach)..at.x.saturating_add(reach).saturating_add(1);
@@ -121,7 +121,7 @@ impl Space {
     /// The entities on the tiles within `range` of `at`: tiles row-major, each tile's in id
     /// order. The order only makes the result canonical: treat it as a set, and never let
     /// it decide an outcome (`docs/process/sim-rules.md`).
-    pub(crate) fn within(&self, at: TilePosition, range: Metres) -> Vec<EntityId> {
+    pub(crate) fn within(&self, at: TilePosition, range: Length) -> Vec<EntityId> {
         self.tiles_within(at, range)
             .into_iter()
             .filter_map(|tile| self.map.tile_index(tile))
@@ -132,7 +132,7 @@ impl Space {
     }
 
     /// How many whole tiles `range` reaches along an axis, at most the map's longer side.
-    fn reach(&self, range: Metres) -> u32 {
+    fn reach(&self, range: Length) -> u32 {
         let longest = self.map.width().max(self.map.height());
         let tiles = (range.0 / self.map.tile_size().0)
             .floor()

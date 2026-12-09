@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use abhelm_quantities::Metres;
+use abhelm_quantities::Length;
 
 use super::TilePosition;
 
@@ -23,7 +23,7 @@ impl From<&str> for GroundId {
 pub struct DetailMap {
     width: u32,
     height: u32,
-    tile_size: Metres,
+    tile_size: Length,
     /// Row-major: the tile at (x, y) is at `y * width + x`.
     grounds: Vec<GroundId>,
 }
@@ -39,7 +39,7 @@ pub enum DetailMapError {
     /// More rows or columns than a tile coordinate holds.
     TooLarge,
     /// A tile size that is not a positive, finite length.
-    TileSize(Metres),
+    TileSize(Length),
 }
 
 impl DetailMap {
@@ -47,7 +47,7 @@ impl DetailMap {
     ///
     /// # Errors
     /// [`DetailMapError`] for ragged rows, too many tiles or a tile size that isn't one.
-    pub fn from_rows(rows: Vec<Vec<GroundId>>, tile_size: Metres) -> Result<Self, DetailMapError> {
+    pub fn from_rows(rows: Vec<Vec<GroundId>>, tile_size: Length) -> Result<Self, DetailMapError> {
         if !(tile_size.0.is_finite() && tile_size.0 > 0.0) {
             return Err(DetailMapError::TileSize(tile_size));
         }
@@ -70,7 +70,7 @@ impl DetailMap {
         DetailMap {
             width: 0,
             height: 0,
-            tile_size: Metres(1.0),
+            tile_size: Length(1.0),
             grounds: Vec::new(),
         }
     }
@@ -86,7 +86,7 @@ impl DetailMap {
     }
 
     /// The length of a tile's side.
-    pub fn tile_size(&self) -> Metres {
+    pub fn tile_size(&self) -> Length {
         self.tile_size
     }
 

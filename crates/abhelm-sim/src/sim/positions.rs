@@ -1,6 +1,6 @@
 //! Where things are: the sim's questions to the space module (Decision 0137-4).
 
-use abhelm_quantities::Metres;
+use abhelm_quantities::Length;
 use abhelm_storage::EntityId;
 
 use crate::space::{DetailMap, PlaceError, TilePosition};
@@ -27,7 +27,7 @@ impl Sim {
     }
 
     /// The distance between two placed entities.
-    pub fn distance(&self, from: EntityId, to: EntityId) -> Option<Metres> {
+    pub fn distance(&self, from: EntityId, to: EntityId) -> Option<Length> {
         Some(
             self.space
                 .distance(self.position(from)?, self.position(to)?),
@@ -35,14 +35,14 @@ impl Sim {
     }
 
     /// Every tile within `range` of `at`, row-major; only those tiles are visited.
-    pub fn tiles_within(&self, at: TilePosition, range: Metres) -> Vec<TilePosition> {
+    pub fn tiles_within(&self, at: TilePosition, range: Length) -> Vec<TilePosition> {
         self.space.tiles_within(at, range)
     }
 
     /// The entities within `range` of `at`: tiles row-major, each tile's in id order. The
     /// order only makes the result canonical: treat it as a set, and never let it decide an
     /// outcome.
-    pub fn within(&self, at: TilePosition, range: Metres) -> Vec<EntityId> {
+    pub fn within(&self, at: TilePosition, range: Length) -> Vec<EntityId> {
         self.space.within(at, range)
     }
 }

@@ -21,6 +21,15 @@ fn wolves() -> ContentFile {
     ContentFile::read(PathBuf::from(path)).expect("the committed wolves file reads")
 }
 
+/// The body plan the wolves name (spec 0137 step 2).
+fn quadruped() -> ContentFile {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../content/body_plans/quadruped.json"
+    );
+    ContentFile::read(PathBuf::from(path)).expect("the committed quadruped file reads")
+}
+
 /// The traits the wolves list (spec 0078 step 1).
 fn fire_traits() -> ContentFile {
     let path = concat!(
@@ -36,7 +45,7 @@ fn errors_of(files: &[ContentFile]) -> Vec<ContentError> {
 
 #[test]
 fn grey_wolf_loads_with_seconds_converted_to_ticks() {
-    let content = load(&[wolves(), fire_traits()]).expect("the wolves load");
+    let content = load(&[wolves(), fire_traits(), quadruped()]).expect("the wolves load");
     let grey_wolf = &content.creatures[&CreatureId::from("grey_wolf")];
 
     assert_eq!(grey_wolf.description, "A grey wolf.");
@@ -117,6 +126,7 @@ fn reversed_file_order_gives_equal_checked_content() {
     let files = vec![
         wolves(),
         fire_traits(),
+        quadruped(),
         file(
             "content/creatures/more.json",
             r#"{ "creatures": { "dire_wolf": { "description": "A dire wolf.", "wind_up": 0.5, "recovery": 1.5 } } }"#,

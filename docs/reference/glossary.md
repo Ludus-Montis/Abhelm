@@ -112,16 +112,18 @@ Columns:
 | Trust mark | How a fact shows on screen: confirmed, heard, assumed (derived, never stored) or open (`?`) | `TrustMark::{Confirmed, Heard, Assumed, Open}` (proposed) | belief | confidence | 0137-5 |
 | Held fact | A fact the character holds about a subject (recognition, a trait, a part), with its evidence; seeded by a scenario for now | `Knowledge` component in `abhelm_sim::mind` (proposed) | truth (of the mind) | memory, lore | 0137-5 |
 | Sense | A way a character perceives; an open set, sight first | `Sense::Sight` in `abhelm-traits` | both | channel | 01, 0137-4 |
-| Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` on `RawTrait`/`CheckedTrait` (parts with spec 0137 step 2) | truth | visible flag | 0137-4 |
+| Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` on `RawTrait`/`CheckedTrait` and `RawPart`/`CheckedPart` | truth | visible flag | 0137-4 |
 | Sight range | How far the controlled character sees; a `Length` | `sight_range` (proposed) | truth | view distance, radius | 0137-4 |
 
 ## Body and physical model
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `BodyPlan` (proposed) | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
-| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `Classification` (proposed) | both | form tag, type, race | 0078-3 |
-| Part | A node in a body: has tissue layers and functions, connects to other parts | `Part` (proposed) | truth | limb (a limb is a kind of part), bone | 05 |
+| Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `RawBodyPlan`, `CheckedBodyPlan`, `BodyPlanId` in `abhelm_content::body_plans`; `CheckedContent::body_plans`, `body_plan` on a creature | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
+| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `RawClassification`, `CheckedClassification`, `ClassificationId` and `fits` in `abhelm_content::classifications`; `CheckedContent::classifications` | both | form tag, type, race | 0078-3 |
+| Part | A node in a body: has tissue layers and functions, connects to other parts | `RawPart`, `CheckedPart`, `PartId` in `abhelm_content::body_plans` (its key in a plan); tissue and functions later (#81) | truth | limb (a limb is a kind of part), bone | 05 |
+| Part kind | What kind of part a part is (head, torso, leg, tail, heart); a closed set that grows with the anatomy slice | `PartKind` in `abhelm_content::body_plans` | truth | part type, slot | 0137-2 |
+| Inside | The part of the same body plan a part sits within (a heart inside the torso) | `inside` on `RawPart`/`CheckedPart` | truth | parent (inheritance), container | 0137-2 |
 | Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
 | Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |
 | Connection | How parts link in the body graph | `Connection` (proposed) | truth | joint (a joint is one kind) | 05 |
@@ -130,7 +132,7 @@ Columns:
 | Contact feature | The part of an object that meets a target (edge, point, face) | `ContactFeature` (proposed) | truth | | 05 |
 | Handling | How an object is held and used; "weapon" is a use, not a type | `Handling` (proposed) | truth | weapon type | 05 |
 | Material | Physical properties of a substance (density, hardness…), SI units | `Material` (proposed) | truth | | 04, 05 |
-| Size | A creature's typical size in content: a `Length` | `size` (proposed) | truth | scale, size class | 0137-2 |
+| Size | A creature's typical size in content: a `Length` | `size` on `RawCreature`/`CheckedCreature`; `RawLength` as read | truth | scale, size class | 0137-2 |
 
 ## Crafting
 
@@ -151,7 +153,7 @@ Columns:
 | Lead | A pointer from one carrier towards another or an objective | `Lead` (proposed) | belief | hint, clue | 06 |
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
-| Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a length (`Metres`) | `TilePosition` in `abhelm_sim::space` (an entity's truth position, a component); `Sim::place`, `Sim::position` | truth | cell, square, hex | 0137-4 |
+| Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a `Length` | `TilePosition` in `abhelm_sim::space` (an entity's truth position, a component); `Sim::place`, `Sim::position` | truth | cell, square, hex | 0137-4 |
 | Ground | A content entry for what a tile is made of (grass, brush, tree, camp) | `RawGround`, `CheckedGround`, `GroundId` in `abhelm_content::grounds`; `CheckedContent::grounds`; the sim holds a tile's ground as `abhelm_sim::space::GroundId` | truth | terrain type, floor | 0137-4 |
 | Space module | The facade that alone knows positions are tiles: positions, distances, range queries, an occupancy index | `abhelm_sim::space`; `Sim::distance`, `Sim::tiles_within`, `Sim::within` | truth | grid manager, map system | 0137-4 |
 
@@ -245,8 +247,9 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; `Metres` (a length: distance, range, size; spec 0137 step 4); `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
+| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
 | Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `RawSeconds` (as read from content), `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
+| Length | A distance, in metres: a creature's size, a sight range, a tile's side | `Length`, `RawLength` (as read from content) | n/a | `metres`, `size_m`, distance (as a type name) | 0137-2 |
 | Zero duration | An authored duration of zero seconds; a load error, since every duration is above zero | `ContentErrorKind::ZeroDuration` | n/a | | 0105-1 |
 | Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |
 

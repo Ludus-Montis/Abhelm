@@ -2,7 +2,7 @@
 //! rows of ground keys and a tile size; each actor on a tile of it.
 
 use abhelm_content::{CheckedContent, GroundId};
-use abhelm_quantities::Metres;
+use abhelm_quantities::Length;
 use abhelm_sim::space::{self, DetailMap, TilePosition};
 use serde::Deserialize;
 
@@ -53,7 +53,7 @@ impl Scenario {
                     .collect()
             })
             .collect();
-        DetailMap::from_rows(rows, Metres(self.map.tile_size)).map_err(ScenarioError::DetailMap)
+        DetailMap::from_rows(rows, Length(self.map.tile_size)).map_err(ScenarioError::DetailMap)
     }
 
     /// Checks, before anything else reads the scenario, that its map is one and that every

@@ -127,6 +127,11 @@ Scenarios:
 
 Done when: `crates/abhelm-content/tests/body_plans.rs` is green.
 
+Built as (PR #189): `body_plan` and `size` are optional on a creature (left out, never
+`null`), so steps 3 and 7 handle a creature with no plan or no size; the anatomy slice
+(#81) may make them required. A part's `inside` must name a part of its plan but is not
+checked for cycles, so a walk up `inside` must bound itself.
+
 ### Step 3: Classifications in content
 **Needs:** step 2
 **Touches:** `crates/abhelm-content/src/`, `schema/`, `content/classifications/`, `docs/reference/content-format.md`
@@ -146,6 +151,14 @@ Scenarios:
 - Given a classification requiring an unknown trait, then load fails.
 
 Done when: `crates/abhelm-content/tests/classifications.rs` is green.
+
+Built as: a part count is exact (`quadruped` needs exactly 4 `leg`; a six-legged plan
+doesn't fit), required traits are held at any level, and part kinds a classification
+doesn't name are free. `fits` takes the expanded traits and any part kinds, so a plan,
+a copied body or (step 7) perceived parts all go through it. A count of 0 means none of
+that kind. "At least" counts and near misses are #81's. Step 7 must say how a partly
+perceived creature (some traits or parts unseen) maps to the Category tier: `fits` on
+only what is perceived answers false, not "maybe".
 
 ### Step 4: Detail map and positions behind the space module
 **Needs:** step 1
@@ -302,4 +315,6 @@ Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the re
 
 ## Built
 - Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).
-- Step 4: a tile-grid detail map behind `abhelm_sim::space` (`DetailMap`, `TilePosition`, an occupancy index; `Sim::place`, `position`, `distance`, `within`), lengths as `Metres`, the map in the snapshot (save version 3) and a scenario's `map` and actor `position`.
+- Step 2: body plans as content entries (`content/body_plans/`, `CheckedContent::body_plans`; parts with `PartKind`, `inside` and `revealed_by`); `body_plan` and `size` (a `Length`) on creatures, both optional for now.
+- Step 3: classifications as content entries (`content/classifications/`, `CheckedContent::classifications`; required `traits` and exact `parts` counts) and `fits(classification, traits, parts)`; the `scaled` trait (`content/traits/coverings.json`).
+- Step 4: a tile-grid detail map behind `abhelm_sim::space` (`DetailMap`, `TilePosition`, an occupancy index; `Sim::place`, `position`, `distance`, `within`), distances as `Length`, the map in the snapshot (save version 3) and a scenario's `map` and actor `position`.

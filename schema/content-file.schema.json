@@ -1,15 +1,70 @@
 {
   "$defs": {
+    "BodyPlan": {
+      "additionalProperties": false,
+      "description": "The parts a creature is made of, keyed by id in `body_plans`.",
+      "properties": {
+        "parts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Part"
+          },
+          "description": "The plan's parts, by id.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "parts"
+      ],
+      "type": "object"
+    },
+    "Classification": {
+      "additionalProperties": false,
+      "description": "A form a creature fits, derived from its traits and parts, keyed by id in `classifications`.",
+      "properties": {
+        "description": {
+          "description": "A line describing the classification.",
+          "type": "string"
+        },
+        "parts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "The part kinds a creature's body must have, each with its exact count; a count of 0\nmeans the body has none of that kind.",
+          "type": "object"
+        },
+        "traits": {
+          "description": "The traits a creature must hold, at any level.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
     "Creature": {
       "additionalProperties": false,
       "description": "A kind of living thing, keyed by id in `creatures`.",
       "properties": {
+        "body_plan": {
+          "description": "The body plan the creature is made from, by reference (Decision 0078-3). May be\nleft out, but not given as `null`.",
+          "type": "string"
+        },
         "description": {
           "description": "A line describing the creature.",
           "type": "string"
         },
         "recovery": {
           "description": "The recovery after the creature's action, in seconds.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "size": {
+          "description": "The creature's typical size, in metres. May be left out, but not given as `null`.",
           "exclusiveMinimum": 0,
           "type": "number"
         },
@@ -46,6 +101,62 @@
         "description"
       ],
       "type": "object"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "description": "A node of a body plan, keyed by id in the plan's `parts`.",
+      "properties": {
+        "inside": {
+          "description": "The part of the same plan this one is inside of, if any.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/PartKind",
+          "description": "The part's kind."
+        },
+        "revealed_by": {
+          "description": "The senses that can reveal the part; none means only knowledge can supply it.",
+          "items": {
+            "$ref": "#/$defs/Sense"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "PartKind": {
+      "description": "What kind of part a part is: a closed enum that grows with the anatomy slice (#81). A\nkind content names that isn't here fails the load.",
+      "oneOf": [
+        {
+          "const": "head",
+          "description": "A head.",
+          "type": "string"
+        },
+        {
+          "const": "torso",
+          "description": "A torso: the trunk the other parts hang from or sit inside.",
+          "type": "string"
+        },
+        {
+          "const": "leg",
+          "description": "A leg.",
+          "type": "string"
+        },
+        {
+          "const": "tail",
+          "description": "A tail.",
+          "type": "string"
+        },
+        {
+          "const": "heart",
+          "description": "A heart.",
+          "type": "string"
+        }
+      ]
     },
     "Sense": {
       "description": "A way a character perceives: a closed enum that grows one variant per sense (#79); sight\nis the first. A sense content names that isn't here yet fails the load.",
@@ -100,6 +211,20 @@
       "default": "",
       "description": "The schema this file is written against, for an editor without a mapping; the\nloader ignores it (Decision 0105-3).",
       "type": "string"
+    },
+    "body_plans": {
+      "additionalProperties": {
+        "$ref": "#/$defs/BodyPlan"
+      },
+      "description": "The body plan entries, by id.",
+      "type": "object"
+    },
+    "classifications": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Classification"
+      },
+      "description": "The classification entries, by id.",
+      "type": "object"
     },
     "creatures": {
       "additionalProperties": {

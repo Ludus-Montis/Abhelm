@@ -1,0 +1,8 @@
+{
+  "traits": {
+    "scaled": {
+      "description": "Covered in scales.",
+      "revealed_by": ["sight"]
+    }
+  }
+}

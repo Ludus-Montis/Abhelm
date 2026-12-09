@@ -8,7 +8,7 @@
 
 use std::collections::BTreeMap;
 
-use abhelm_quantities::{Metres, Ticks};
+use abhelm_quantities::{Length, Ticks};
 use abhelm_sim::action::Action;
 use abhelm_sim::sim::Sim;
 use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
@@ -22,7 +22,7 @@ fn tile(x: u32, y: u32) -> TilePosition {
 /// A `width` × `height` map of grass, 1 m tiles.
 fn detail_map(width: usize, height: usize) -> DetailMap {
     let rows = vec![vec![GroundId::from("grass"); width]; height];
-    DetailMap::from_rows(rows, Metres(1.0)).unwrap()
+    DetailMap::from_rows(rows, Length(1.0)).unwrap()
 }
 
 /// A creature with no traits, placed at `at`.
@@ -54,7 +54,7 @@ fn within_returns_the_entities_in_range_and_visits_only_tiles_in_range() {
         .iter()
         .map(|&(x, y)| spawn_at(&mut sim, tile(x, y)))
         .collect();
-    let range = Metres(5.0);
+    let range = Length(5.0);
     let in_range = |at: TilePosition| {
         let (dx, dy) = (f64::from(at.x) - 7.0, f64::from(at.y) - 3.0);
         (dx * dx + dy * dy).sqrt() <= range.0
@@ -86,7 +86,7 @@ fn within_returns_the_same_set_whichever_order_actors_spawn_in() {
         for &(x, y) in order {
             spawn_at(&mut sim, tile(x, y));
         }
-        let found = sim.within(tile(7, 3), Metres(5.0));
+        let found = sim.within(tile(7, 3), Length(5.0));
         tiles_of(&sim, &found)
     };
     let mut reversed = ACTORS;
@@ -101,8 +101,8 @@ fn despawn_and_move_keep_the_occupancy_index_current() {
     let leaver = spawn_at(&mut sim, tile(8, 3));
     sim.place(mover, tile(20, 9)).unwrap();
     sim.despawn(leaver).unwrap();
-    assert!(sim.within(tile(7, 3), Metres(5.0)).is_empty());
-    assert_eq!(sim.within(tile(20, 9), Metres(0.5)), vec![mover]);
+    assert!(sim.within(tile(7, 3), Length(5.0)).is_empty());
+    assert_eq!(sim.within(tile(20, 9), Length(0.5)), vec![mover]);
 }
 
 #[test]
@@ -129,7 +129,7 @@ fn a_restored_snapshot_keeps_positions_and_the_occupancy_index() {
     }
     assert_eq!(restored.detail_map(), sim.detail_map());
     for &(x, y) in &ACTORS {
-        let range = Metres(5.0);
+        let range = Length(5.0);
         assert_eq!(
             restored.within(tile(x, y), range),
             sim.within(tile(x, y), range)
@@ -140,10 +140,10 @@ fn a_restored_snapshot_keeps_positions_and_the_occupancy_index() {
 #[test]
 fn a_map_that_isnt_one_is_refused_naming_why() {
     let grass = || GroundId::from("grass");
-    let ragged = DetailMap::from_rows(vec![vec![grass(), grass()], vec![grass()]], Metres(1.0));
+    let ragged = DetailMap::from_rows(vec![vec![grass(), grass()], vec![grass()]], Length(1.0));
     assert!(ragged.unwrap_err().to_string().contains("row 1"));
     for size in [0.0, -1.0, f64::NAN] {
-        let refused = DetailMap::from_rows(vec![vec![grass()]], Metres(size)).unwrap_err();
+        let refused = DetailMap::from_rows(vec![vec![grass()]], Length(size)).unwrap_err();
         assert!(refused.to_string().contains("not a length"), "{refused}");
     }
 }
@@ -154,13 +154,13 @@ fn a_map_answers_its_size_and_grounds() {
         vec![GroundId::from("grass"), GroundId::from("tree")],
         vec![GroundId::from("camp"), GroundId::from("brush")],
     ];
-    let map = DetailMap::from_rows(rows.clone(), Metres(2.0)).unwrap();
+    let map = DetailMap::from_rows(rows.clone(), Length(2.0)).unwrap();
     assert_eq!((map.width(), map.height()), (2, 2));
     assert_eq!(map.ground(tile(1, 0)), Some(&GroundId::from("tree")));
     assert_eq!(map.ground(tile(2, 0)), None);
     assert_eq!(map.rows(), rows);
     let sim = Sim::on_map(7, map);
-    assert_eq!(sim.tiles_within(tile(0, 0), Metres(2.0)).len(), 3);
+    assert_eq!(sim.tiles_within(tile(0, 0), Length(2.0)).len(), 3);
 }
 
 #[test]

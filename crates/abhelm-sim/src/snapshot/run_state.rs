@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use abhelm_quantities::{Metres, Tick};
+use abhelm_quantities::{Length, Tick};
 use abhelm_storage::{EntityId, World};
 
 use crate::event_log::{EventLog, LoggedEvent};
@@ -183,5 +183,5 @@ fn detail_map(record: DetailMapRecord) -> Result<DetailMap, SnapshotError> {
         .into_iter()
         .map(|row| row.into_iter().map(GroundId).collect())
         .collect();
-    DetailMap::from_rows(rows, Metres(record.tile_size)).map_err(SnapshotError::DetailMap)
+    DetailMap::from_rows(rows, Length(record.tile_size)).map_err(SnapshotError::DetailMap)
 }
