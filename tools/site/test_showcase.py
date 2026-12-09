@@ -111,7 +111,7 @@ class Filters(unittest.TestCase):
         page = built(self.captures)[os.path.join("showcase", "index.html")]
         for link in ("area/sim/", "area/perception/", "type/feat/", "type/fix/",
                      "state/open/", "state/merged/"):
-            self.assertIn(f'href="/abhelm/showcase/{link}"', page)
+            self.assertIn(f'href="/Abhelm/showcase/{link}"', page)
 
 
 if __name__ == "__main__":

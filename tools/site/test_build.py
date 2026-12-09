@@ -16,7 +16,9 @@ class Shell(unittest.TestCase):
                 with open(os.path.join(out, tab, "index.html"), encoding="utf-8") as f:
                     page = f.read()
                 for link in ("showcase", "metrics", "devlog"):
-                    self.assertIn(f'href="/abhelm/{link}/"', page)
+                    self.assertIn(f'href="/Abhelm/{link}/"', page)
+                # The Pages path keeps the repository's case: /abhelm/ would not load.
+                self.assertIn('href="/Abhelm/style.css"', page)
             self.assertTrue(os.path.exists(os.path.join(out, "index.html")))
             self.assertTrue(os.path.exists(os.path.join(out, "style.css")))
 
@@ -76,7 +78,7 @@ class Devlog(unittest.TestCase):
             with open(os.path.join(out, "devlog", "2026-12-04-second", "index.html"),
                       encoding="utf-8") as f:
                 page = f.read()
-        self.assertIn('href="/abhelm/devlog/2026-12-04-second/"', listing)
+        self.assertIn('href="/Abhelm/devlog/2026-12-04-second/"', listing)
         self.assertIn("Two wolves", listing)
         self.assertIn("<h1>Two wolves</h1>", page)
 
