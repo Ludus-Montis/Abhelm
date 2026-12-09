@@ -263,4 +263,5 @@ the PR.
 ## Built
 - Step 1: finding parser over merged reviews (`ci/followups/findings.py`).
 - Step 2: reply table and open findings (`ci/followups/replies.py`).
+- Step 3: reviewer and reply conventions (`.claude/agents/step-reviewer.md`, `/implement-step` step 7, `ci/followups/test_conventions.py`).
 - Step 4: follow-up issue plan (`ci/followups/plan.py`).
