@@ -1,15 +1,19 @@
-//! The scenario format (Decision 0026-1): JSON, `{ seed, actors, script, last_tick }`.
-//! Each actor is a content reference, `{ "creature": <id> }` (spec 0004 step 11a).
+//! The scenario format (Decision 0026-1): JSON, `{ seed, map, actors, script, last_tick }`.
+//! Each actor is a content reference on a tile, `{ "creature": <id>, "position": { x, y } }`
+//! (spec 0004 step 11a, spec 0137 step 4).
 
 use std::fmt;
 use std::path::Path;
 
 use abhelm_api::{AdvanceError, Command, CommandScript};
-use abhelm_content::{ContentErrors, CreatureId};
+use abhelm_content::{ContentErrors, CreatureId, GroundId};
 use abhelm_quantities::{Seconds, Tick, TickConversionError, Ticks};
 use abhelm_sim::sim::SpawnError;
 use abhelm_sim::snapshot::SnapshotError;
+use abhelm_sim::space::{DetailMapError, PlaceError};
 use serde::{Deserialize, Serialize};
+
+use crate::map::{ScenarioMap, ScenarioPosition};
 
 /// A seed, the starting actors and a command script, run headless.
 #[derive(Deserialize, Clone, PartialEq, Debug)]
@@ -17,6 +21,8 @@ use serde::{Deserialize, Serialize};
 pub struct Scenario {
     /// The run's seed.
     pub seed: u64,
+    /// The detail map the run is on.
+    pub map: ScenarioMap,
     /// The actors in the starting world, created in this order.
     pub actors: Vec<ScenarioActor>,
     /// The commands for the controlled character, in tick order.
@@ -26,12 +32,14 @@ pub struct Scenario {
 }
 
 /// An actor in a scenario's starting world: a creature from content, by reference
-/// (Decision 0078-1). It spawns with its listed traits expanded.
+/// (Decision 0078-1), on a tile. It spawns with its listed traits expanded.
 #[derive(Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioActor {
     /// The creature entry it is spawned from.
     pub creature: CreatureId,
+    /// The tile it starts on.
+    pub position: ScenarioPosition,
 }
 
 /// One command of a scenario's script and the tick it is given at.
@@ -53,12 +61,15 @@ pub enum ScenarioCommand {
 }
 
 impl Scenario {
-    /// The scenario `json` holds.
+    /// The scenario `json` holds, its map checked and every actor on it.
     ///
     /// # Errors
-    /// [`ScenarioError::Json`] if it isn't one.
+    /// [`ScenarioError::Json`] if it isn't one, [`ScenarioError::DetailMap`] for a map that
+    /// isn't one, [`ScenarioError::OffMap`] for an actor off it.
     pub fn from_json(json: &str) -> Result<Scenario, ScenarioError> {
-        serde_json::from_str(json).map_err(ScenarioError::Json)
+        let scenario: Scenario = serde_json::from_str(json).map_err(ScenarioError::Json)?;
+        scenario.check_map()?;
+        Ok(scenario)
     }
 
     /// The scenario in the file at `path`.
@@ -113,6 +124,21 @@ pub enum ScenarioError {
     Duration(TickConversionError),
     /// The content doesn't load; every error it found.
     Content(ContentErrors),
+    /// The map isn't a detail map.
+    DetailMap(DetailMapError),
+    /// An actor stands off the map.
+    OffMap {
+        /// Its place in `actors`, from 0.
+        actor: usize,
+        /// Its creature.
+        creature: CreatureId,
+        /// Where it was put.
+        position: ScenarioPosition,
+    },
+    /// The map names a ground the content doesn't hold.
+    UnknownGround(GroundId),
+    /// The sim refused a placement.
+    Place(PlaceError),
     /// An actor references a creature the content doesn't hold.
     UnknownCreature(CreatureId),
     /// A creature whose wind-up plus recovery passes the last tick.
@@ -132,6 +158,20 @@ impl fmt::Display for ScenarioError {
             ScenarioError::Json(error) => write!(formatter, "not a scenario: {error}"),
             ScenarioError::Duration(error) => write!(formatter, "a duration: {error}"),
             ScenarioError::Content(errors) => write!(formatter, "the content: {errors}"),
+            ScenarioError::DetailMap(error) => write!(formatter, "the map: {error}"),
+            ScenarioError::OffMap {
+                actor,
+                creature,
+                position,
+            } => write!(
+                formatter,
+                "actor {actor} (`{}`): ({}, {}) is off the map",
+                creature.0, position.x, position.y
+            ),
+            ScenarioError::UnknownGround(id) => {
+                write!(formatter, "the map: no ground `{}` in content", id.0)
+            }
+            ScenarioError::Place(refused) => write!(formatter, "an actor: {refused}"),
             ScenarioError::UnknownCreature(id) => {
                 write!(formatter, "an actor: no creature `{}` in content", id.0)
             }

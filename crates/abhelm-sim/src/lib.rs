@@ -9,4 +9,5 @@ pub mod resolution;
 pub mod scheduler;
 pub mod sim;
 pub mod snapshot;
+pub mod space;
 pub mod traits;

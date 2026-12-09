@@ -3,11 +3,21 @@ source: crates/abhelm-scenario/tests/golden.rs
 expression: record.snapshot
 ---
 {
-  "save_version": 2,
+  "save_version": 3,
   "seed": 7,
   "tick": 6000,
   "controlled": 4294967296,
   "awaiting_decision": true,
+  "detail_map": {
+    "tile_size": 1.0,
+    "rows": [
+      [
+        "grass",
+        "grass",
+        "grass"
+      ]
+    ]
+  },
   "entities": [
     4294967296,
     4294967297,
@@ -29,6 +39,22 @@ expression: record.snapshot
           "wait": {
             "ticks": 800
           }
+        }
+      }
+    ],
+    "tile_position": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "x": 2,
+          "y": 0
         }
       }
     ],

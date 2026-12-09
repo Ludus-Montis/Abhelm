@@ -18,7 +18,7 @@ fn content() -> abhelm_content::CheckedContent {
 
 fn scenario(actors: &str) -> Scenario {
     let json = format!(
-        r#"{{ "seed": 7, "actors": {actors}, "script": [{{ "tick": 0, "command": {{ "wait": 6.0 }} }}], "last_tick": 6000 }}"#
+        r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": [["grass", "grass"]] }}, "actors": {actors}, "script": [{{ "tick": 0, "command": {{ "wait": 6.0 }} }}], "last_tick": 6000 }}"#
     );
     Scenario::from_json(&json).expect("the scenario parses")
 }
@@ -26,7 +26,7 @@ fn scenario(actors: &str) -> Scenario {
 #[test]
 fn a_spawned_fiendish_wolf_logs_its_expanded_traits() {
     let record = run(
-        &scenario(r#"[{ "creature": "fiendish_wolf" }]"#),
+        &scenario(r#"[{ "creature": "fiendish_wolf", "position": { "x": 0, "y": 0 } }]"#),
         &content(),
     )
     .expect("the scenario runs");
@@ -50,7 +50,7 @@ fn a_spawned_fiendish_wolf_logs_its_expanded_traits() {
 #[test]
 fn a_creature_repeats_its_wind_up_plus_recovery() {
     let record = run(
-        &scenario(r#"[{ "creature": "fiendish_wolf" }]"#),
+        &scenario(r#"[{ "creature": "fiendish_wolf", "position": { "x": 0, "y": 0 } }]"#),
         &content(),
     )
     .expect("the scenario runs");
@@ -61,7 +61,10 @@ fn a_creature_repeats_its_wind_up_plus_recovery() {
 #[test]
 fn an_unknown_creature_fails_the_run_naming_it() {
     let refused = run(
-        &scenario(r#"[{ "creature": "grey_wolf" }, { "creature": "grey_wolff" }]"#),
+        &scenario(
+            r#"[{ "creature": "grey_wolf", "position": { "x": 0, "y": 0 } },
+            { "creature": "grey_wolff", "position": { "x": 1, "y": 0 } }]"#,
+        ),
         &content(),
     );
     match refused {

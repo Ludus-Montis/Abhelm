@@ -14,6 +14,7 @@ would have.
 | `tick` | The clock |
 | `controlled` | The controlled character's entity id |
 | `awaiting_decision` | Whether the controlled character awaits a decision |
+| `detail_map` | The detail map (Decision 0137-4): `{ "tile_size": <metres>, "rows": [[<ground key>, …], …] }`, north row first, each row west to east. The occupancy index is not saved: it is rebuilt from the `tile_position` components on restore, and a position off the map is refused |
 | `entities` | Every entity in the world, ascending; those holding no component included |
 | `components` | Every saved component by kind name, each kind ascending by entity: `{ "entity", "value" }` |
 | `scheduler_queue` | The scheduler queue, earliest tick first: `{ "tick", "actors" }`, actors in queued order |
@@ -31,10 +32,12 @@ A component is saved only if its kind is registered in the `ComponentRegistry`
 | Kind | Component | Value |
 |---|---|---|
 | `repeat_action` | `RepeatAction` | an action: `{ "wait": { "ticks": n } }` |
+| `tile_position` | `TilePosition` | `{ "x", "y" }`: the tile the entity is on (Decision 0137-4) |
 | `traits` | `Traits` | `{ "listed": { "<trait id>": level }, "expanded": { … } }`: the traits the holder's entry lists, and their cached expansion (Decision 0044-1). Restored as saved, not re-expanded |
 
 A new component kind that must survive a save is registered there, and bumps `SAVE_VERSION`.
-Version 2 (spec 0004 step 11a) added `traits` and the traits on `spawned`.
+Version 2 (spec 0004 step 11a) added `traits` and the traits on `spawned`. Version 3 (spec
+0137 step 4) added `detail_map` and `tile_position`.
 
 ## Digest
 

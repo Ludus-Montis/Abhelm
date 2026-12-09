@@ -1,6 +1,10 @@
 {
   "seed": 7,
-  "actors": [{ "creature": "grey_wolf" }, { "creature": "fiendish_wolf" }],
+  "map": { "tile_size": 1.0, "rows": [["grass", "grass", "grass"]] },
+  "actors": [
+    { "creature": "grey_wolf", "position": { "x": 0, "y": 0 } },
+    { "creature": "fiendish_wolf", "position": { "x": 2, "y": 0 } }
+  ],
   "script": [{ "tick": 0, "command": { "wait": 6.0 } }],
   "last_tick": 6000
 }

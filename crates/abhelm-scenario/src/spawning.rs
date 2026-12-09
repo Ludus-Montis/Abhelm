@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use abhelm_content::{CheckedContent, CheckedCreature, ContentFile, load};
 use abhelm_quantities::Ticks;
 use abhelm_sim::action::Action;
+use abhelm_sim::space::TilePosition;
 use abhelm_sim::traits::{TraitId, TraitLevel};
 
 use crate::scenario::{ScenarioActor, ScenarioError};
@@ -50,6 +51,8 @@ pub(crate) struct ResolvedActor {
     pub listed: BTreeMap<TraitId, TraitLevel>,
     /// What it does again and again.
     pub repeat: Action,
+    /// The tile it starts on.
+    pub position: TilePosition,
 }
 
 /// Resolves every one of `actors` against `content`, before anything spawns, so an unknown
@@ -72,6 +75,7 @@ pub(crate) fn resolve_actors(
             Ok(ResolvedActor {
                 listed: creature.traits.clone(),
                 repeat: repeat(actor, creature)?,
+                position: actor.position.into(),
             })
         })
         .collect()

@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::action::{Action, RepeatAction};
 use crate::event_log::{LoggedEvent, WorldEvent};
+use crate::space::TilePosition;
 use crate::traits::Traits;
 
 use super::SnapshotError;
@@ -46,6 +47,20 @@ pub type TraitsRecord = BTreeMap<String, u32>;
 pub struct HeldTraitsRecord {
     pub listed: TraitsRecord,
     pub expanded: TraitsRecord,
+}
+
+/// A [`TilePosition`]: an entity's tile.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub struct TilePositionRecord {
+    pub x: u32,
+    pub y: u32,
+}
+
+/// The detail map: its tile size in metres and its rows of ground keys, north first.
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
+pub struct DetailMapRecord {
+    pub tile_size: f64,
+    pub rows: Vec<Vec<String>>,
 }
 
 /// A [`LoggedEvent`].
@@ -85,6 +100,16 @@ pub(crate) fn component_registry() -> ComponentRegistry<serde_json::Value, serde
         "traits",
         |traits| serde_json::to_value(HeldTraitsRecord::from(traits)),
         |value| serde_json::from_value::<HeldTraitsRecord>(value).map(Traits::from),
+    );
+    registry.register::<TilePosition>(
+        "tile_position",
+        |at| serde_json::to_value(TilePositionRecord { x: at.x, y: at.y }),
+        |value| {
+            serde_json::from_value::<TilePositionRecord>(value).map(|record| TilePosition {
+                x: record.x,
+                y: record.y,
+            })
+        },
     );
     registry
 }
