@@ -17,17 +17,13 @@
       ],
       "type": "object"
     },
-    "BodyPlanId": {
-      "description": "A body plan's id, the key it is listed under in `body_plans`.",
-      "type": "string"
-    },
     "Creature": {
       "additionalProperties": false,
       "description": "A kind of living thing, keyed by id in `creatures`.",
       "properties": {
         "body_plan": {
-          "$ref": "#/$defs/BodyPlanId",
-          "description": "The body plan the creature is made from, by reference (Decision 0078-3). May be\nleft out, but not given as `null`."
+          "description": "The body plan the creature is made from, by reference (Decision 0078-3). May be\nleft out, but not given as `null`.",
+          "type": "string"
         },
         "description": {
           "description": "A line describing the creature.",
@@ -82,8 +78,8 @@
       "description": "A node of a body plan, keyed by id in the plan's `parts`.",
       "properties": {
         "inside": {
-          "$ref": "#/$defs/PartId",
-          "description": "The part of the same plan this one is inside of, if any."
+          "description": "The part of the same plan this one is inside of, if any.",
+          "type": "string"
         },
         "kind": {
           "$ref": "#/$defs/PartKind",
@@ -102,10 +98,6 @@
         "kind"
       ],
       "type": "object"
-    },
-    "PartId": {
-      "description": "A part's id, the key it is listed under in its plan's `parts`.",
-      "type": "string"
     },
     "PartKind": {
       "description": "What kind of part a part is: a closed enum that grows with the anatomy slice (#81). A\nkind content names that isn't here fails the load.",

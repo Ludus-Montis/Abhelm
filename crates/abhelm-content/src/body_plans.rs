@@ -64,7 +64,7 @@ pub struct RawPart {
     pub kind: PartKind,
     /// The part of the same plan this one is inside of, if any.
     #[serde(default, deserialize_with = "present")]
-    #[schemars(with = "PartId")]
+    #[schemars(with = "String")]
     pub inside: Option<PartId>,
     /// The senses that can reveal the part; none means only knowledge can supply it.
     #[serde(default)]
