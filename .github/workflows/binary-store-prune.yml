@@ -1,0 +1,39 @@
+name: Binary store prune
+
+# Prunes the binary store (spec 0075 step 3, Decision 0075-1), the pre-release
+# `binary-store`: `ci/binaries/prune.py` keeps the keys of every release forever, the last
+# 20 distinct input trees on main, and other keys for 14 days, then trims the oldest of the
+# rest while the store is past 1 GB. The summary lists what went. By hand, `dry_run` lists
+# without deleting.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List what would go, delete nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binary-store-prune
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Prune
+        run: python3 ci/binaries/prune.py $DRY_RUN
