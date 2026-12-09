@@ -77,7 +77,7 @@ then merges. **The merge is Gate 2.**
 - **Agent playtester** (once H1 has a loop): plays the slice's scenarios headless through
   the command/perception API. Its runs appear as replay videos on the site's Playtests
   tab, with a report of what it learned and where it got stuck.
-- **Devlog:** a fortnightly draft PR (`/devlog`) with a "what we learned" section.
+- **Devlog:** a daily draft PR (`/devlog`, Decision 0135-1) with a "what we learned" section.
 
 ## Branches, commits, PRs
 - **Nothing lands on `main` directly.** Every change goes on a

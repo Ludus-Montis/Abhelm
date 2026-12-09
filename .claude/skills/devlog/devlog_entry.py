@@ -116,7 +116,7 @@ def draft_entry(title: str, since: date, sources: list[Source]) -> str:
     lines = [
         f"# {title}",
         "",
-        "<!-- hook: two lines on why this fortnight matters to the game -->",
+        "<!-- hook: two lines on why this entry matters to the game -->",
         "",
         f"_Since {since.isoformat()}._",
         "",

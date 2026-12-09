@@ -1,6 +1,6 @@
 ---
 name: devlog
-description: "Draft an Abhelm devlog entry (devlog/YYYY-MM-DD-slug.md) from what happened since the last entry: merged PRs, new Decisions, showcase captures, playtest notes and event-log stories, with a 'what we learned' section, and open it as a draft PR for the owner to edit. Use when asked for a devlog, a progress write-up or blog material, when the fortnightly scheduled task fires, or when invoked as /devlog."
+description: "Draft an Abhelm devlog entry (devlog/YYYY-MM-DD-slug.md) from what happened since the last entry: merged PRs, new Decisions, showcase captures, playtest notes and event-log stories, with a 'what we learned' section, and open it as a draft PR for the owner to edit. Use when asked for a devlog, a progress write-up or blog material, when the daily scheduled task fires, or when invoked as /devlog."
 argument-hint: "[since YYYY-MM-DD]"
 ---
 
@@ -11,6 +11,7 @@ verdicts are theirs.
 
 1. **Since when:** the date of the newest file in `devlog/` (or the argument). With none,
    use the first commit.
+   If no PR has merged since then, open nothing and stop (Decision 0135-1).
 2. **Gather and skeleton:** run
    `python3 .claude/skills/devlog/devlog_entry.py --since <date> --title "<title>" > devlog/YYYY-MM-DD-<slug>.md`.
    It writes the fixed shape (the format in `devlog/README.md`) and cites, with links,

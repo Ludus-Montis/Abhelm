@@ -20,7 +20,7 @@ run the task and copy the index it prints.
 | [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | superseded |
 | [0002-13](0002-13-port-from-breach.md) | Breach's agent tooling is ported at bootstrap | accepted |
 | [0002-14](0002-14-core-tech-in-design-round-1.md) | Core tech is decided in design round 1 | accepted |
-| [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | accepted |
+| [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | superseded |
 | [0002-16](0002-16-ai-review-both.md) | AI review runs both in session and in CI | accepted |
 | [0002-17](0002-17-architecture-pattern-required.md) | Every step and PR names its architectural pattern | accepted |
 | [0002-18](0002-18-related-repos.md) | Related repositories are read-only references | accepted |
@@ -61,6 +61,7 @@ run the task and copy the index it prints.
 | [0105-3](0105-3-schemas-at-root-mapped-by-editor.md) | Schemas live in `schema/` at the root, one per file kind, mapped to files by editor settings | accepted |
 | [0105-4](0105-4-schema-drops-null-per-field.md) | The schema drops `null` per field, and durations are read without `serde(default)` | accepted |
 | [0106-1](0106-1-checked-sim-arithmetic.md) | Sim arithmetic is checked: unchecked operators are denied | accepted |
+| [0135-1](0135-1-daily-devlog.md) | The devlog draft is daily, skipped when nothing changed | accepted |
 | [0137-1](0137-1-h1-thin-slices.md) | H1 is built as thin vertical slices, starting with "Know your enemy, seen" | accepted |
 | [0137-2](0137-2-recognition-by-best-overlap.md) | Recognition matches what is perceived against held subjects, by best overlap | accepted |
 | [0137-3](0137-3-percepts-in-the-perceived-view.md) | The perceived view holds percepts named by percept ids, never entity ids | accepted |

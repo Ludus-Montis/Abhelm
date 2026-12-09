@@ -1,6 +1,6 @@
 # Devlog
 
-A devlog entry is a fortnightly write-up of what happened in Abhelm and what we learned,
+A devlog entry is a daily write-up of what happened in Abhelm and what we learned,
 drafted by an agent with `/devlog` and edited by the owner into posts and talks. It is
 published on the Pages site's Devlog tab once that exists (spec 0003, step 8).
 
@@ -15,7 +15,7 @@ of the newest entry is where the next one starts gathering.
 ```markdown
 # <title>
 
-<two-line hook: why this fortnight matters to the game>
+<two-line hook: why this entry matters to the game>
 
 _Since YYYY-MM-DD._
 
@@ -30,7 +30,8 @@ _Since YYYY-MM-DD._
 owner's opinion of the work; the owner fills or deletes the markers before merging.
 
 ## How an entry is made
-1. A scheduled task (every fortnight, on the owner's account) runs `/devlog`. It can also
+1. A scheduled task (daily, on the owner's account; Decision 0135-1) runs `/devlog`, and
+   opens no draft when no PR has merged since the newest entry. It can also
    be run by hand: `/devlog [since YYYY-MM-DD]`.
 2. `.claude/skills/devlog/devlog_entry.py` writes the skeleton and cites every source item
    with a link: merged PRs and added Decisions today; showcase captures and event-log
