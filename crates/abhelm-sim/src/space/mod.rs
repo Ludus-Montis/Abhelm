@@ -119,7 +119,8 @@ impl Space {
     }
 
     /// The entities on the tiles within `range` of `at`: tiles row-major, each tile's in id
-    /// order.
+    /// order. The order only makes the result canonical: treat it as a set, and never let
+    /// it decide an outcome (`docs/process/sim-rules.md`).
     pub(crate) fn within(&self, at: TilePosition, range: Metres) -> Vec<EntityId> {
         self.tiles_within(at, range)
             .into_iter()

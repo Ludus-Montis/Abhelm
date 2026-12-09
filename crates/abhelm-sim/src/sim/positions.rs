@@ -39,7 +39,9 @@ impl Sim {
         self.space.tiles_within(at, range)
     }
 
-    /// The entities within `range` of `at`: tiles row-major, each tile's in id order.
+    /// The entities within `range` of `at`: tiles row-major, each tile's in id order. The
+    /// order only makes the result canonical: treat it as a set, and never let it decide an
+    /// outcome.
     pub fn within(&self, at: TilePosition, range: Metres) -> Vec<EntityId> {
         self.space.within(at, range)
     }
