@@ -55,7 +55,9 @@ deleted from their release.
 
 One comment, marked `<!-- showcase-capture -->` and edited in place (`comment.py`,
 `post_comment.sh`): a row per scenario with its stills, the clip's link, its last tick and
-screen count, then the run and a link to the Showcase tab.
+screen count, then the run and a link to the Showcase tab (`tools/site/`, step 8). Once a
+capture is published, or a captured PR closes, the workflow dispatches `site-pages.yml` to
+rebuild the site.
 
 **Advisory:** every capture step continues on error (`test_workflow.py` checks it). A
 failure edits the comment to say so, with the run's link, and the PR's checks stay as they

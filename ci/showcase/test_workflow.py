@@ -40,6 +40,14 @@ class Advisory(unittest.TestCase):
         self.assertEqual(len(failure), 1)
         self.assertIn("post_comment.sh", failure[0])
 
+    def test_a_published_capture_or_a_close_dispatches_the_site(self):
+        # Spec 0003 step 8: the site is rebuilt once the manifest changes.
+        for job in ("capture", "close"):
+            dispatch = [s for s in job_steps(self.text, job) if "site-pages.yml" in s]
+            self.assertEqual(len(dispatch), 1, job)
+            self.assertIn("gh workflow run site-pages.yml --ref main", dispatch[0])
+        self.assertIn("actions: write", self.text)
+
     def test_the_binaries_come_from_the_store(self):
         steps = "".join(job_steps(self.text, "capture"))
         self.assertIn("ci/binaries/store.sh fetch", steps)

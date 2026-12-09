@@ -8,7 +8,8 @@ name: showcase-capture
 # pre-release showcase-YYYY-MM; the PR's record (pr-<N>.json, with its milestone, areas and
 # type, Decision 0075-2) and manifest.json go to the pre-release showcase-index
 # (ci/showcase/index.sh); one PR comment, edited in place, shows the stills. Retention: an
-# open PR keeps its last two captures, a closed one its last, its record refreshed.
+# open PR keeps its last two captures, a closed one its last, its record refreshed. Then
+# the site (site-pages.yml, step 8) is dispatched to rebuild from the new manifest.
 #
 # Advisory only: every capture step continues on error, a failure edits the comment to say
 # so, and the PR's checks stay as they were. A PR from a fork is skipped. One group a PR: a
@@ -26,12 +27,13 @@ permissions:
   contents: write        # the pre-releases, their assets and the binary store
   pull-requests: write   # the PR comment
   issues: write          # the comment goes through the issues API
+  actions: write         # dispatches the site's rebuild (site-pages.yml, step 8)
 
 env:
   INDEX: showcase-index
   PR: ${{ github.event.pull_request.number }}
   SHA: ${{ github.event.pull_request.head.sha }}
-  SITE: https://ludus-montis.github.io/abhelm/#showcase
+  SITE: https://ludus-montis.github.io/abhelm/showcase/
   TARGET: x86_64-unknown-linux-gnu
 
 jobs:
@@ -139,6 +141,11 @@ jobs:
           python3 ci/showcase/comment.py body out/capture.json "$SITE" > comment.md
           bash ci/showcase/post_comment.sh "$PR" comment.md
 
+      - name: Rebuild the site
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        run: gh workflow run site-pages.yml --ref main
+
       - name: Say the capture failed
         if: >-
           !cancelled() && (steps.apt.outcome == 'failure' || steps.binaries.outcome == 'failure' ||
@@ -171,3 +178,9 @@ jobs:
           fi
           python3 ci/showcase/manifest.py close "idx/pr-$PR.json" "$GITHUB_EVENT_PATH" > removed.txt
           bash ci/showcase/index.sh "idx/pr-$PR.json" removed.txt
+
+      - name: Rebuild the site
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site-pages.yml --ref main
