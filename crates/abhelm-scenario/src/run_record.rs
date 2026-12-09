@@ -97,6 +97,7 @@ pub fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, Scena
     let knowledge =
         seeded_knowledge(&scenario.knowledge, content).map_err(ScenarioError::Knowledge)?;
     let mut sim = Sim::on_map(scenario.seed, scenario.detail_map()?);
+    // The controlled character exists from `on_map`, before any actor spawns.
     let controlled = sim.controlled();
     sim.seed_knowledge(controlled, knowledge)
         .map_err(|_| ScenarioError::Knowledge(KnowledgeError::NoControlledCharacter))?;

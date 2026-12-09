@@ -106,3 +106,17 @@ fn a_fact_naming_an_unknown_trait_fails_the_load_naming_it() {
 
     assert!(refused.to_string().contains("breathes_fire"), "{refused}");
 }
+
+#[test]
+fn a_fact_naming_an_unknown_part_kind_fails_the_load_naming_it() {
+    let knowledge = r#"[{ "subject": "rat", "about": { "part": "wing" }, "evidence": "seen" }]"#;
+    let scenario = Scenario::from_json(&scenario_json(knowledge)).expect("parses");
+    let refused = build(&scenario, &content())
+        .err()
+        .expect("no such part kind");
+
+    assert!(
+        matches!(&refused, ScenarioError::Knowledge(KnowledgeError::UnknownPartKind(kind)) if kind == "wing"),
+        "{refused:?}"
+    );
+}

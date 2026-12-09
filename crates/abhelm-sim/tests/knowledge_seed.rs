@@ -70,3 +70,26 @@ fn a_mind_holding_no_facts_has_no_knowledge_component() {
             .is_none_or(Vec::is_empty)
     );
 }
+
+fn any_fact() -> impl proptest::strategy::Strategy<Value = HeldFact> {
+    use proptest::prelude::*;
+    let subject = prop::sample::select(vec!["grey_wolf", "rat", "reptile"]);
+    let aspect = prop_oneof![
+        Just(Aspect::Recognition),
+        Just(Aspect::Trait(TraitId::from("carries_sickness"))),
+        Just(Aspect::Part(PartKindId::from("tail"))),
+    ];
+    let evidence = prop_oneof![Just(Evidence::Heard), Just(Evidence::Seen)];
+    (subject, aspect, evidence)
+        .prop_map(|(subject, aspect, evidence)| fact(subject, aspect, evidence))
+}
+
+proptest::proptest! {
+    #[test]
+    fn knowledge_is_the_same_whatever_order_its_facts_arrive_in(
+        facts in proptest::collection::vec(any_fact(), 0..12)
+    ) {
+        let reversed: Vec<_> = facts.iter().rev().cloned().collect();
+        proptest::prop_assert_eq!(Knowledge::from_facts(facts), Knowledge::from_facts(reversed));
+    }
+}

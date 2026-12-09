@@ -248,6 +248,12 @@ Scenarios:
 
 Done when: `crates/abhelm-perception/tests/recognise.rs` is green.
 
+Note from step 5: held part facts name their kind as `PartKindId`, content's `PartKind`
+key as a string, because the sim doesn't depend on content; the launcher checks it at
+load. Comparing them with perceived parts needs the same key on both sides: either
+perceived parts carry `PartKindId`, or `PartKind` moves to a crate the sim and content
+share (as `Sense` did in step 1). Decide that here.
+
 ### Step 8: Percepts in the perceived view
 **Needs:** step 7
 **Touches:** `crates/abhelm-api/src/`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-perception/src/present/`
