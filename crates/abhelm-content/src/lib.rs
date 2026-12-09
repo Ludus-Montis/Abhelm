@@ -5,7 +5,8 @@
 //! 2. **checked** ([`checked`]): every required field present, seconds converted to ticks,
 //!    trait conferrals resolved and acyclic ([`traits`]), every listed trait registered;
 //!    every body plan's `inside` names a part of the plan ([`body_plans`]), every named
-//!    body plan exists; grounds ([`grounds`]) pass as parsed.
+//!    body plan exists; every trait a classification requires is registered
+//!    ([`classifications`]); grounds ([`grounds`]) pass as parsed.
 //!
 //! Entries compose by reference and inherit nothing: there is no `parent` and no template
 //! (Decision 0078-1). Every stage collects its errors, each with its file and JSON path,
@@ -14,6 +15,7 @@
 
 pub mod body_plans;
 pub mod checked;
+pub mod classifications;
 mod error;
 mod file;
 pub mod grounds;
@@ -23,6 +25,7 @@ pub mod traits;
 
 pub use body_plans::{BodyPlanId, CheckedBodyPlan, CheckedPart, PartId, PartKind};
 pub use checked::{CheckedContent, CheckedCreature};
+pub use classifications::{CheckedClassification, ClassificationId, fits};
 pub use error::{ContentError, ContentErrorKind, ContentErrors, JsonPath};
 pub use file::ContentFile;
 pub use grounds::{CheckedGround, GroundId};

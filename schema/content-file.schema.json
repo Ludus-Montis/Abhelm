@@ -17,6 +17,35 @@
       ],
       "type": "object"
     },
+    "Classification": {
+      "additionalProperties": false,
+      "description": "A form a creature fits, derived from its traits and parts, keyed by id in `classifications`.",
+      "properties": {
+        "description": {
+          "description": "A line describing the classification.",
+          "type": "string"
+        },
+        "parts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "The part kinds a creature's body must have, each with its exact count; a count of 0\nmeans the body has none of that kind.",
+          "type": "object"
+        },
+        "traits": {
+          "description": "The traits a creature must hold, at any level.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
     "Creature": {
       "additionalProperties": false,
       "description": "A kind of living thing, keyed by id in `creatures`.",
@@ -188,6 +217,13 @@
         "$ref": "#/$defs/BodyPlan"
       },
       "description": "The body plan entries, by id.",
+      "type": "object"
+    },
+    "classifications": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Classification"
+      },
+      "description": "The classification entries, by id.",
       "type": "object"
     },
     "creatures": {

@@ -1,0 +1,12 @@
+{
+  "classifications": {
+    "quadruped": {
+      "description": "Walks on four legs.",
+      "parts": { "leg": 4 }
+    },
+    "reptile": {
+      "description": "A cold-blooded creature covered in scales.",
+      "traits": ["scaled"]
+    }
+  }
+}

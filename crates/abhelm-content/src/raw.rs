@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::body_plans::{BodyPlanId, RawBodyPlan, present};
+use crate::classifications::{ClassificationId, RawClassification};
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
 use crate::grounds::{GroundId, RawGround};
@@ -113,6 +114,9 @@ pub(crate) struct RawContentFile {
     /// The body plan entries, by id.
     #[serde(default)]
     body_plans: BTreeMap<BodyPlanId, RawBodyPlan>,
+    /// The classification entries, by id.
+    #[serde(default)]
+    classifications: BTreeMap<ClassificationId, RawClassification>,
 }
 
 /// An entry, with the file it came from.
@@ -135,6 +139,8 @@ pub struct RawContent {
     pub grounds: BTreeMap<GroundId, Sourced<RawGround>>,
     /// The body plan entries.
     pub body_plans: BTreeMap<BodyPlanId, Sourced<RawBodyPlan>>,
+    /// The classification entries.
+    pub classifications: BTreeMap<ClassificationId, Sourced<RawClassification>>,
 }
 
 /// Deserialises every file and gathers the entries by id.
@@ -203,6 +209,17 @@ fn gather(
         "body_plans",
         file,
         body_plans,
+        errors,
+    );
+    let classifications = raw
+        .classifications
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(
+        &mut content.classifications,
+        "classifications",
+        file,
+        classifications,
         errors,
     );
 }

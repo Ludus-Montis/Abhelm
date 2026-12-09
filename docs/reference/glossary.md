@@ -120,7 +120,7 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `RawBodyPlan`, `CheckedBodyPlan`, `BodyPlanId` in `abhelm_content::body_plans`; `CheckedContent::body_plans`, `body_plan` on a creature | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
-| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `Classification` (proposed) | both | form tag, type, race | 0078-3 |
+| Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `RawClassification`, `CheckedClassification`, `ClassificationId` and `fits` in `abhelm_content::classifications`; `CheckedContent::classifications` | both | form tag, type, race | 0078-3 |
 | Part | A node in a body: has tissue layers and functions, connects to other parts | `RawPart`, `CheckedPart`, `PartId` in `abhelm_content::body_plans` (its key in a plan); tissue and functions later (#81) | truth | limb (a limb is a kind of part), bone | 05 |
 | Part kind | What kind of part a part is (head, torso, leg, tail, heart); a closed set that grows with the anatomy slice | `PartKind` in `abhelm_content::body_plans` | truth | part type, slot | 0137-2 |
 | Inside | The part of the same body plan a part sits within (a heart inside the torso) | `inside` on `RawPart`/`CheckedPart` | truth | parent (inheritance), container | 0137-2 |
