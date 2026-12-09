@@ -18,9 +18,11 @@ on:
     paths: ["playtests/**"]
   workflow_dispatch:
 
+# A newer run waits rather than cancelling one mid-publish, which could leave the record and
+# its assets out of step.
 concurrency:
   group: playtest-capture
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write        # the pre-release, its assets and the binary store

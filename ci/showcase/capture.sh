@@ -25,7 +25,7 @@ work=$out/work
 
 i=0
 for path in "$@"; do
-  [ -f "$path" ] || continue
+  case "$path" in *'*'*) continue ;; esac   # an unmatched glob: no scenarios there
   i=$((i + 1))
   name=$(basename "$path" .json)
   screens="$work/$name"

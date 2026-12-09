@@ -373,6 +373,10 @@ in review): a playtest script is `playtests/<name>.json` (the scenario format) a
 `playtests/<name>.md` beside it; `playtest-capture.yml` runs on a push to `main` touching
 `playtests/` and by hand, replays every script and replaces the playtest record
 (`playtests.json` on the pre-release `playtests`) whole, keeping only the last replay of each.
+The assets let go are those the last record names and the new one doesn't, so retention
+relies on that record; a run is never cancelled mid-publish. If a record is ever lost, the
+release's stray assets are cleared by hand (or by listing the release, if that becomes
+needed).
 
 ### Step 13: Mutation testing
 **Needs:** step 1
