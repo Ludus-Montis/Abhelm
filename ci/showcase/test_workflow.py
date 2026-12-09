@@ -28,6 +28,13 @@ class Advisory(unittest.TestCase):
                 continue
             self.assertIn("continue-on-error: true", step, step.splitlines()[0])
 
+    def test_every_decide_and_close_step_but_the_checkout_continues_on_error(self):
+        for job in ("decide", "close"):
+            for step in job_steps(self.text, job):
+                if step.startswith("uses: actions/checkout"):
+                    continue
+                self.assertIn("continue-on-error: true", step, f"{job}: {step.splitlines()[0]}")
+
     def test_a_failure_edits_the_comment(self):
         failure = [s for s in job_steps(self.text, "capture") if "comment.py failed" in s]
         self.assertEqual(len(failure), 1)

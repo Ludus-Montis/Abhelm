@@ -59,7 +59,8 @@ screen count, then the run and a link to the Showcase tab.
 
 **Advisory:** every capture step continues on error (`test_workflow.py` checks it). A
 failure edits the comment to say so, with the run's link, and the PR's checks stay as they
-were. The run's logs and each scenario's `capture.json` are kept as the `showcase-capture`
+were. A later push that changes no game path makes no capture, so the comment keeps the
+last capture's stills. The run's logs and each scenario's `capture.json` are kept as the `showcase-capture`
 artifact for 14 days.
 
 ## Tests
