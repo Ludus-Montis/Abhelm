@@ -5,6 +5,7 @@ import io
 import re
 import sys
 import unittest
+import unittest.mock
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -125,6 +126,11 @@ class RunTest(unittest.TestCase):
     def test_dry_run_is_parsed_from_the_command_line(self):
         self.assertEqual(run.arguments(["--dry-run", "--pr", "61"]), (True, 61))
         self.assertEqual(run.arguments([]), (False, None))
+
+    def test_a_missing_token_is_named(self):
+        with unittest.mock.patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(SystemExit, "GITHUB_TOKEN"):
+                run.main(["--dry-run", "--pr", "61"])
 
 
 class WorkflowTest(unittest.TestCase):

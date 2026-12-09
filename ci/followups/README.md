@@ -92,6 +92,9 @@ the order of the findings.
 
 A rerun finds the markers it filed and creates nothing. A follow-up issue that loses both
 `tech-debt` and `doubt` in triage is no longer read, so a rerun would file it again.
+Creating an issue and making it a sub-issue are two writes: if the second fails, the issue
+already carries its marker, so a rerun leaves it without a parent. The job fails loudly
+then, and the owner adds the parent by hand.
 
     python3 ci/followups/run.py --dry-run --pr 61   # GITHUB_TOKEN set: print the plan, write nothing
 

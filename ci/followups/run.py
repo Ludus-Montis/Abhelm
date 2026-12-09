@@ -89,7 +89,10 @@ def main(argv):
     if number is None:
         with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as handle:
             number = json.load(handle)["pull_request"]["number"]
-    token, repo = os.environ["GITHUB_TOKEN"], os.environ.get("GITHUB_REPOSITORY", "Ludus-Montis/Abhelm")
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise SystemExit("GITHUB_TOKEN is required, even for --dry-run: the job reads the PR from GitHub.")
+    repo = os.environ.get("GITHUB_REPOSITORY", "Ludus-Montis/Abhelm")
     reader, writer = ProjectClient(token), GitHubClient(repo, token)
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if dry_run or not path:
