@@ -1,7 +1,7 @@
 //! Spec 0004 step 11a: a creature spawns with its listed traits expanded through the
 //! registry (Decisions 0078-2, 0044-1), and `Spawned` carries the expanded set.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_sim::action::Action;
@@ -22,6 +22,7 @@ fn registry() -> TraitRegistry {
     let plain = |description: &str| CheckedTrait {
         description: description.to_owned(),
         confers: BTreeMap::new(),
+        revealed_by: BTreeSet::new(),
     };
     TraitRegistry::new(BTreeMap::from([
         (
@@ -29,6 +30,7 @@ fn registry() -> TraitRegistry {
             CheckedTrait {
                 description: "Touched by a fiend.".to_owned(),
                 confers: traits(&[("fire_affinity", 2), ("fire_natural_attacks", 1)]),
+                revealed_by: BTreeSet::new(),
             },
         ),
         (TraitId::from("fire_affinity"), plain("At home in fire.")),

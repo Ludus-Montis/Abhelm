@@ -1,8 +1,8 @@
 //! The trait registry: every checked trait, by id.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{TraitId, TraitLevel};
+use crate::{Sense, TraitId, TraitLevel};
 
 /// A trait as the sim receives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -12,6 +12,8 @@ pub struct CheckedTrait {
     /// The traits held by whatever holds this one, each at its level. Every id is
     /// registered, and no chain of conferrals leads back to this trait.
     pub confers: BTreeMap<TraitId, TraitLevel>,
+    /// The senses that can reveal the trait; none means only knowledge can supply it.
+    pub revealed_by: BTreeSet<Sense>,
 }
 
 /// Every checked trait, by id. Built by a content load, which checks that its conferrals

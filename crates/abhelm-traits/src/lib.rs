@@ -12,11 +12,13 @@
 
 mod expand;
 mod registry;
+mod sense;
 
 use serde::Deserialize;
 
 pub use expand::UnregisteredTrait;
 pub use registry::{CheckedTrait, TraitRegistry};
+pub use sense::Sense;
 
 /// A trait's id, the key it is listed under in `traits`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]

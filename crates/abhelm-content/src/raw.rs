@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
 use crate::file::ContentFile;
+use crate::grounds::{GroundId, RawGround};
 use crate::traits::{RawTrait, TraitId, TraitSet};
 
 /// A creature entry's id, the key it is listed under in `creatures`.
@@ -85,6 +86,9 @@ pub(crate) struct RawContentFile {
     /// The trait entries, by id.
     #[serde(default)]
     traits: BTreeMap<TraitId, RawTrait>,
+    /// The ground entries, by id.
+    #[serde(default)]
+    grounds: BTreeMap<GroundId, RawGround>,
 }
 
 /// An entry, with the file it came from.
@@ -103,6 +107,8 @@ pub struct RawContent {
     pub creatures: BTreeMap<CreatureId, Sourced<RawCreature>>,
     /// The trait entries.
     pub traits: BTreeMap<TraitId, Sourced<RawTrait>>,
+    /// The ground entries.
+    pub grounds: BTreeMap<GroundId, Sourced<RawGround>>,
 }
 
 /// Deserialises every file and gathers the entries by id.
@@ -157,6 +163,11 @@ fn gather(
         .into_iter()
         .map(|(id, entry)| (id.0.clone(), id, entry));
     gather_section(&mut content.traits, "traits", file, traits, errors);
+    let grounds = raw
+        .grounds
+        .into_iter()
+        .map(|(id, entry)| (id.0.clone(), id, entry));
+    gather_section(&mut content.grounds, "grounds", file, grounds, errors);
 }
 
 /// Gathers one section's entries, each given with its id's text, reporting an id already

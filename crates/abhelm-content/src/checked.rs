@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use abhelm_quantities::{Seconds, Ticks};
 
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
+use crate::grounds::{CheckedGround, GroundId, RawGround};
 use crate::raw::{CreatureId, RawCreature, RawSeconds, Sourced};
 use crate::traits::{TraitId, TraitLevel, TraitRegistry, TraitSet};
 
@@ -31,18 +32,26 @@ pub struct CheckedContent {
     pub creatures: BTreeMap<CreatureId, CheckedCreature>,
     /// The traits: conferrals resolve and are acyclic.
     pub traits: TraitRegistry,
+    /// The grounds a tile can be made of.
+    pub grounds: BTreeMap<GroundId, CheckedGround>,
 }
 
 /// Checks every raw creature against the checked `traits`; those that fail are left out
-/// and their errors pushed.
+/// and their errors pushed. Grounds need no check past the raw stage.
 pub fn check(
     creatures: BTreeMap<CreatureId, Sourced<RawCreature>>,
     traits: TraitRegistry,
+    grounds: BTreeMap<GroundId, Sourced<RawGround>>,
     errors: &mut Vec<ContentError>,
 ) -> CheckedContent {
+    let grounds = grounds
+        .into_iter()
+        .map(|(id, sourced)| (id, CheckedGround::from(sourced.entry)))
+        .collect();
     let mut content = CheckedContent {
         creatures: BTreeMap::new(),
         traits,
+        grounds,
     };
     for (id, sourced) in creatures {
         let mut field = FieldCheck {

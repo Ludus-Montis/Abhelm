@@ -301,3 +301,4 @@ end state and its digest). Alternatives: unit tests only (no showcase for Gate 2
 Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the replay.
 
 ## Built
+- Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).
