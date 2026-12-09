@@ -51,6 +51,7 @@ fn listed(content: &CheckedContent, creature: &str) -> BTreeMap<TraitId, TraitLe
 fn fiendish_wolf_keeps_only_its_listed_trait_and_expands_to_three() {
     let content = load(&[
         committed("creatures/wolves.json"),
+        committed("body_plans/quadruped.json"),
         committed("traits/fire.json"),
     ])
     .expect("the committed content loads");
@@ -123,6 +124,7 @@ fn unknown_listed_trait_is_a_dangling_reference_at_its_path() {
 fn removing_fiendish_keeps_fire_affinity_only_where_listed_directly() {
     let files = [
         committed("creatures/wolves.json"),
+        committed("body_plans/quadruped.json"),
         committed("traits/fire.json"),
         file("content/creatures/hounds.json", CREATURE_KEYS_ONE_WAY),
     ];
