@@ -17,7 +17,7 @@ would have.
 | `entities` | Every entity in the world, ascending; those holding no component included |
 | `components` | Every saved component by kind name, each kind ascending by entity: `{ "entity", "value" }` |
 | `scheduler_queue` | The scheduler queue, earliest tick first: `{ "tick", "actors" }`, actors in queued order |
-| `event_log` | The event log in append order: `{ "tick", "event" }` |
+| `event_log` | The event log in append order: `{ "tick", "event" }`. Events: `{ "spawned": { "entity", "traits" } }` (the expanded traits, `{ "<trait id>": level }`), `{ "despawned": { "entity" } }`, `{ "action_resolved": { "actor" } }` |
 
 An entity id is written as a number (`EntityId::to_bits`) and restored under the same id, so
 every reference in the queue and log stays valid. Sorting by it only makes the bytes
@@ -31,8 +31,10 @@ A component is saved only if its kind is registered in the `ComponentRegistry`
 | Kind | Component | Value |
 |---|---|---|
 | `repeat_action` | `RepeatAction` | an action: `{ "wait": { "ticks": n } }` |
+| `traits` | `Traits` | `{ "listed": { "<trait id>": level }, "expanded": { … } }`: the traits the holder's entry lists, and their cached expansion (Decision 0044-1). Restored as saved, not re-expanded |
 
 A new component kind that must survive a save is registered there, and bumps `SAVE_VERSION`.
+Version 2 (spec 0004 step 11a) added `traits` and the traits on `spawned`.
 
 ## Digest
 
