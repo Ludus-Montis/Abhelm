@@ -145,15 +145,15 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Overworld | The planet-scale map | `Overworld` (proposed) | truth | world map | 06 |
-| Detail map | A local map generated on demand and persisted as diffs; a tile grid for now (Decision 0137-4) | `DetailMap` (proposed) | truth | level, zone, chunk | 06 |
+| Detail map | A local map generated on demand and persisted as diffs; a tile grid for now (Decision 0137-4) | `DetailMap` in `abhelm_sim::space`; `Sim::detail_map`; a scenario's `map` | truth | level, zone, chunk | 06 |
 | Objective | A world-state goal a quest asks for | `Objective` (proposed) | truth | quest step | 06 |
 | Carrier | Someone or something that holds a piece of critical knowledge; there are always two or more | `Carrier` (proposed) | truth | quest giver | 06 |
 | Lead | A pointer from one carrier towards another or an objective | `Lead` (proposed) | belief | hint, clue | 06 |
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
-| Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a `Length` | `Tile`, `TilePosition` in `abhelm_sim::space` (proposed) | truth | cell, square, hex | 0137-4 |
-| Ground | A content entry for what a tile is made of (grass, brush, tree, camp) | `RawGround`, `CheckedGround`, `GroundId` in `abhelm_content::grounds`; `CheckedContent::grounds` | truth | terrain type, floor | 0137-4 |
-| Space module | The facade that alone knows positions are tiles: positions, distances, range queries, an occupancy index | `abhelm_sim::space` (proposed) | truth | grid manager, map system | 0137-4 |
+| Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a length (`Metres`) | `TilePosition` in `abhelm_sim::space` (an entity's truth position, a component); `Sim::place`, `Sim::position` | truth | cell, square, hex | 0137-4 |
+| Ground | A content entry for what a tile is made of (grass, brush, tree, camp) | `RawGround`, `CheckedGround`, `GroundId` in `abhelm_content::grounds`; `CheckedContent::grounds`; the sim holds a tile's ground as `abhelm_sim::space::GroundId` | truth | terrain type, floor | 0137-4 |
+| Space module | The facade that alone knows positions are tiles: positions, distances, range queries, an occupancy index | `abhelm_sim::space`; `Sim::distance`, `Sim::tiles_within`, `Sim::within` | truth | grid manager, map system | 0137-4 |
 
 ## Process
 
@@ -245,7 +245,7 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
-| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; e.g. `Metres`, `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
+| Quantity types | SI quantities as `f64` newtypes in `abhelm-quantities`; the set grows by first use (Decision 0004-4) | crate `abhelm-quantities`; `Metres` (a length: distance, range, size; spec 0137 step 4); `Kilograms`, `Newtons` (proposed) | n/a | `f32` with a unit suffix (`depth_m`) | 05, 0009-2, 0004-4 |
 | Seconds | Game-time duration as authored in content; converted to `Ticks` at load | `Seconds`, `RawSeconds` (as read from content), `Ticks::try_from_seconds` | n/a | `secs`, `duration_s` | 0004-3 |
 | Zero duration | An authored duration of zero seconds; a load error, since every duration is above zero | `ContentErrorKind::ZeroDuration` | n/a | | 0105-1 |
 | Tick conversion error | Why a duration in seconds can't become ticks: shorter than a tick, too long, or not a duration | `TickConversionError` | n/a | rounding error | 0004-3 |

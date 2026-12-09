@@ -302,3 +302,4 @@ Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the re
 
 ## Built
 - Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).
+- Step 4: a tile-grid detail map behind `abhelm_sim::space` (`DetailMap`, `TilePosition`, an occupancy index; `Sim::place`, `position`, `distance`, `within`), lengths as `Metres`, the map in the snapshot (save version 3) and a scenario's `map` and actor `position`.

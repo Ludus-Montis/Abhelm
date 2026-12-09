@@ -1,12 +1,16 @@
 # Scenario format
 
-A scenario is a seed, the starting actors and a command script, run headless
+A scenario is a seed, a detail map, the starting actors and a command script, run headless
 (Decision 0026-1). Scenarios live in `scenarios/*.json`.
 
 ```json
 {
   "seed": 7,
-  "actors": [{ "creature": "grey_wolf" }, { "creature": "fiendish_wolf" }],
+  "map": { "tile_size": 1.0, "rows": [["grass", "grass", "grass"]] },
+  "actors": [
+    { "creature": "grey_wolf", "position": { "x": 0, "y": 0 } },
+    { "creature": "fiendish_wolf", "position": { "x": 2, "y": 0 } }
+  ],
   "script": [{ "tick": 0, "command": { "wait": 6.0 } }],
   "last_tick": 6000
 }
@@ -15,7 +19,8 @@ A scenario is a seed, the starting actors and a command script, run headless
 | Field | Meaning |
 |---|---|
 | `seed` | The run's seed; every keyed draw derives from it |
-| `actors` | The starting actors, created in this order, each a content reference: `{ "creature": <creature id> }` (spec 0004 step 11a). Each spawns at tick 0 with its listed traits expanded (`Spawned` logs them) and waits its `wind_up` plus `recovery` again and again. An unknown id fails the run before anything spawns |
+| `map` | The detail map (Decision 0137-4): `tile_size`, the length of a tile's side in metres (positive), and `rows`, ground keys from content (`content/grounds/`), north row first, each row west to east, every row as long as the first. Ragged rows fail the load; a ground content lacks fails the run, naming it |
+| `actors` | The starting actors, created in this order, each a content reference on a tile: `{ "creature": <creature id>, "position": { "x": <column>, "y": <row> } }` (spec 0004 step 11a, spec 0137 step 4); `x` counts from the west edge and `y` from the north edge, from 0. An actor off the map fails the load, naming its place in `actors`, its creature and its position. Each spawns at tick 0 with its listed traits expanded (`Spawned` logs them) and waits its `wind_up` plus `recovery` again and again. An unknown id fails the run before anything spawns |
 | `script` | The controlled character's commands, in tick order: `tick` (whole ticks, 1 ms each) and `command` (`{ "wait": <seconds> }`) |
 | `last_tick` | The tick the run ends on |
 
