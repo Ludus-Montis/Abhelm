@@ -7,7 +7,7 @@ plain HTML file with no script.
 | Tab | Folder | Built from |
 |---|---|---|
 | Showcase | `showcase/`, and one page per filter: `showcase/area/<area>/`, `showcase/type/<type>/`, `showcase/state/<state>/` | `manifest.json` on the `showcase-index` pre-release (`ci/showcase/`, step 7b) |
-| Metrics | `metrics/` | the `gate1-metrics` artifact of each push to `main` (`metrics.yml`, step 3), kept 90 days |
+| Metrics | `metrics/` | the `gate1-metrics` artifact of each push to `main` (`metrics.yml`, step 3); artifacts expire after 90 days, so the tab shows about the last 90 days |
 | Devlog | `devlog/`, one page per entry `devlog/<date-slug>/` | `devlog/YYYY-MM-DD-<slug>.md` |
 
 **Showcase** (Decision 0075-2): each PR's captures appear under its milestone, a PR with no
