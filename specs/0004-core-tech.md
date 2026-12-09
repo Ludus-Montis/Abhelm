@@ -379,8 +379,59 @@ Scenarios:
 
 Done when: `xtask/tests/schema.rs` goes red to green.
 
-### Step 11: Showcase: two wolves on one clock
+### Step 11a: Spawning from content
 **Needs:** steps 6, 7, 9; spec 0003 step 6; spec 0078 step 1
+**Touches:** `crates/abhelm-scenario/`, the sim's spawning code (`crates/abhelm-sim/src/sim/`), the `Spawned` event (`crates/abhelm-sim/src/event_log/`), the snapshot record (`crates/abhelm-sim/src/snapshot/`) and `docs/reference/snapshot-format.md`, `scenarios/`
+**Pattern:** *Composition root loading content by reference:* the launcher
+(`abhelm-scenario`, Decision 0026-1) loads checked content, resolves each scenario actor's
+creature reference, and spawns it with its traits expanded through the trait registry at
+spawn (Decision 0078-2). Alternatives considered: keeping the interim `actors: [{ wait }]`
+format (no content in the run); expanding traits at load (Decision 0078-2 rejects storing
+the expanded set at load); a `parent` or template on the scenario actor (Decision 0078-1).
+Decisions 0026-1, 0039-1, 0078-1, 0078-2, 0106-1.
+**Priority:** P1
+**Commit type:** feat
+
+Scenario actors become content references, replacing the interim `actors: [{ wait }]`
+format of spec 0003 step 6. `abhelm-scenario` loads content and spawns each creature into
+the sim with its traits expanded at spawn, replacing the placeholder
+`Sim::spawn_actor(Action)`. The `Spawned` event carries the expanded traits, and the
+snapshot format records them. Frontends still see only `abhelm-api` (Decision 0039-1).
+Arithmetic stays checked (Decision 0106-1).
+
+**Open before building (raised by the step session, 2026-12-09; the owner settles these
+here or in a Decision):**
+1. **Where the sim gets traits.** Decision 0078-2 has the sim expand listed traits through
+   the registry at spawn and on every gain or loss. `xtask arch-check` lets `abhelm-sim`
+   depend only on storage and quantities, so the sim can't name `TraitId`, `TraitLevel` or
+   `TraitRegistry` from `abhelm-content`. Options: let the sim depend on `abhelm-content`;
+   give the sim twin trait types and have the launcher hand it the registry; or move the
+   trait types and registry to a crate both may depend on.
+2. **How traits are stored on an entity.** Options: a component holding the listed set only,
+   expanded on each query; one holding the listed set and a cached expanded set,
+   re-expanded on gain or loss; or the expanded set only (which can't tell what a removal
+   drops, against Decision 0078-2).
+3. **What a spawned creature does.** It needs a repeat action. Is it `Wait` of
+   `wind_up + recovery`? Then `grey_wolf` (0.4 s + 0.6 s = 1.0 s) doesn't give step 11b's
+   1.2 s.
+4. **When `Spawned` is logged.** Setting up the initial state logs nothing today
+   (`Sim::event_log`). Does spawning at setup log `Spawned` at tick 0?
+
+Scenarios (to confirm once the questions above are settled):
+- Given a scenario actor referencing `fiendish_wolf`, when the scenario runs, then the log's
+  `Spawned` for it carries `fiendish 1`, `fire_affinity 2` and `fire_natural_attacks 1`.
+- Given a scenario actor referencing an unknown creature, then the run fails naming it and
+  spawns nothing.
+- Given a snapshot of a run with a spawned creature, when restored, then the restored
+  entity holds the same traits, and the digests agree.
+- Given the interim `{ "wait": … }` actor format, then the scenario load rejects it as an
+  unknown field.
+
+Done when: the scenario tests in `crates/abhelm-scenario/tests/` go red to green, and
+`scenarios/` holds only content-reference actors.
+
+### Step 11b: Showcase: two wolves on one clock
+**Needs:** step 11a
 **Touches:** `scenarios/core-tech-two-wolves.json`, `content/creatures/`, `tests/core_tech_showcase.rs`
 **Pattern:** *Golden-run scenario* (a seed plus a command script, with a snapshot of the
 end state). It shows the slice end to end. Alternatives considered: unit tests only (no
