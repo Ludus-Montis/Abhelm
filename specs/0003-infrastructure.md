@@ -408,7 +408,7 @@ Scenarios:
 - Step 7b: showcase capture in CI: `.github/workflows/showcase-capture.yml` and `ci/showcase/` (`is_game_change.py`, `capture.sh`, `entry.py`, `manifest.py` with the showcase category, `index.sh`, `comment.py`, `post_comment.sh`); binaries from the binary store.
 - Step 8: Pages site: `tools/site/` (`build.py`, `page.py`, `showcase_tab.py` with a page per filter, `metrics_tab.py`, `devlog_tab.py`, `fetch_metrics.sh`) and `.github/workflows/site-pages.yml`; showcase capture dispatches it.
 - Step 5: GitHub sync and Project status (`ci/github/`, `github-sync`, `project-status`)
-- Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (PR pending)
+- Step 9: `cliff.toml`, `.github/workflows/release.yml`, `devlog/README.md`, `.claude/skills/devlog/devlog_entry.py` (#12)
 - Step 10: Claude review in CI (`claude-review` workflow, `.github/claude-review-prompt.md`, `ci/review/`; verdict labels `ai-review:approve` / `ai-review:changes`).
 - Step 11: Priority sync (`ci/github/priority_sync.py`, `priority-sync`)
 - Step 12: Playtests tab and playtester replays: `playtests/`, `.github/workflows/playtest-capture.yml`, `ci/showcase/playtest_record.py` (the playtest record), `capture.sh` and `entry.py prefix` take another scenario source and label, `tools/site/playtests_tab.py`.
