@@ -1,0 +1,59 @@
+name: Binary store
+
+# Fills the binary store (spec 0075 step 2, Decision 0075-1): the pre-release
+# `binary-store`, one `<key>.zip` per store key (`ci/binaries/store_key.sh`), made by
+# `ci/binaries/store.sh` if missing. A key already stored is downloaded, not rebuilt; the
+# job summary gives the zip's size.
+#
+# Runs on pushes to main that change a build input (the paths `store_key.sh --inputs`
+# lists, checked by ci/binaries/test_store.py) or the store's helper, so the key is
+# labelled `main <sha>`, and on workflow_dispatch with a list of commits. PRs fill their own
+# keys when a job that needs the binaries (showcase capture) fetches them.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "frontends/**"
+      - "xtask/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".cargo/**"
+      - "rust-toolchain.toml"
+      - "ci/binaries/**"
+      - ".github/workflows/binary-store.yml"
+  workflow_dispatch:
+    inputs:
+      commits:
+        description: "Commits to fill, separated by spaces (default: this run's commit)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binary-store-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMITS: ${{ inputs.commits }}
+      TARGET: x86_64-unknown-linux-gnu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fill
+        run: |
+          commits="${COMMITS:-$GITHUB_SHA}"
+          echo "### $TARGET" >> "$GITHUB_STEP_SUMMARY"
+          for commit in $commits; do
+            bash ci/binaries/store.sh fetch "$commit" release "$TARGET" "$RUNNER_TEMP/out/$commit"
+          done
