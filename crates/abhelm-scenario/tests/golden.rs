@@ -55,19 +55,19 @@ fn a_changed_outcome_fails_the_golden_run() {
     let copies = Path::new(env!("CARGO_TARGET_TMPDIR")).join("golden_copies");
     std::fs::create_dir_all(&copies).expect("the copy directory");
     let golden = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/snapshots/golden__two-waiting-actors.snap");
-    std::fs::copy(golden, copies.join("golden__two-waiting-actors.snap")).expect("the copy");
+        .join("tests/snapshots/golden__core-tech-two-wolves.snap");
+    std::fs::copy(golden, copies.join("golden__core-tech-two-wolves.snap")).expect("the copy");
     let mut settings = insta::Settings::clone_current();
     settings.set_snapshot_path(&copies);
-    let unchanged = Scenario::load(&scenarios().join("two-waiting-actors.json")).expect("loads");
+    let unchanged = Scenario::load(&scenarios().join("core-tech-two-wolves.json")).expect("loads");
     let mut changed = unchanged.clone();
     changed.actors.push(ScenarioActor {
         creature: abhelm_content::CreatureId("grey_wolf".to_owned()),
     });
     settings.bind(|| {
-        assert_golden("two-waiting-actors", &unchanged);
+        assert_golden("core-tech-two-wolves", &unchanged);
         let failed = catch_unwind(AssertUnwindSafe(|| {
-            assert_golden("two-waiting-actors", &changed);
+            assert_golden("core-tech-two-wolves", &changed);
         }));
         assert!(failed.is_err(), "a changed outcome fails the golden run");
     });

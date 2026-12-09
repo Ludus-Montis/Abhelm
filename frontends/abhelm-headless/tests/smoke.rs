@@ -7,7 +7,7 @@ use std::process::Command;
 #[test]
 fn headless_runs_a_scenario_and_writes_its_record() {
     let scenario =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/two-waiting-actors.json");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/core-tech-two-wolves.json");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("headless_record");
     let _ = std::fs::remove_dir_all(&out);
     // From the repository root, where `content/` is, as under `cargo run`.

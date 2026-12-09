@@ -51,6 +51,7 @@ Columns:
 | Launcher | The composition root a frontend starts from: builds the sim behind the port and runs it; only a frontend binary's root file may name it | `abhelm-scenario` (`load_content`, `run`) | truth | bootstrap, harness, runner | 0026-1 |
 | Run record | What a scenario run leaves: the end snapshot (event log included), its digest, and each actor's resolution ticks | `RunRecord` (`snapshot`, `digest`, `resolutions_by_actor`, `write`), `run` in `abhelm-scenario` | truth | result, report, output | 0026-1 |
 | Golden run | A scenario whose end snapshot is pinned (`insta`); a changed outcome fails it and shows the diff | `tests/snapshots/golden__<scenario>.snap` in `abhelm-scenario` | n/a | baseline, fixture | 08, spec 0003 |
+| Showcase scenario | The scenario a slice ends in, demonstrating it end to end; a golden run, captured for Gate 2 (spec 0004's is `scenarios/core-tech-two-wolves.json`) | `scenarios/<spec-slug>-<subject>.json`, tested in `abhelm-scenario/tests/<spec_slug>_showcase.rs` | n/a | demo, example | workflow, spec 0004 |
 | Swapped-order trial | A scenario rerun with its actors created in reverse order; each actor's outcomes must agree | `Scenario::with_actors_reversed` | n/a | shuffle test | spec 0003, 0004-6 |
 | Digest | A pinned hash (FNV-1a) of a snapshot's canonical bytes, compared for determinism | `digest` in `abhelm_sim::snapshot` | n/a | checksum | spec 0003, 0004-8 |
 
