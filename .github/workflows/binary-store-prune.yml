@@ -30,10 +30,15 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Prune
-        run: python3 ci/binaries/prune.py $DRY_RUN
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            python3 ci/binaries/prune.py --dry-run
+          else
+            python3 ci/binaries/prune.py
+          fi
