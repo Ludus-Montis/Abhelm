@@ -10,7 +10,9 @@ fn headless_runs_a_scenario_and_writes_its_record() {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/two-waiting-actors.json");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("headless_record");
     let _ = std::fs::remove_dir_all(&out);
+    // From the repository root, where `content/` is, as under `cargo run`.
     let output = Command::new(env!("CARGO_BIN_EXE_abhelm-headless"))
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg(&scenario)
         .arg(&out)
         .output()

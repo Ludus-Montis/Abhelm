@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{TraitId, TraitLevel};
+use crate::{TraitId, TraitLevel};
 
 /// A trait as the sim receives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,14 +14,21 @@ pub struct CheckedTrait {
     pub confers: BTreeMap<TraitId, TraitLevel>,
 }
 
-/// Every checked trait, by id. Built only by a load, so its conferrals are acyclic and
-/// resolve.
+/// Every checked trait, by id. Built by a content load, which checks that its conferrals
+/// resolve and are acyclic; expansion terminates even if they don't.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TraitRegistry {
     pub(crate) traits: BTreeMap<TraitId, CheckedTrait>,
 }
 
 impl TraitRegistry {
+    /// The registry of `traits`. The content loader builds it once their conferrals are
+    /// checked.
+    #[must_use]
+    pub fn new(traits: BTreeMap<TraitId, CheckedTrait>) -> Self {
+        Self { traits }
+    }
+
     /// The trait registered as `id`, if any.
     #[must_use]
     pub fn get(&self, id: &TraitId) -> Option<&CheckedTrait> {

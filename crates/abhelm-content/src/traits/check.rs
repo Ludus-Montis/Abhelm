@@ -43,7 +43,7 @@ pub fn check(traits: &RawTraits, errors: &mut Vec<ContentError>) -> TraitRegistr
             (id.clone(), checked)
         })
         .collect();
-    TraitRegistry { traits }
+    TraitRegistry::new(traits)
 }
 
 /// The conferral cycles, each canonical (rotated to its least id, which is repeated at

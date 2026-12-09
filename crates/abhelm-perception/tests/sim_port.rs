@@ -6,16 +6,24 @@
     reason = "the helpers panic on a broken fixture: a failed test is the point (Decision 0009-3)"
 )]
 
+use std::collections::BTreeMap;
+
 use abhelm_api::{AdvanceError, Command, CommandScript, Port, StopCondition, StopReason};
 use abhelm_perception::sim_port::SimPort;
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_sim::action::Action;
 use abhelm_sim::sim::Sim;
+use abhelm_sim::traits::TraitRegistry;
 
 /// The sim behind a port: the controlled character and one actor repeating 300-tick waits.
 fn sim_port(seed: u64) -> SimPort {
     let mut sim = Sim::new(seed);
-    sim.spawn_actor(Action::Wait(Ticks(300))).unwrap();
+    sim.spawn(
+        BTreeMap::new(),
+        Action::Wait(Ticks(300)),
+        &TraitRegistry::default(),
+    )
+    .unwrap();
     SimPort::new(sim)
 }
 

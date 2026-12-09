@@ -4,16 +4,21 @@
 //! or removes an entry; the log is read by tick range. The same records will queue the
 //! checks that follow change.
 
+use std::collections::BTreeMap;
 use std::ops::{Bound, RangeBounds};
 
 use abhelm_quantities::Tick;
 use abhelm_storage::EntityId;
+use abhelm_traits::{TraitId, TraitLevel};
 
 /// Something that happened in the world (truth).
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum WorldEvent {
-    /// `entity` came into the world.
-    Spawned { entity: EntityId },
+    /// `entity` came into the world, holding `traits` (expanded, Decision 0044-1).
+    Spawned {
+        entity: EntityId,
+        traits: BTreeMap<TraitId, TraitLevel>,
+    },
     /// `entity` left the world.
     Despawned { entity: EntityId },
     /// An action of `actor`'s took effect.
@@ -21,7 +26,7 @@ pub enum WorldEvent {
 }
 
 /// One event-log entry: when, and what.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub struct LoggedEvent {
     /// The tick of the batch that applied it.
     pub tick: Tick,
@@ -46,16 +51,23 @@ impl EventLog {
     /// # Errors
     /// [`TickBeforeLast`] when `tick` is earlier than the last entry's; nothing is logged.
     pub fn append(&mut self, tick: Tick, event: WorldEvent) -> Result<(), TickBeforeLast> {
-        if let Some(last) = self.entries.last().map(|entry| entry.tick)
-            && tick < last
-        {
-            return Err(TickBeforeLast {
-                last,
-                appended: tick,
-            });
-        }
+        self.accepts(tick)?;
         self.entries.push(LoggedEvent { tick, event });
         Ok(())
+    }
+
+    /// Whether an entry at `tick` would be appended, without appending one.
+    ///
+    /// # Errors
+    /// [`TickBeforeLast`] when `tick` is earlier than the last entry's.
+    pub fn accepts(&self, tick: Tick) -> Result<(), TickBeforeLast> {
+        match self.entries.last().map(|entry| entry.tick) {
+            Some(last) if tick < last => Err(TickBeforeLast {
+                last,
+                appended: tick,
+            }),
+            _ => Ok(()),
+        }
     }
 
     /// A log holding `entries`, appended in order: the inverse of reading it whole.

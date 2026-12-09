@@ -14,6 +14,7 @@ name = "abhelm-content"
 version = "0.1.0"
 dependencies = [
  "abhelm-quantities",
+ "abhelm-traits",
  "proptest",
  "schemars",
  "serde",
@@ -56,6 +57,7 @@ name = "abhelm-scenario"
 version = "0.1.0"
 dependencies = [
  "abhelm-api",
+ "abhelm-content",
  "abhelm-perception",
  "abhelm-quantities",
  "abhelm-sim",
@@ -70,6 +72,7 @@ version = "0.1.0"
 dependencies = [
  "abhelm-quantities",
  "abhelm-storage",
+ "abhelm-traits",
  "proptest",
  "rayon",
  "serde",
@@ -82,6 +85,14 @@ name = "abhelm-storage"
 version = "0.1.0"
 dependencies = [
  "hecs",
+]
+
+[[package]]
+name = "abhelm-traits"
+version = "0.1.0"
+dependencies = [
+ "schemars",
+ "serde",
 ]
 
 [[package]]

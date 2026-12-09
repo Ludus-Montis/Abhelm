@@ -7,17 +7,30 @@
     reason = "the helpers panic on a broken fixture: a failed test is the point (Decision 0009-3)"
 )]
 
+use std::collections::BTreeMap;
+
 use abhelm_quantities::Ticks;
 use abhelm_sim::action::Action;
 use abhelm_sim::sim::{Command, Sim, StopCondition};
 use abhelm_sim::snapshot::{SAVE_VERSION, Snapshot, SnapshotError, digest};
+use abhelm_sim::traits::TraitRegistry;
 
 /// The controlled character waiting once, and two actors repeating waits of different
 /// lengths, so batches fall on and between the 1000-tick boundary.
 fn busy_sim() -> Sim {
     let mut sim = Sim::new(42);
-    sim.spawn_actor(Action::Wait(Ticks(7))).unwrap();
-    sim.spawn_actor(Action::Wait(Ticks(13))).unwrap();
+    sim.spawn(
+        BTreeMap::new(),
+        Action::Wait(Ticks(7)),
+        &TraitRegistry::default(),
+    )
+    .unwrap();
+    sim.spawn(
+        BTreeMap::new(),
+        Action::Wait(Ticks(13)),
+        &TraitRegistry::default(),
+    )
+    .unwrap();
     sim
 }
 
@@ -88,7 +101,8 @@ fn the_same_state_digests_equal_and_a_one_field_change_differs() {
 
 /// Pinned: a change to the snapshot format or the hash changes this, and with it every golden
 /// run. Change it only with the format change that caused it.
-const NEW_SIM_DIGEST: u64 = 10_758_443_002_386_380_093;
+/// Last changed by spec 0004 step 11a: `save_version` 2.
+const NEW_SIM_DIGEST: u64 = 3_331_212_316_946_837_599;
 
 #[test]
 fn a_known_small_state_digests_to_the_pinned_constant() {

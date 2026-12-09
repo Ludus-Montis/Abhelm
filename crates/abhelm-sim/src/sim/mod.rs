@@ -8,15 +8,17 @@
 use abhelm_quantities::Tick;
 use abhelm_storage::{EntityId, NoSuchEntity, World};
 
-use crate::action::{Action, RepeatAction};
+use crate::action::RepeatAction;
 use crate::event_log::{EventLog, WorldEvent};
 use crate::resolution::gather;
 use crate::scheduler::{Batch, Scheduler, TickOverflow};
 use crate::snapshot::{RunState, RunStateRef, Snapshot, SnapshotError};
 
 mod contract;
+mod spawn;
 
 pub use contract::{Advance, AdvanceError, Command, StopCondition, StopReason};
+pub use spawn::SpawnError;
 
 /// The world as it is, its clock and its history: one run's whole state, seed included.
 pub struct Sim {
@@ -59,7 +61,7 @@ impl Sim {
         self.controlled
     }
 
-    /// What has happened in the run so far. Setting up the initial state logs nothing.
+    /// What has happened in the run so far, each setup spawn included (at tick 0).
     pub fn event_log(&self) -> &EventLog {
         &self.event_log
     }
@@ -96,21 +98,6 @@ impl Sim {
             controlled: state.controlled,
             awaiting_decision: state.awaiting_decision,
         })
-    }
-
-    /// Adds an actor that takes `repeat` again each time it is ready, first ready once
-    /// `repeat` has run from now. Initial-state setup, until content loading spawns actors.
-    ///
-    /// # Errors
-    /// [`TickOverflow`] if `repeat` would end past the last tick; nothing is added.
-    pub fn spawn_actor(&mut self, repeat: Action) -> Result<EntityId, TickOverflow> {
-        let actor = self.world.spawn();
-        if let Err(overflow) = self.scheduler.schedule(actor, repeat.duration()) {
-            self.world.despawn(actor).ok();
-            return Err(overflow);
-        }
-        self.world.insert(actor, RepeatAction(repeat)).ok();
-        Ok(actor)
     }
 
     /// Removes `entity`; the scheduler skips it from then on.

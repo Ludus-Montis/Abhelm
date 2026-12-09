@@ -1,17 +1,18 @@
-//! The scenario format (Decision 0026-1): interim JSON, `{ seed, actors, script, last_tick }`.
-//! `actors` become content references once spawning from content lands.
+//! The scenario format (Decision 0026-1): JSON, `{ seed, actors, script, last_tick }`.
+//! Each actor is a content reference, `{ "creature": <id> }` (spec 0004 step 11a).
 
 use std::fmt;
 use std::path::Path;
 
 use abhelm_api::{AdvanceError, Command, CommandScript};
+use abhelm_content::{ContentErrors, CreatureId};
 use abhelm_quantities::{Seconds, Tick, TickConversionError, Ticks};
-use abhelm_sim::scheduler::TickOverflow;
+use abhelm_sim::sim::SpawnError;
 use abhelm_sim::snapshot::SnapshotError;
 use serde::{Deserialize, Serialize};
 
 /// A seed, the starting actors and a command script, run headless.
-#[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
+#[derive(Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Scenario {
     /// The run's seed.
@@ -24,13 +25,13 @@ pub struct Scenario {
     pub last_tick: u64,
 }
 
-/// An actor in a scenario's starting world. Interim: it waits `wait` seconds, again and
-/// again, until content spawns actors.
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
+/// An actor in a scenario's starting world: a creature from content, by reference
+/// (Decision 0078-1). It spawns with its listed traits expanded.
+#[derive(Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioActor {
-    /// How long each of its waits lasts, in seconds.
-    pub wait: f64,
+    /// The creature entry it is spawned from.
+    pub creature: CreatureId,
 }
 
 /// One command of a scenario's script and the tick it is given at.
@@ -110,8 +111,14 @@ pub enum ScenarioError {
     Json(serde_json::Error),
     /// A duration that can't become ticks.
     Duration(TickConversionError),
-    /// An actor whose first action would end past the last tick.
-    Spawn(TickOverflow),
+    /// The content doesn't load; every error it found.
+    Content(ContentErrors),
+    /// An actor references a creature the content doesn't hold.
+    UnknownCreature(CreatureId),
+    /// A creature whose wind-up plus recovery passes the last tick.
+    RepeatTooLong(CreatureId),
+    /// The sim refused a spawn.
+    Spawn(SpawnError),
     /// The port refused or failed an advance.
     Advance(AdvanceError),
     /// The end state can't be snapshotted.
@@ -124,7 +131,14 @@ impl fmt::Display for ScenarioError {
             ScenarioError::Io(error) => error.fmt(formatter),
             ScenarioError::Json(error) => write!(formatter, "not a scenario: {error}"),
             ScenarioError::Duration(error) => write!(formatter, "a duration: {error}"),
-            ScenarioError::Spawn(overflow) => write!(formatter, "an actor: {overflow}"),
+            ScenarioError::Content(errors) => write!(formatter, "the content: {errors}"),
+            ScenarioError::UnknownCreature(id) => {
+                write!(formatter, "an actor: no creature `{}` in content", id.0)
+            }
+            ScenarioError::RepeatTooLong(id) => {
+                write!(formatter, "`{}`: wind-up plus recovery is too long", id.0)
+            }
+            ScenarioError::Spawn(refused) => write!(formatter, "an actor: {refused}"),
             ScenarioError::Advance(error) => write!(formatter, "the run: {error}"),
             ScenarioError::Snapshot(error) => write!(formatter, "the end snapshot: {error}"),
         }

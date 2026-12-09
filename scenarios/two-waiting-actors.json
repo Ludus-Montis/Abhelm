@@ -1,6 +1,6 @@
 {
   "seed": 7,
-  "actors": [{ "wait": 1.2 }, { "wait": 0.8 }],
+  "actors": [{ "creature": "grey_wolf" }, { "creature": "fiendish_wolf" }],
   "script": [{ "tick": 0, "command": { "wait": 6.0 } }],
   "last_tick": 6000
 }
