@@ -13,8 +13,10 @@ use crate::event_log::{EventLog, WorldEvent};
 use crate::resolution::gather;
 use crate::scheduler::{Batch, Scheduler, TickOverflow};
 use crate::snapshot::{RunState, RunStateRef, Snapshot, SnapshotError};
+use crate::space::{DetailMap, Space};
 
 mod contract;
+mod positions;
 mod spawn;
 
 pub use contract::{Advance, AdvanceError, Command, StopCondition, StopReason};
@@ -26,14 +28,21 @@ pub struct Sim {
     world: World,
     scheduler: Scheduler,
     event_log: EventLog,
+    space: Space,
     controlled: EntityId,
     awaiting_decision: bool,
 }
 
 impl Sim {
-    /// A world at tick 0 holding only the controlled character, awaiting its first decision.
-    /// The seed is kept in the state, so a snapshot alone can resume the run.
+    /// A world at tick 0 holding only the controlled character, awaiting its first decision,
+    /// on a map with no tiles. The seed is kept in the state, so a snapshot alone can resume
+    /// the run.
     pub fn new(seed: u64) -> Self {
+        Sim::on_map(seed, DetailMap::empty())
+    }
+
+    /// As [`Sim::new`], on `map`; nothing is placed on it yet.
+    pub fn on_map(seed: u64, map: DetailMap) -> Self {
         let mut world = World::new();
         let controlled = world.spawn();
         Self {
@@ -41,6 +50,7 @@ impl Sim {
             world,
             scheduler: Scheduler::new(),
             event_log: EventLog::new(),
+            space: Space::new(map),
             controlled,
             awaiting_decision: true,
         }
@@ -76,6 +86,7 @@ impl Sim {
             world: &self.world,
             scheduler: &self.scheduler,
             event_log: &self.event_log,
+            space: &self.space,
             controlled: self.controlled,
             awaiting_decision: self.awaiting_decision,
         }
@@ -95,16 +106,18 @@ impl Sim {
             world: state.world,
             scheduler: state.scheduler,
             event_log: state.event_log,
+            space: state.space,
             controlled: state.controlled,
             awaiting_decision: state.awaiting_decision,
         })
     }
 
-    /// Removes `entity`; the scheduler skips it from then on.
+    /// Removes `entity`, off its tile; the scheduler skips it from then on.
     ///
     /// # Errors
     /// [`NoSuchEntity`] if the world doesn't hold it.
     pub fn despawn(&mut self, entity: EntityId) -> Result<(), NoSuchEntity> {
+        self.space.vacate(&self.world, entity);
         self.world.despawn(entity)
     }
 

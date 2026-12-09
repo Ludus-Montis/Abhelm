@@ -16,15 +16,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::event_log::TickBeforeLast;
 use crate::random::fnv1a;
+use crate::space::{DetailMapError, PlaceError};
 
 pub use record::{
-    ActionRecord, ComponentRecord, EntityRecord, HeldTraitsRecord, LoggedEventRecord, QueuedRecord,
-    TraitsRecord, WorldEventRecord,
+    ActionRecord, ComponentRecord, DetailMapRecord, EntityRecord, HeldTraitsRecord,
+    LoggedEventRecord, QueuedRecord, TraitsRecord, WorldEventRecord,
 };
 pub(crate) use run_state::{RunState, RunStateRef};
 
 /// The snapshot format this build writes and reads. Bump it with any change to the format.
-pub const SAVE_VERSION: u32 = 2;
+pub const SAVE_VERSION: u32 = 3;
 
 /// One run's whole state: what a save holds. Every set is written in a canonical order, so
 /// the same state always gives the same bytes and the same [`digest`].
@@ -38,6 +39,8 @@ pub struct Snapshot {
     pub controlled: EntityRecord,
     /// Whether the controlled character awaits a decision.
     pub awaiting_decision: bool,
+    /// The detail map the world is on.
+    pub detail_map: DetailMapRecord,
     /// Every entity in the world, those holding no component included; ascending.
     pub entities: Vec<EntityRecord>,
     /// Every saved component, by kind; within a kind, ascending by entity.
@@ -90,6 +93,10 @@ pub enum SnapshotError {
     QueuedBeforeTick { queued: u64, tick: u64 },
     /// An event log out of tick order.
     EventLogOutOfOrder(TickBeforeLast),
+    /// The detail map can't be built.
+    DetailMap(DetailMapError),
+    /// A position the detail map can't hold.
+    Position(PlaceError),
     /// The JSON doesn't (de)serialise.
     Json(serde_json::Error),
 }
@@ -115,6 +122,8 @@ impl fmt::Display for SnapshotError {
                 "the event log has {:?} after {:?}",
                 refused.appended, refused.last
             ),
+            SnapshotError::DetailMap(error) => write!(formatter, "the detail map: {error}"),
+            SnapshotError::Position(error) => write!(formatter, "a position: {error}"),
             SnapshotError::Json(error) => error.fmt(formatter),
         }
     }
