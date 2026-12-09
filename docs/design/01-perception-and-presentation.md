@@ -50,6 +50,9 @@ Qud does.
 ## Techniques
 
 ### 1. Identification tiers with a sprite fallback chain
+> The first slice sets the tier by recognition over held subjects, not by distance
+> (Decision 0137-2), and names each perceived thing by a percept id (Decision 0137-3).
+
 Every perceived entity has an identification tier:
 
 ```
@@ -142,8 +145,8 @@ powerful but adds scope, so plan for it in the data model and build it later.
   tree on the hill; the road to Xyz passes it".
 
 ## Open questions
-- Grid tiles or freeform positions? Tiles are recommended for a sim-heavy solo
-  project.
+- Grid tiles or freeform positions? **Tiles for now**, behind a space module that can
+  change (Decision 0137-4).
 - How does Memory decay show visually: fade, sketch, or blur?
 - What is the memory threshold for placing a note, and how does positional error
   scale with cartography skill?

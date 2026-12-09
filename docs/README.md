@@ -7,8 +7,8 @@ short record in [`decisions/`](decisions/INDEX.md). The whole documentation inde
 
 | # | Topic | Status | The key call |
 |---|---|---|---|
-| [01](design/01-perception-and-presentation.md) | Perception & presentation | Leaning (journal map decided) | The renderer shows beliefs, never truth. 2D tiles + text log; glyph mode free. Low-fidelity art is on-theme. Map notes only where the character is or still remembers. |
-| [02](design/02-knowledge-and-learning.md) | Knowledge & learning | Mostly decided (numbers to tune in prototype) | Subject/aspect/depth facts with continuous clarity, evidence and trust. You learn what you perceive. Rolling mental fatigue. Memories are retained, distorted or forgotten. Stats grow through use. |
+| [01](design/01-perception-and-presentation.md) | Perception & presentation | Leaning (journal map decided; first-slice recognition, percepts, tile grid and sight range: Decisions 0137-2 to 0137-4) | The renderer shows beliefs, never truth. 2D tiles + text log; glyph mode free. Low-fidelity art is on-theme. Map notes only where the character is or still remembers. |
+| [02](design/02-knowledge-and-learning.md) | Knowledge & learning | Mostly decided (numbers to tune in prototype; seeded knowledge and trust marks for the first slice: Decision 0137-5) | Subject/aspect/depth facts with continuous clarity, evidence and trust. You learn what you perceive. Rolling mental fatigue. Memories are retained, distorted or forgotten. Stats grow through use. |
 | [03](design/03-time-and-turns.md) | Time & turns | Leaning (tick decided: 1 ms, Decision 0004-3) | Timed actions (wind-up → resolve → recovery) on one clock. No fixed rounds; an action timeline gated by knowledge. Predictions are telegraphs gated by knowledge; foresight is a rare power. |
 | [04](design/04-crafting-quality-and-minigames.md) | Crafting, quality & minigames | Principle decided | Prerequisites feed concrete properties; descriptors are derived. The character bounds the minigame, the player plays within it; auto-resolve is always available. |
 | [05](design/05-anatomy-and-physical-model.md) | Anatomy & physical model | Leaning (body plans as copied starting graphs and derived forms: Decision 0078-3; open in #81) | Body-plan graphs, tissue layers, life as function thresholds. SI units. "Weapon" is a use, not a type. |
@@ -31,3 +31,8 @@ Raw source material: [`notes/early-notes.md`](notes/early-notes.md).
 It tests the riskiest assumption: **that the knowledge gap is fun, not
 frustrating.** It also exercises the core architecture (truth/belief split,
 scheduler, data-driven content) end to end.
+
+H1 is built as thin slices (Decision 0137-1). The first is **"Know your enemy, seen"**
+([spec 0137](../specs/0137-know-your-enemy-seen.md)): three creatures read through what
+the character knows. Next, each in its own round: forgetting (#139), learning through
+combat (#140), senses and line of sight (#79), knowledge packs as backgrounds (#142).

@@ -1,0 +1,303 @@
+---
+spec_type: code
+issue: 137
+status: draft
+---
+
+# Spec 0137: Know your enemy, seen
+
+The first H1 slice (Decision 0137-1). A controlled character with authored knowledge
+stands near camp and looks at three creatures. What each is shown as, and what the
+character holds about it, comes from its knowledge, never from truth.
+
+## Pre-mortem
+- **Regret in a month:** building blind (weeks of anatomy, combat, journal and decay with
+  nothing visible); a space model chosen hastily; tuning numbers before anyone has played.
+- **Riskiest assumption:** the knowledge gap is fun, not frustrating. Its sharper form
+  for this slice: what the character knows about what it can see, shown to the player,
+  makes a known creature, a half-known one and an unknown one read differently and
+  intriguingly. A glyph view is enough to judge it. Identification comes from knowledge
+  and what the character can see, not from distance.
+- **Cheapest test:** a predicted glyph view, judged by the owner in the design round
+  (#137): answered, with changes folded into this spec. The sim then has to produce the
+  same beliefs. Step 10 is its showcase.
+
+## Context
+- `docs/design/01-perception-and-presentation.md`: the renderer is the character's
+  mind; identification tiers (§1); gated inspect panels with `?` slots (§6).
+- `docs/design/02-knowledge-and-learning.md`: subjects, aspects and facts; names
+  apart from recognition; "UI: the view just changes" (trust as colour).
+- Decision 0039-1 (the api is the port, perception its adapter); Decision 0078-3 (body
+  plans copied, classifications derived); Decision 0088-1 (entries by UUID and
+  namespaced key).
+- Out of scope, each with its own issue: forgetting (#139), learning through combat
+  (#140), senses beyond sight and line of sight (#79), knowledge packs as backgrounds
+  (#142), the interconnected world and its affordances (#141), creature forms and
+  part-scoped traits (#81).
+
+### The target view (from the round)
+The character holds Recognition, traits and anatomy of `grey_wolf`; heard and seen facts
+about `rat` (never spawned); `dog` as a size reference; the classification `reptile` and
+nothing else about reptiles.
+
+```
+┌ Near camp ──────────────────────────────┐┌ You see ──────────────────────────────┐
+│ " " . . . . . . . . . ♣ . . . . . . . . ││ w  a grey wolf                        │
+│ " " " . . . . . . . . . . . . w . . . . ││ r  like a rat, about the size of a    │
+│ " . . . . . . . . . . . . . . . . . . . ││    dog                                │
+│ . . . . . . . @ . . . . . . . . . r . . ││ R  a reptile, about the size of a man │
+│ . . ^ . . . . . . . . . . . . . . . . . ││                                       │
+│ . . . . . . . . . . . . . . . . R . . . ││                                       │
+└─────────────────────────────────────────┘└───────────────────────────────────────┘
+```
+
+One inspect panel shows the selected percept's elements, not prose: its traits and body
+parts, each confirmed, heard, assumed or `?`. For the wolf that includes the traits the
+character holds even though sight can't reveal them (fears fire). The rat's body is
+assumed from what the character knows of rats. The snake has no reference at all. No
+panel says "nothing more".
+
+| On screen | Truth (stays in the sim) | Belief (in `PerceivedView`) |
+|---|---|---|
+| `w` | `grey_wolf` | tier Kind, `grey_wolf`, facts confirmed and heard |
+| `r` | `giant_rat`: bold, doesn't flee | tier Kind as likeness of `rat`, differs in size; rat facts assumed (some wrong in truth) |
+| `R` | `giant_snake` | tier Category, `reptile`; parts and traits open |
+
+### Qualitative questions
+- **General rule:** recognition is one rule over every perceived creature and every
+  held subject (Decision 0137-2). Sight is one rule over every tile and entity in range
+  (0137-4). There are no special cases.
+- **Order independence:** match ties go to the subject key; percept ids are minted in
+  order of believed tile, then subject key; indistinguishable things give identical views
+  whichever id they get. Every step with a rule has a test that reverses spawn and load
+  order and compares.
+- **Bounded work:** perception runs when an advance returns, not each tick. Sensing
+  visits only tiles in sight range, through the occupancy index. Matching is bounded by
+  held subjects × perceived elements.
+- **Truth/belief:** frontends see only `PerceivedView`. A key the character doesn't hold
+  never appears in it (step 10 asserts that `giant_rat` and `giant_snake` are absent).
+
+## Decisions
+- [0137-1](../docs/decisions/0137-1-h1-thin-slices.md): H1 as thin slices, this one first
+- [0137-2](../docs/decisions/0137-2-recognition-by-best-overlap.md): recognition by best overlap
+- [0137-3](../docs/decisions/0137-3-percepts-in-the-perceived-view.md): percepts, never entity ids
+- [0137-4](../docs/decisions/0137-4-detail-map-tile-grid.md): a tile-grid detail map; sight is a range
+- [0137-5](../docs/decisions/0137-5-seeded-knowledge-and-trusts.md): seeded knowledge, four trust marks
+
+## Steps
+
+### Step 1: Ground kinds and senses in content
+**Needs:** none
+**Touches:** `crates/abhelm-content/src/`, `schema/`, `content/grounds/`, `docs/reference/content-format.md`
+**Pattern:** *Data-driven content* (strict JSON, a generated schema, entries by UUID and
+key; Decisions 0078-1, 0088-1, 0105-1). A ground kind (`grass`, `brush`, `tree`, `camp`) is
+an entry, so new ground needs no code. A trait gains `revealed_by`: the senses that can
+reveal it (`sight` only, for now). Alternatives: hard-coded ground enum (a new ground is a
+code change); a visibility flag on traits (can't grow into #79's open set of senses).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given a `grounds` file with `grass` and `tree`, when content loads, then both are in the
+  ground registry by key.
+- Given a trait with `"revealed_by": ["sight"]`, when it loads, then sight reveals it; a
+  trait without `revealed_by` is revealed by no sense.
+- Given `"revealed_by": ["smell"]` for a sense not yet known, then load fails naming the
+  entry and the sense.
+
+Done when: `crates/abhelm-content/tests/grounds_and_senses.rs` is green.
+
+### Step 2: Body plans and size in content
+**Needs:** step 1
+**Touches:** `crates/abhelm-content/src/`, `schema/`, `content/body_plans/`, `content/creatures/`, `docs/reference/content-format.md`
+**Pattern:** *Composition by reference* (Decision 0078-1). A creature names one body plan;
+a body plan is a list of parts, each with a part kind (`head`, `torso`, `leg`, `tail`,
+`heart`), what it is inside of, and `revealed_by` (a heart is inside the torso and revealed
+by no sense). A creature gains `size` (a `Length`). Alternatives: parts listed on each
+creature (repeated for every quadruped); a full graph of connections (#81's subject).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given a `quadruped` plan and `grey_wolf` naming it, when content loads, then the wolf
+  has four `leg` parts and a `heart` inside its `torso`.
+- Given a creature naming a missing plan, then load fails naming both.
+- Given a part `inside` a part not in the plan, then load fails.
+- Given `"size": 1.1`, then the wolf's size is 1.1 m.
+
+Done when: `crates/abhelm-content/tests/body_plans.rs` is green.
+
+### Step 3: Classifications in content
+**Needs:** step 2
+**Touches:** `crates/abhelm-content/src/`, `schema/`, `content/classifications/`, `docs/reference/content-format.md`
+**Pattern:** *Specification* (a predicate as data). A classification lists required traits
+and required part kinds with counts (`reptile`: trait `scaled`; `quadruped`: 4 `leg`),
+and `abhelm-content` exposes `fits(classification, traits, parts)`. This is a first cut of
+#81 question 3; near misses stay with #81. Alternatives: classification rules in code (not
+data-driven); classifications as traits (0078-3 says they are derived, never held).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given `quadruped` requiring 4 `leg`, then the wolf's plan fits it and a two-legged plan
+  doesn't.
+- Given `reptile` requiring `scaled`, then a creature with `scaled` fits it whatever its
+  parts.
+- Given a classification requiring an unknown trait, then load fails.
+
+Done when: `crates/abhelm-content/tests/classifications.rs` is green.
+
+### Step 4: Detail map and positions behind the space module
+**Needs:** step 1
+**Touches:** `crates/abhelm-sim/src/space/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-scenario/src/`, `docs/reference/scenario-format.md`
+**Pattern:** *Facade* over a *uniform grid* with an occupancy index (Decision 0137-4). Only
+`space` knows positions are tiles. It answers `position`, `distance` (a `Length`) and
+`within(position, range)`, and keeps tile → entities current on spawn, despawn and move.
+The scenario gains `map` (rows of ground keys, and a tile size) and a `position` per
+actor. Alternatives: positions as a plain component that callers scan (unbounded and spread
+everywhere); a spatial library (more than a grid needs).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given a 24×10 map and an actor at (7, 3), when `within((7,3), 5 m)` is asked, then it
+  returns the entities within 5 m, and visits only tiles in that range.
+- Given two actors spawned in either order, then `within` returns the same set.
+- Given an actor placed off the map, then the scenario fails to load, naming the actor.
+- Given a snapshot taken and restored, then positions and the occupancy index agree.
+
+Done when: `crates/abhelm-sim/tests/space.rs` is green.
+
+### Step 5: Held knowledge seeded from the scenario
+**Needs:** steps 3, 4
+**Touches:** `crates/abhelm-sim/src/mind/`, `crates/abhelm-scenario/src/`, `docs/reference/scenario-format.md`
+**Pattern:** *Component as state* (Decision 0004-1). The controlled character's held facts
+are a `Knowledge` component of its entity, its mind, and are snapshotted like any
+component. The scenario's `knowledge` lists facts: subject key, what the fact is about
+(`recognition`, a trait key, a part kind), and evidence (`seen`, `heard`) (Decision
+0137-5). Alternatives: knowledge kept in perception (lost from snapshots; NPC minds would
+need it again); knowledge packs in content (#142).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given a scenario seeding `grey_wolf` recognition (seen) and `rat` trait
+  `carries_sickness` (heard), when it loads, then the character's `Knowledge` holds both
+  with their evidence.
+- Given a fact naming an unknown subject, then the scenario fails to load, naming it.
+- Given a snapshot round trip, then the knowledge is unchanged.
+
+Done when: `crates/abhelm-sim/tests/knowledge_seed.rs` is green.
+
+### Step 6: Sensing by sight in range
+**Needs:** steps 2, 4
+**Touches:** `crates/abhelm-perception/src/sense/`
+**Pattern:** *Pipes and filters*, stage 1 of perception (sense → recognise → present). A
+pure function of sim state and the controlled character: the tiles in sight range and, for
+each entity on them, its tile, size, and the traits and parts sight reveals (Decision
+0137-4). Its output is perception-internal and never crosses the port. Alternatives: one
+function from sim state to `PerceivedView` (untestable stages; truth and belief mixed in
+one place).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given a wolf 4 m away and a sight range of 10 m, then it is sensed with `furred` (sight)
+  and its legs, head and tail, but not `fears_fire` or its heart.
+- Given a creature 12 m away, then it is not sensed.
+- Given the same world spawned in reverse order, then the sensed set is equal.
+
+Done when: `crates/abhelm-perception/tests/sense_sight.rs` is green.
+
+### Step 7: Recognition by best overlap
+**Needs:** steps 5, 6
+**Touches:** `crates/abhelm-perception/src/recognise/`
+**Pattern:** *Pipes and filters*, stage 2; the match is a *rule over all candidates*
+(Decision 0137-2): exact kind, then likeness, then category, then unknown, with ties by
+subject key. It yields the tier, the matched subject, the differing elements, the size
+comparison, and each fact with its trust mark (confirmed, heard, assumed, open).
+Alternatives: an authored taxonomy; exact matches only; a weighted score (all rejected in
+0137-2).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given held `grey_wolf` recognition and a sensed grey wolf, then tier is Kind, subject
+  `grey_wolf`, its held trait `fears_fire` confirmed, and its unheld aspects open.
+- Given held `rat` and a sensed giant rat that differs only in size, then tier is Kind as
+  a likeness of `rat`, the difference is size, and rat facts are assumed.
+- Given held classification `reptile` only and a sensed giant snake, then tier is
+  Category, subject `reptile`, and its parts and traits are open.
+- Given nothing held that matches, then tier is Unknown.
+- Given two held kinds sharing as many elements, then the lower subject key wins.
+- Given held `dog` (0.6 m) and `human` (1.7 m), then a 0.7 m creature reads "about the
+  size of a dog".
+
+Done when: `crates/abhelm-perception/tests/recognise.rs` is green.
+
+### Step 8: Percepts in the perceived view
+**Needs:** step 7
+**Touches:** `crates/abhelm-api/src/`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-perception/src/present/`
+**Pattern:** *Anti-corruption layer* at the port (Decision 0039-1) with an *identity map*
+from percept id to what it last matched (Decision 0137-3). `PerceivedView` gains the
+tiles in sight and the percepts. Ids are minted in order of believed tile then subject
+key, and kept while a percept stays matched. Alternatives: entity ids (leak truth); list
+positions (selection jumps).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given three creatures in sight, when the port advances, then the view holds three
+  percepts with tiles, tiers, subject keys and facts, and the tiles in sight.
+- Given the next advance with nothing moved, then each percept keeps its id.
+- Given a creature that leaves sight and returns, then it gets a new id.
+- Given any view, then no `EntityId` and no unheld subject key is reachable from it.
+- Given the world spawned in reverse order, then the views are equal.
+
+Done when: `crates/abhelm-perception/tests/perceived_view.rs` is green.
+
+### Step 9: Glyph view: map, list and inspect panel
+**Needs:** step 8
+**Touches:** `frontends/abhelm-glyph/src/`
+**Pattern:** *Passive view* (presentation model): a pure render from `PerceivedView` plus a
+frontend-side selection to a ratatui buffer. Glyphs are the frontend's own table from
+subject key, then classification, then `?`. Trust marks show as styles (confirmed bold,
+heard plain, assumed dim, open `?`). For a replay, the glyph frontend renders the map frame
+and then one inspect frame per percept in list order. Alternatives: glyphs in content (ties
+content to one frontend); prose descriptions (the owner asked for elements, not prose).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given the slice's view, when rendered at 80×24 on ratatui's test backend, then the
+  buffer matches the golden frame, with `w`, `r`, `R`, `@` and the ground.
+- Given the rat's percept selected, then the panel lists rat traits and parts marked
+  assumed and size "about the size of a dog", and has no "nothing more" line.
+- Given an unknown subject key, then its glyph is `?`.
+
+Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
+
+### Step 10: Showcase: three creatures, three kinds of knowing
+**Needs:** steps 8, 9; spec 0003 step 7
+**Touches:** `scenarios/know-your-enemy-seen.json`, `content/creatures/`, `content/traits/`, `tests/know_your_enemy_seen.rs`
+**Pattern:** *Golden-run scenario* (a seed plus a command script, with a snapshot of the
+end state and its digest). Alternatives: unit tests only (no showcase for Gate 2).
+**Priority:** P1
+**Commit type:** feat
+
+**Showcase scenario:**
+- Content: `grey_wolf`, `rat`, `giant_rat` (a rat's traits and plan, size 0.7 m),
+  `giant_snake` (`scaled`, a serpent plan), `dog` and `human` (size references), traits
+  `furred`, `scaled`, `fears_fire`, `carries_sickness`, `flees_when_cornered`.
+- Map: 24×10 near camp, with brush, a lone tree and a camp tile. The character is at
+  (7, 3) with a 15 m sight range. The wolf, giant rat and snake are in sight.
+- Seeded knowledge: `grey_wolf` recognition, traits and anatomy (seen); `rat` recognition
+  and anatomy (seen) and `carries_sickness`, `flees_when_cornered` (heard); `dog` and
+  `human` recognition (seen); classification `reptile` (heard).
+- Script: one `Wait`, so the replay renders the map, then each percept's inspect panel.
+- Then: the view matches the target view in this spec; `giant_rat` and `giant_snake` keys
+  appear nowhere in any view; reversed spawn order gives the same digest.
+
+Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the replay.
+
+## Built

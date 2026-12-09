@@ -22,7 +22,7 @@ Columns:
 |---|---|---|---|---|---|
 | Truth | The actual state of the world, held only by the sim | `abhelm-sim` types | truth | real, actual, ground state | 01, 08 |
 | Belief | What a character holds to be so; may be wrong, faded or missing | `abhelm-perception` types | belief | knowledge state, view model | 01, 08 |
-| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` in `abhelm-api` (empty until perception is built) | belief | world view, snapshot, render state | 08 |
+| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` in `abhelm-api` (empty until spec 0137 step 8: tiles in sight and percepts) | belief | world view, snapshot, render state | 08 |
 | Command | A request from a frontend to the sim (move, attack, craft, ask…), for the controlled character | `abhelm_api::Command` (`Wait`); the sim's twin `abhelm_sim::sim::Command` (`Act(Action)`) | both | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
@@ -102,6 +102,17 @@ Columns:
 | Journal | The character's written record: notes, maps, recipes; restores clarity when read | `Journal` (proposed) | belief | log (the game log is different), notebook | 01, 02 |
 | Game log | The text log of what the character perceives happening | `GameLog` (proposed) | belief | console, event log (that is truth) | 02 |
 | Descriptor | Words shown for a belief at its depth and clarity ("a huge lizard") | `Descriptor` (proposed) | belief | label, name | 01, 04 |
+| Percept | One thing the controlled character perceives, as believed: its believed tile, identification tier, matched subject, size comparison, differing elements and facts; never named by an entity id | `Percept`, `PerceptId` in `abhelm-api` (proposed) | belief | handle (banned), sprite, target | 0137-3 |
+| Identification tier | How specifically a percept is identified: unknown, category (a classification), kind (a held creature kind, exact or as a likeness), later variant and individual | `IdentificationTier::{Unknown, Category, Kind}` (proposed) | belief | level, rank | 01, 0137-2 |
+| Recognition | Matching perceived elements against held subjects to pick a tier and subject: exact, then likeness, then category, then unknown | `recognise` in `abhelm-perception` (proposed) | belief | identify, classify (classification is truth's derived form) | 02, 0137-2 |
+| Perceived element | A trait, a body part or the size of a thing, as a sense reveals it | `PerceivedElement` (proposed) | belief | feature, attribute | 0137-2 |
+| Likeness | A kind-tier match to a held kind that is not exact; its facts carry over as assumed, and the differing elements are shown | `Likeness` (proposed) | belief | approximation, guess | 0137-2 |
+| Size comparison | A perceived size shown as the nearest held kind's typical size ("about the size of a dog") | `SizeComparison` (proposed) | belief | size class | 0137-2 |
+| Trust mark | How a fact shows on screen: confirmed, heard, assumed (derived, never stored) or open (`?`) | `TrustMark::{Confirmed, Heard, Assumed, Open}` (proposed) | belief | confidence | 0137-5 |
+| Held fact | A fact the character holds about a subject (recognition, a trait, a part), with its evidence; seeded by a scenario for now | `Knowledge` component in `abhelm_sim::mind` (proposed) | truth (of the mind) | memory, lore | 0137-5 |
+| Sense | A way a character perceives; an open set, sight first | `Sense::Sight` (proposed) | both | channel | 01, 0137-4 |
+| Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` (proposed) | truth | visible flag | 0137-4 |
+| Sight range | How far the controlled character sees; a `Length` | `sight_range` (proposed) | truth | view distance, radius | 0137-4 |
 
 ## Body and physical model
 
@@ -118,6 +129,7 @@ Columns:
 | Contact feature | The part of an object that meets a target (edge, point, face) | `ContactFeature` (proposed) | truth | | 05 |
 | Handling | How an object is held and used; "weapon" is a use, not a type | `Handling` (proposed) | truth | weapon type | 05 |
 | Material | Physical properties of a substance (density, hardness…), SI units | `Material` (proposed) | truth | | 04, 05 |
+| Size | A creature's typical size in content: a `Length` | `size` (proposed) | truth | scale, size class | 0137-2 |
 
 ## Crafting
 
@@ -132,12 +144,15 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Overworld | The planet-scale map | `Overworld` (proposed) | truth | world map | 06 |
-| Detail map | A local map generated on demand and persisted as diffs | `DetailMap` (proposed) | truth | level, zone, chunk | 06 |
+| Detail map | A local map generated on demand and persisted as diffs; a tile grid for now (Decision 0137-4) | `DetailMap` (proposed) | truth | level, zone, chunk | 06 |
 | Objective | A world-state goal a quest asks for | `Objective` (proposed) | truth | quest step | 06 |
 | Carrier | Someone or something that holds a piece of critical knowledge; there are always two or more | `Carrier` (proposed) | truth | quest giver | 06 |
 | Lead | A pointer from one carrier towards another or an objective | `Lead` (proposed) | belief | hint, clue | 06 |
 | Worn path | A route that becomes a road through repeated travel | `WornPath` (proposed) | truth | | 06 |
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
+| Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a `Length` | `Tile`, `TilePosition` in `abhelm_sim::space` (proposed) | truth | cell, square, hex | 0137-4 |
+| Ground | A content entry for what a tile is made of (grass, brush, tree, camp) | `RawGround`, `GroundId` (proposed) | truth | terrain type, floor | 0137-4 |
+| Space module | The facade that alone knows positions are tiles: positions, distances, range queries, an occupancy index | `abhelm_sim::space` (proposed) | truth | grid manager, map system | 0137-4 |
 
 ## Process
 
