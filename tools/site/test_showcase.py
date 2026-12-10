@@ -32,6 +32,22 @@ def capture(pr, *, milestone=None, areas=(), kind="feat", state="open", date="20
     }
 
 
+def with_behaviours(made, display="shown"):
+    """<made> with `know-your-enemy-seen`'s named stills, captions and behaviours."""
+    base = "https://example.test/pr-know"
+    scenario = dict(made["scenarios"][0], stills={
+        "first": f"{base}-first.webp", "recognised": f"{base}-recognised.webp",
+        "inspect02": f"{base}-inspect02.webp"},
+        captions={
+            "recognised": {"caption": "A wolf is recognised", "status": "shown"},
+            "inspect02": {"caption": "The pup is likened to a wolf", "status": "not_shown"}},
+        behaviours={
+            "0137/recognised": {"shows": "A wolf is recognised", "status": "shown", "percept": 0},
+            "0137/likened": {"shows": "The pup is likened to a wolf", "status": "not_shown", "percept": 2},
+            "0137/categorised": {"shows": "It is categorised as a canid", "status": "shown", "percept": 2}})
+    return dict(made, display=display, scenarios=[scenario])
+
+
 def built(captures):
     """The site built from a manifest of <captures>: {relative path: text}."""
     with tempfile.TemporaryDirectory() as out:
@@ -126,3 +142,30 @@ class Filters(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NamedStills(unittest.TestCase):
+    def page(self, *captures):
+        return built(list(captures))[os.path.join("showcase", "index.html")]
+
+    def test_shown_capture_lists_each_named_still_with_its_caption_and_result(self):
+        page = self.page(with_behaviours(capture(7)))
+        for text in ("recognised", "A wolf is recognised", "The pup is likened to a wolf",
+                     "pr-know-recognised.webp"):
+            self.assertIn(text, page)
+        self.assertIn("not shown", page)
+
+    def test_a_still_shared_by_behaviours_shows_every_caption(self):
+        self.assertIn("It is categorised as a canid", self.page(with_behaviours(capture(7))))
+
+    def test_inspect_stills_appear_on_the_tab(self):
+        self.assertIn("pr-know-inspect02.webp", self.page(with_behaviours(capture(7))))
+
+    def test_folded_capture_is_inside_details_and_shown_one_is_not(self):
+        shown = with_behaviours(capture(7, date="2026-12-09T10:00:00Z"))
+        folded = with_behaviours(capture(8, date="2026-12-08T10:00:00Z"), display="folded")
+        page = self.page(shown, folded)
+        details = page.index("<details")
+        self.assertLess(page.index("#7"), details)
+        self.assertGreater(page.index("#8"), details)
+        self.assertLess(page.index("#8"), page.index("</details>"))

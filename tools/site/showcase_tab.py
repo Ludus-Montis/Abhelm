@@ -72,17 +72,43 @@ def _filters(pages: dict, chosen) -> str:
     return f'<div class="filters">{"".join(rows)}{every}</div>'
 
 
+MARKS = {"shown": "shown", "not_shown": "not shown"}
+
+
+def _captions(made: dict, moment: str) -> list:
+    """[(sentence, result)] for a still: its caption, then the sentence of every other
+    behaviour that selected the same percept (a still is shared, Decision 0275-2)."""
+    caption = (made.get("captions") or {}).get(moment)
+    if not caption:
+        return []
+    behaviours = made.get("behaviours") or {}
+    percepts = {b.get("percept") for b in behaviours.values()
+                if b.get("shows") == caption["caption"] and b.get("percept") is not None}
+    shared = [(b.get("shows") or name, b["status"]) for name, b in sorted(behaviours.items())
+              if b.get("percept") in percepts and b.get("shows") != caption["caption"]]
+    return [(caption["caption"], caption["status"])] + shared
+
+
+def _still(made: dict, moment: str) -> str:
+    lines = "".join(
+        f'<br><span class="result {escape(status)}">{escape(MARKS.get(status, status))}</span> '
+        f'{escape(sentence)}' for sentence, status in _captions(made, moment))
+    return (f'<figure><img src="{escape(made["stills"][moment])}" '
+            f'alt="{escape(made["name"])}: {escape(moment)}" loading="lazy">'
+            f'<figcaption>{escape(moment)}{lines}</figcaption></figure>')
+
+
 def scenario_capture(made: dict) -> str:
-    """One scenario's capture: its clip, played on the page, its stills, the clip's link,
-    last tick and screens. The Playtests tab shows a replay the same way. The clip is a
-    release asset served as a download; a <video> plays it all the same, so it is embedded,
-    with the first still as its poster and nothing fetched until it is played."""
-    stills = "".join(
-        f'<figure><img src="{escape(made["stills"][m])}" alt="{escape(made["name"])}: {m}" '
-        f'loading="lazy"><figcaption>{m}</figcaption></figure>'
-        for m in MOMENTS if m in made.get("stills", {})
-    )
-    first = made.get("stills", {}).get("first")
+    """One scenario's capture: its clip, played on the page, its named stills (clock
+    moments first, then the inspect stills), each with the captions and results of the
+    behaviours it shows, the clip's link, last tick and screens. The Playtests tab shows a
+    replay the same way. The clip is a release asset served as a download; a <video>
+    plays it all the same, so it is embedded, with the first still as its poster and
+    nothing fetched until it is played."""
+    named = made.get("stills", {})
+    order = [m for m in MOMENTS if m in named] + sorted(m for m in named if m not in MOMENTS)
+    stills = "".join(_still(made, m) for m in order)
+    first = named.get("first")
     poster = f'poster="{escape(first)}" ' if first else ""
     return (
         f'<div class="scenario"><h4>{escape(made["name"])}</h4>'
@@ -97,16 +123,24 @@ def _pull(captures: list) -> str:
     first = captures[0]
     tags = " ".join(escape(tag) for tag in [first.get("type"), first.get("state"),
                                             *(first.get("areas") or [])] if tag)
-    shown = "".join(
+    def one(c):
+        return (
         f'<div class="capture"><p class="when">{escape(c["date"][:10])} · '
         f'<code>{escape(c["commit"][:7])}</code> · <a href="{escape(c["run"])}">run</a></p>'
-        f'{"".join(scenario_capture(made) for made in c["scenarios"])}</div>'
-        for c in captures
-    )
+        f'{"".join(scenario_capture(made) for made in c["scenarios"])}</div>')
+
+    shown = "".join(one(c) for c in captures)
     return (
         f'<section class="pull"><h3><a href="{escape(first["url"])}">#{first["pr"]}</a> '
         f'{escape(first["title"])}</h3><p class="tags">{tags}</p>{shown}</section>'
     )
+
+
+def _pulls(captures: list) -> str:
+    pulls = {}
+    for capture in captures:
+        pulls.setdefault(capture["pr"], []).append(capture)
+    return "".join(_pull(made) for made in pulls.values())
 
 
 def _listing(captures: list) -> str:
@@ -114,11 +148,12 @@ def _listing(captures: list) -> str:
         return '<p class="empty">No captures yet.</p>'
     parts = []
     for milestone, group in milestone_groups(captures):
-        pulls = {}
-        for capture in group:
-            pulls.setdefault(capture["pr"], []).append(capture)
-        parts.append(f'<h2>{escape(milestone)}</h2>'
-                     + "".join(_pull(made) for made in pulls.values()))
+        parts.append(f'<h2>{escape(milestone)}</h2>' + _pulls(
+            [c for c in group if c.get("display") != "folded"]))
+        folded = [c for c in group if c.get("display") == "folded"]
+        if folded:
+            parts.append(f'<details class="history"><summary>History ({len(folded)})</summary>'
+                         + _pulls(folded) + "</details>")
     return "".join(parts)
 
 
