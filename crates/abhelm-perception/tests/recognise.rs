@@ -48,7 +48,7 @@ fn a_held_kind_seen_exactly_is_recognised_with_its_own_trust() {
 }
 
 #[test]
-fn a_kind_that_differs_only_in_size_is_a_likeness_with_assumed_facts() {
+fn a_kind_that_differs_only_in_size_is_a_likeness_with_held_facts() {
     let knowledge = Knowledge::from_facts([
         recognition("rat"),
         fact("rat", trait_aspect("carries_sickness"), Evidence::Heard),
@@ -68,11 +68,11 @@ fn a_kind_that_differs_only_in_size_is_a_likeness_with_assumed_facts() {
     );
     assert_eq!(
         recognised.facts.get(&trait_aspect("carries_sickness")),
-        Some(&TrustMark::Assumed)
+        Some(&TrustMark::Heard)
     );
     assert_eq!(
         recognised.facts.get(&trait_aspect("furred")),
-        Some(&TrustMark::Assumed)
+        Some(&TrustMark::Confirmed)
     );
     assert_eq!(
         recognised.facts.get(&part_aspect("leg")),
@@ -138,7 +138,7 @@ fn nothing_held_that_matches_is_unknown() {
 }
 
 #[test]
-fn held_facts_on_a_category_match_are_assumed() {
+fn held_facts_on_a_category_match_keep_how_held() {
     let knowledge = Knowledge::from_facts([
         recognition("reptile"),
         fact("reptile", trait_aspect("scaled"), Evidence::Seen),
@@ -150,7 +150,7 @@ fn held_facts_on_a_category_match_are_assumed() {
     assert_eq!(
         recognised.facts,
         BTreeMap::from([
-            (trait_aspect("scaled"), TrustMark::Assumed),
+            (trait_aspect("scaled"), TrustMark::Confirmed),
             (part_aspect("head"), TrustMark::Visible),
             (part_aspect("tail"), TrustMark::Visible),
         ])

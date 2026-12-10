@@ -110,8 +110,6 @@ pub enum TrustMark {
     Confirmed,
     /// Held but untested.
     Heard,
-    /// Carried over by a likeness or a classification.
-    Assumed,
     /// Perceived on the percept now, with no fact held about it (Decision 0275-5); part of
     /// the view, never stored.
     Visible,

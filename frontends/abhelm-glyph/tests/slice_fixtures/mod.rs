@@ -66,7 +66,7 @@ pub fn wolf() -> Percept {
 }
 
 pub fn giant_rat() -> Percept {
-    use TrustMark::Assumed;
+    use TrustMark::{Confirmed, Heard};
     Percept {
         id: RAT,
         at: tile(17, 3),
@@ -79,12 +79,12 @@ pub fn giant_rat() -> Percept {
             nearest: SubjectId::from("dog"),
         }),
         facts: BTreeMap::from([
-            trait_fact("carries_sickness", Assumed),
-            trait_fact("flees_when_cornered", Assumed),
-            trait_fact("furred", Assumed),
-            part_fact("head", Assumed),
-            part_fact("leg", Assumed),
-            part_fact("tail", Assumed),
+            trait_fact("carries_sickness", Heard),
+            trait_fact("flees_when_cornered", Heard),
+            trait_fact("furred", Confirmed),
+            part_fact("head", Confirmed),
+            part_fact("leg", Confirmed),
+            part_fact("tail", Confirmed),
         ]),
     }
 }
@@ -100,7 +100,7 @@ pub fn snake() -> Percept {
             nearest: SubjectId::from("human"),
         }),
         facts: BTreeMap::from([
-            trait_fact("scaled", TrustMark::Assumed),
+            trait_fact("scaled", TrustMark::Heard),
             part_fact("head", TrustMark::Open),
         ]),
     }

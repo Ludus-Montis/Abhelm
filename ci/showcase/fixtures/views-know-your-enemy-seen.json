@@ -28,12 +28,12 @@
           "y": 3
         },
         "facts": {
-          "part:head": "assumed",
-          "part:leg": "assumed",
-          "part:tail": "assumed",
-          "part:torso": "assumed",
-          "trait:carries_sickness": "assumed",
-          "trait:flees_when_cornered": "assumed",
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:carries_sickness": "heard",
+          "trait:flees_when_cornered": "heard",
           "trait:furred": "visible"
         },
         "likeness": {
@@ -89,12 +89,12 @@
           "y": 3
         },
         "facts": {
-          "part:head": "assumed",
-          "part:leg": "assumed",
-          "part:tail": "assumed",
-          "part:torso": "assumed",
-          "trait:carries_sickness": "assumed",
-          "trait:flees_when_cornered": "assumed",
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:carries_sickness": "heard",
+          "trait:flees_when_cornered": "heard",
           "trait:furred": "visible"
         },
         "likeness": {
@@ -150,12 +150,12 @@
           "y": 3
         },
         "facts": {
-          "part:head": "assumed",
-          "part:leg": "assumed",
-          "part:tail": "assumed",
-          "part:torso": "assumed",
-          "trait:carries_sickness": "assumed",
-          "trait:flees_when_cornered": "assumed",
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:carries_sickness": "heard",
+          "trait:flees_when_cornered": "heard",
           "trait:furred": "visible"
         },
         "likeness": {
@@ -211,12 +211,12 @@
           "y": 3
         },
         "facts": {
-          "part:head": "assumed",
-          "part:leg": "assumed",
-          "part:tail": "assumed",
-          "part:torso": "assumed",
-          "trait:carries_sickness": "assumed",
-          "trait:flees_when_cornered": "assumed",
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:carries_sickness": "heard",
+          "trait:flees_when_cornered": "heard",
           "trait:furred": "visible"
         },
         "likeness": {

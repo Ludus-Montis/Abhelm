@@ -133,11 +133,7 @@ fn the_view_matches_the_target_view() {
     );
     assert_eq!(
         rat.facts.get(&Aspect::Trait("carries_sickness".into())),
-        Some(&TrustMark::Assumed)
-    );
-    assert!(
-        !marks(&rat).contains(&TrustMark::Confirmed),
-        "a rat's body is assumed"
+        Some(&TrustMark::Heard)
     );
 
     let snake = percept_of(&view, "reptile");
