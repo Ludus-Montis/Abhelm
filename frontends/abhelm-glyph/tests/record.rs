@@ -38,7 +38,7 @@ fn the_last_view_holds_the_rat_as_a_kind_that_differs_in_size() {
     assert_eq!(rat["tier"], "kind");
     assert_eq!(rat["subject"], "rat");
     assert_eq!(rat["likeness"]["differing"], serde_json::json!(["size"]));
-    assert_eq!(rat["facts"]["trait:carries_sickness"], "assumed");
+    assert_eq!(rat["facts"]["trait:carries_sickness"], "heard");
 }
 
 #[test]

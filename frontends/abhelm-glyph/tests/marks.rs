@@ -50,13 +50,13 @@ fn the_selected_rat_is_reversed_on_the_map_and_its_visible_trait_is_green() {
 fn the_inspect_title_is_the_legend_of_the_marks() {
     let screen = text(&rendered(None));
     assert!(
-        screen.contains("Inspect  confirmed  heard  assumed  visible  ? open"),
+        screen.contains("Inspect  confirmed  heard  visible  ? open"),
         "{screen}"
     );
 }
 
 #[test]
-fn confirmed_is_bright_and_assumed_is_italic() {
+fn confirmed_is_bright_and_heard_is_plain() {
     let wolf = rendered(Some(WOLF));
     let bright = row_after(&wolf, "traits")
         .into_iter()
@@ -64,9 +64,9 @@ fn confirmed_is_bright_and_assumed_is_italic() {
         .expect("a trait");
     assert_eq!(bright.fg, Color::White);
     let rat = rendered(Some(RAT));
-    let italic = row_after(&rat, "traits")
+    let plain = row_after(&rat, "traits")
         .into_iter()
         .find(|cell| cell.symbol() == "c")
         .expect("a trait");
-    assert!(italic.modifier.contains(Modifier::ITALIC));
+    assert!(plain.modifier.is_empty());
 }

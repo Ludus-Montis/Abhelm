@@ -290,3 +290,4 @@ Done when: the PR's capture shows all five behaviours as shown.
 ## Built
 - Step 2: `ci/showcase/behaviours.py` checks a scenario's `shows` against `views.json`; `know-your-enemy-seen` shows 0137's three behaviours.
 - Step 4: `abhelm-truth` (behind `showcase-truth`) writes `truth.json` beside each capture; the PR comment shows belief beside truth; `cargo xtask truth-feature` keeps the feature out of the frontends and the api.
+- Step 5: `manifest.merge` marks each capture `display` `shown` or `folded`; `milestones.json` seeds the four early captures.

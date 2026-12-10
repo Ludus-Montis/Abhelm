@@ -13,7 +13,7 @@ their names).
 Usage (add and close print the assets to delete, "<release> <name>" a line):
   manifest.py add <record.json> <capture.json> <event.json>
   manifest.py close <record.json> <event.json>
-  manifest.py merge <manifest.json> <record.json>...
+  manifest.py merge <manifest.json> <milestones.json> <record.json>...
 """
 import json
 import os
@@ -81,12 +81,49 @@ def close(record: dict, event: dict) -> tuple:
     return _kept(closed, KEPT_CLOSED)
 
 
-def merge(records: list) -> dict:
+def shown_names(capture: dict) -> set:
+    """The behaviours (`NNNN/id`) a capture shows: those whose result is `shown`."""
+    return {
+        name
+        for made in capture["scenarios"]
+        for name, result in (made.get("behaviours") or {}).items()
+        if result.get("status") == "shown"
+    }
+
+
+def _listed(commit: str, shas: list) -> bool:
+    return any(commit.startswith(sha) for sha in shas)
+
+
+def displays(captures: list, milestones: dict) -> dict:
+    """Each capture's display, `shown` or `folded`, by commit (Decision 0275-4). A capture is
+    shown when it first shows a behaviour, is the latest to show one, or is listed in
+    `add`; `remove` folds it regardless. Derived from the date and the commit only, so the
+    order the records are read in changes nothing."""
+    ordered = sorted(captures, key=lambda c: (c["date"], c["commit"]))
+    first, latest = {}, {}
+    for capture in ordered:
+        for name in shown_names(capture):
+            first.setdefault(name, capture["commit"])
+            latest[name] = capture["commit"]
+    marked = set(first.values()) | set(latest.values())
+    add, remove = milestones.get("add", []), milestones.get("remove", [])
+    return {
+        c["commit"]: "shown"
+        if not _listed(c["commit"], remove) and (c["commit"] in marked or _listed(c["commit"], add))
+        else "folded"
+        for c in ordered
+    }
+
+
+def merge(records: list, milestones=None) -> dict:
     captures = [
         {"pr": record["pr"], **{k: record[k] for k in CARRIED if k in record}, **capture}
         for record in records
         for capture in record["captures"]
     ]
+    shown = displays(captures, milestones or {})
+    captures = [dict(c, display=shown[c["commit"]]) for c in captures]
     captures.sort(key=lambda c: c["date"], reverse=True)
     return {"version": 1, "captures": captures}
 
@@ -117,8 +154,8 @@ def main(arguments: list) -> int:
         path, event_path = rest
         event = _read(event_path)
         record, removed = close(_record(path, event), event)
-    elif command == "merge" and rest:
-        _write(rest[0], merge([_read(p) for p in rest[1:]]))
+    elif command == "merge" and len(rest) > 2:
+        _write(rest[0], merge([_read(p) for p in rest[2:]], _read(rest[1])))
         return 0
     else:
         print(__doc__.strip(), file=sys.stderr)

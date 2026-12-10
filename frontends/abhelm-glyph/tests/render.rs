@@ -54,7 +54,7 @@ fn marked_entries(buffer: &Buffer, label: &str) -> Vec<(String, bool)> {
 }
 
 #[test]
-fn the_selected_rat_lists_its_facts_assumed_and_its_size_by_a_dog() {
+fn the_selected_rat_lists_its_held_facts_and_its_size_by_a_dog() {
     let buffer = rendered(Some(RAT));
     let screen = text(&buffer);
     assert!(screen.contains("about the size of a dog"), "{screen}");
@@ -63,14 +63,16 @@ fn the_selected_rat_lists_its_facts_assumed_and_its_size_by_a_dog() {
     let expected_traits = ["carries sickness", "flees when cornered", "furred"];
     assert_eq!(
         traits,
-        expected_traits.map(|name| (name.to_owned(), true)).to_vec(),
+        expected_traits
+            .map(|name| (name.to_owned(), false))
+            .to_vec(),
         "{screen}"
     );
     let parts = marked_entries(&buffer, "parts");
     assert_eq!(
         parts,
         ["head", "leg", "tail"]
-            .map(|key| (key.to_owned(), true))
+            .map(|key| (key.to_owned(), false))
             .to_vec(),
         "{screen}"
     );
