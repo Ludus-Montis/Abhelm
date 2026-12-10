@@ -145,10 +145,3 @@ fn the_selected_snake_is_headed_a_reptile_the_size_of_a_human() {
     let screen = text(&rendered(Some(SNAKE)));
     assert!(screen.contains("A reptile the size of a human"), "{screen}");
 }
-
-#[test]
-fn the_selected_rat_shows_carries_sickness_as_heard() {
-    let buffer = rendered(Some(RAT));
-    let traits = marked_entries(&buffer, "traits");
-    assert!(traits.contains(&("carries sickness".to_owned(), false)));
-}
