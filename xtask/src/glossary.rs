@@ -1,5 +1,5 @@
-//! `cargo xtask glossary [root]`: advisory (Decision 0009-1). Lists the public items of
-//! `abhelm-api` and `abhelm-perception` whose name words don't appear in the glossary's
+//! `cargo xtask glossary [root]`: advisory (Decision 0009-1). Lists the public items in the
+//! `src/` of `abhelm-api` and `abhelm-perception` whose name words don't appear in the glossary's
 //! "Term" or "In code" column. clippy's `disallowed-names` and `banned-names` match whole
 //! names, so a compound such as `CreatureManager` passes them; this catches its `Manager`.
 //! It reports and never fails: a word may be fine, and the reviewer decides.
@@ -12,8 +12,9 @@ use syn::{Item, Visibility};
 use crate::banned_names::collect_rust_files;
 
 const GLOSSARY: &str = "docs/reference/glossary.md";
-/// The crates whose public names are the project's vocabulary at the port.
-const CHECKED_CRATES: [&str; 2] = ["crates/abhelm-api", "crates/abhelm-perception"];
+/// Where the project's vocabulary at the port is named: the crates' sources. Tests and their
+/// fixtures are left out; their names describe a case, not the game.
+const CHECKED_SOURCES: [&str; 2] = ["crates/abhelm-api/src", "crates/abhelm-perception/src"];
 /// The glossary table columns that hold names: "Term" and "In code".
 const NAME_COLUMNS: [usize; 2] = [1, 3];
 
@@ -30,7 +31,7 @@ pub fn check(root: &Path) -> Result<Vec<UnknownWords>, String> {
         .map_err(|error| format!("{GLOSSARY}: {error}"))?;
     let known = vocabulary(&glossary);
     let mut files = Vec::new();
-    for directory in CHECKED_CRATES {
+    for directory in CHECKED_SOURCES {
         collect_rust_files(&root.join(directory), &mut files).map_err(|error| error.to_string())?;
     }
     files.sort();
