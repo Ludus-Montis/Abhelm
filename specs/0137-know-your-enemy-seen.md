@@ -418,7 +418,7 @@ Scenarios:
   frames are listed, then the N clock screens come first, in order, then each inspect screen
   repeated for its hold time, in percept order.
 - Given `inspect_screens` 3, when the stills are listed, then they are `first`, `key`,
-  `midpoint`, `last`, then `inspect01`, `inspect02`, `inspect03`, each cut at its inspect
+  `midpoint`, `last`, then `inspect00`, `inspect01`, `inspect02`, each cut at its inspect
   screen.
 - Given `inspect_screens` 0 or absent, then the clip and the stills are as before.
 
