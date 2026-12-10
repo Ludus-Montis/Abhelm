@@ -20,7 +20,7 @@ run the task and copy the index it prints.
 | [0002-12](0002-12-thresholds.md) | Kit thresholds are enforced on the sim crates only | superseded |
 | [0002-13](0002-13-port-from-breach.md) | Breach's agent tooling is ported at bootstrap | accepted |
 | [0002-14](0002-14-core-tech-in-design-round-1.md) | Core tech is decided in design round 1 | accepted |
-| [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | accepted |
+| [0002-15](0002-15-devlog.md) | A devlog skill plus a scheduled draft | superseded |
 | [0002-16](0002-16-ai-review-both.md) | AI review runs both in session and in CI | accepted |
 | [0002-17](0002-17-architecture-pattern-required.md) | Every step and PR names its architectural pattern | accepted |
 | [0002-18](0002-18-related-repos.md) | Related repositories are read-only references | accepted |
@@ -66,3 +66,6 @@ run the task and copy the index it prints.
 | [0137-3](0137-3-percepts-in-the-perceived-view.md) | The perceived view holds percepts named by percept ids, never entity ids | accepted |
 | [0137-4](0137-4-detail-map-tile-grid.md) | A detail map is a tile grid behind a space module; sight is a range | accepted |
 | [0137-5](0137-5-seeded-knowledge-and-trusts.md) | The scenario seeds the character's knowledge; the slice shows four trusts | accepted |
+| [0192-1](0192-1-devlog-entry-a-short-record.md) | A devlog entry is a short record of design thinking, lessons and visible progress | accepted |
+| [0192-2](0192-2-devlog-drafted-in-an-interview.md) | An entry is drafted in an interview with the owner | accepted |
+| [0192-3](0192-3-nightly-devlog-nudge.md) | A nightly nudge when material progress has landed, not a nightly draft | accepted |
