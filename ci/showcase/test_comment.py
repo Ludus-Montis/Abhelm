@@ -33,7 +33,7 @@ class Comment(unittest.TestCase):
         self.assertNotIn("-key.webp", rows[1])
         self.assertIn("[clip](https://x/lone-wolf.webm)", rows[1])
 
-    def test_a_row_shows_every_still_in_its_entrys_order(self):
+    def test_a_row_shows_every_still_in_the_entry_order(self):
         stills = ("first", "key", "midpoint", "last", "inspect00", "inspect01")
         row = [line for line in body({**CAPTURE, "scenarios": [made("seen", stills)]}, SITE)
                .splitlines() if line.startswith("| `")][0]
