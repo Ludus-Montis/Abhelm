@@ -32,7 +32,10 @@ status: draft | ready | building | built
 
 ## Behaviours
 <a fenced `json behaviours` block: a list of { "id", "shows", "check" } (Decision 0275-1);
-scenarios name them as "NNNN/id" in `shows`>
+scenarios name them as "NNNN/id" in `shows`. The capture checks each (`ci/showcase/behaviours.py`):
+at `moment`, a record `in` a collection of `views.json` whose fields match `where` must match
+`expect` as a subset (objects by subset, lists and scalars by equality). The result is
+`shown`, `not_shown`, or `unknown` for an id or spec not found>
 
 ## Steps
 

@@ -39,8 +39,7 @@ class Entry(unittest.TestCase):
     def test_each_inspect_screen_has_a_still_after_the_clock_moments(self):
         self.assertEqual(
             stills(capture(inspect_screens=3))[4:],
-            [("inspect00", "inspect00.ppm"), ("inspect01", "inspect01.ppm"),
-             ("inspect02", "inspect02.ppm")],
+            [("inspect00", "inspect00.ppm"), ("inspect01", "inspect01.ppm"), ("inspect02", "inspect02.ppm")],
         )
 
     def test_without_inspect_screens_the_clip_and_stills_are_the_clock_screens(self):
@@ -52,8 +51,7 @@ class Entry(unittest.TestCase):
         made = scenario_entry(capture(inspect_screens=2, key=None), BASE, "p")
         self.assertEqual(
             assets(made),
-            ["p.webm", "p-first.webp", "p-midpoint.webp", "p-last.webp",
-             "p-inspect00.webp", "p-inspect01.webp"],
+            ["p.webm", "p-first.webp", "p-midpoint.webp", "p-last.webp", "p-inspect00.webp", "p-inspect01.webp"],
         )
 
     def test_a_moment_without_a_screen_has_no_still(self):
@@ -72,6 +70,11 @@ class Entry(unittest.TestCase):
     def test_the_assets_are_the_clip_then_the_stills(self):
         made = scenario_entry(capture(key=None), BASE, "p")
         self.assertEqual(assets(made), ["p.webm", "p-first.webp", "p-midpoint.webp", "p-last.webp"])
+
+    def test_the_entry_lists_the_behaviours_results_when_there_are_any(self):
+        results = {"0137/likened": {"status": "shown"}}
+        self.assertEqual(scenario_entry(capture(), BASE, "p", results)["behaviours"], results)
+        self.assertNotIn("behaviours", scenario_entry(capture(), BASE, "p"))
 
 
 if __name__ == "__main__":

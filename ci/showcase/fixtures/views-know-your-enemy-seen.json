@@ -1,0 +1,246 @@
+{
+  "first": {
+    "character_at": {
+      "x": 7,
+      "y": 3
+    },
+    "percepts": [
+      {
+        "at": {
+          "x": 15,
+          "y": 1
+        },
+        "facts": {
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:fears_fire": "confirmed"
+        },
+        "likeness": null,
+        "size_comparison": "grey_wolf",
+        "subject": "grey_wolf",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 18,
+          "y": 3
+        },
+        "facts": {
+          "part:head": "assumed",
+          "part:leg": "assumed",
+          "part:tail": "assumed",
+          "part:torso": "assumed",
+          "trait:carries_sickness": "assumed",
+          "trait:flees_when_cornered": "assumed",
+          "trait:furred": "visible"
+        },
+        "likeness": {
+          "differing": [
+            "size"
+          ]
+        },
+        "size_comparison": "dog",
+        "subject": "rat",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
+      }
+    ]
+  },
+  "key": {
+    "character_at": {
+      "x": 7,
+      "y": 3
+    },
+    "percepts": [
+      {
+        "at": {
+          "x": 15,
+          "y": 1
+        },
+        "facts": {
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:fears_fire": "confirmed"
+        },
+        "likeness": null,
+        "size_comparison": "grey_wolf",
+        "subject": "grey_wolf",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 18,
+          "y": 3
+        },
+        "facts": {
+          "part:head": "assumed",
+          "part:leg": "assumed",
+          "part:tail": "assumed",
+          "part:torso": "assumed",
+          "trait:carries_sickness": "assumed",
+          "trait:flees_when_cornered": "assumed",
+          "trait:furred": "visible"
+        },
+        "likeness": {
+          "differing": [
+            "size"
+          ]
+        },
+        "size_comparison": "dog",
+        "subject": "rat",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
+      }
+    ]
+  },
+  "last": {
+    "character_at": {
+      "x": 7,
+      "y": 3
+    },
+    "percepts": [
+      {
+        "at": {
+          "x": 15,
+          "y": 1
+        },
+        "facts": {
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:fears_fire": "confirmed"
+        },
+        "likeness": null,
+        "size_comparison": "grey_wolf",
+        "subject": "grey_wolf",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 18,
+          "y": 3
+        },
+        "facts": {
+          "part:head": "assumed",
+          "part:leg": "assumed",
+          "part:tail": "assumed",
+          "part:torso": "assumed",
+          "trait:carries_sickness": "assumed",
+          "trait:flees_when_cornered": "assumed",
+          "trait:furred": "visible"
+        },
+        "likeness": {
+          "differing": [
+            "size"
+          ]
+        },
+        "size_comparison": "dog",
+        "subject": "rat",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
+      }
+    ]
+  },
+  "midpoint": {
+    "character_at": {
+      "x": 7,
+      "y": 3
+    },
+    "percepts": [
+      {
+        "at": {
+          "x": 15,
+          "y": 1
+        },
+        "facts": {
+          "part:head": "confirmed",
+          "part:leg": "confirmed",
+          "part:tail": "confirmed",
+          "part:torso": "confirmed",
+          "trait:fears_fire": "confirmed"
+        },
+        "likeness": null,
+        "size_comparison": "grey_wolf",
+        "subject": "grey_wolf",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 18,
+          "y": 3
+        },
+        "facts": {
+          "part:head": "assumed",
+          "part:leg": "assumed",
+          "part:tail": "assumed",
+          "part:torso": "assumed",
+          "trait:carries_sickness": "assumed",
+          "trait:flees_when_cornered": "assumed",
+          "trait:furred": "visible"
+        },
+        "likeness": {
+          "differing": [
+            "size"
+          ]
+        },
+        "size_comparison": "dog",
+        "subject": "rat",
+        "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
+      }
+    ]
+  }
+}

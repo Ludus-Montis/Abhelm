@@ -407,5 +407,10 @@
    }
   }
  ],
+ "shows": [
+  "0137/recognised",
+  "0137/likened",
+  "0137/categorised"
+ ],
  "last_tick": 1000
 }
