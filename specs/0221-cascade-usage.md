@@ -131,3 +131,4 @@ Done when: the cascade and implement-step skills and workflow "Build" (and "Bran
 commits, PRs") say the above.
 
 ## Built
+- Step 3: free stacking, merged bottom-up (cascade and implement-step skills, workflow "Build" and "Branches, commits, PRs").

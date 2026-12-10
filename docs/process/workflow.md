@@ -66,8 +66,8 @@ settles just enough across `docs/design/01`–`07` for that slice.
   and design rounds stay on Opus.
 - **Fully auto:** only when the owner says so (`/cascade auto`). The same coordinator, but
   it pulls from **every** ready step issue in Priority order. It keeps going on unblocked
-  work while PRs wait for review, and stacks on an unmerged PR only when exactly one need
-  is unmerged. It stops and notifies the owner when what remains needs a merge, a design
+  work while PRs wait for review, and stacks on an unmerged PR (at any depth) only when
+  exactly one need is unmerged. It stops and notifies the owner when what remains needs a merge, a design
   round or the owner's answer. It never runs a design round.
 
 ### 5. Review
@@ -100,6 +100,11 @@ then merges. **The merge is Gate 2.**
   capability → `feature/`; broken behaviour → `fix/`; tooling, process, docs → `chore/`.
   A cloud session's assigned `claude/…` branch is not one: branch from `main` and push
   that. `guard_git_branch.py` enforces this.
+- **Stacked branches** (Decision 0221-3) are updated only by merging the base in, never by
+  rebase or force-push, so the PRs above don't change or wake. One restack session per
+  stack merges each base up from the bottom. The owner merges a stack bottom-up, each into
+  `main`, never a PR into its base: `delete_branch_on_merge` then retargets the next PR to
+  `main` and its `Closes #N` fires.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/),
   and the type matches the diff (no `fix:` that adds an API). The changelog is generated
   from them.

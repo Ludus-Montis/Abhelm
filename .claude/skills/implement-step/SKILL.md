@@ -17,7 +17,9 @@ One step per session, one PR per step. **Never merge.**
 - Read the Decisions the step cites (`docs/decisions/INDEX.md`, then the files). Check open
   `question` issues whose **Raise when** matches this work.
 - Check **Needs**: every step it needs is merged, or exactly one is unmerged and you branch
-  from that one. Otherwise stop and say what it waits for.
+  from that one, at any stacking depth. With two or more unmerged needs, stop and say what
+  it waits for. A stacked branch is updated only by merging its base in: never rebase or
+  force-push it (Decision 0221-3).
 - If the spec is silent or ambiguous on something the step needs, ask the owner. Record the
   answer in the spec (or a Decision draft) in this PR.
 
