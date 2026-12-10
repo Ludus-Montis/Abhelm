@@ -13,8 +13,8 @@ plain HTML file with no script.
 
 **Showcase** (Decision 0075-2): each PR's captures appear under its milestone, a PR with no
 milestone under "Unfiled". The milestone with the newest capture comes first, "Unfiled"
-last, and a milestone's PRs read in PR order, so a slice's showcases tell its story in step
-order. Each capture shows its stills and links its clip. A filter is a page per area label,
+last; within a milestone the PR with the newest capture comes first, and a PR's captures
+read newest first. Each capture shows its stills and links its clip. A filter is a page per area label,
 type and state, so a filter shows only the PRs that carry it.
 
 ## Build and deploy
