@@ -26,6 +26,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Local pre-commit | `.pre-commit-config.yaml`: fmt, clippy, typos, taplo, ruff, hook tests, commit message, branch name (Decision 0009-5) | step 1 |
 | Agent stops green | Claude `Stop` hook: fmt and clippy on crates with changed `.rs` files | live (inactive until the workspace exists) |
 | Truth/belief split | `xtask arch-check`: crate dependency allow-list (frontends → `abhelm-api` only; a new crate needs an `ALLOW_LIST` entry in `xtask/src/arch_check.rs`) | live |
+| Truth sidecar kept out | `xtask truth-feature`: no frontend and not the api enable `showcase-truth` (`cargo tree -e features`; Decision 0275-3) | live |
 | No unordered iteration in sim | clippy `disallowed_types` (HashMap/HashSet) in sim crates | live |
 | Size | `clippy::too_many_lines` (40) + `xtask size-check` (300-line files), sim/perception/api crates | live |
 | Coverage | `cargo llvm-cov` ≥ 90% per crate and on changed lines, sim/perception/api crates (`xtask metrics`) | live |

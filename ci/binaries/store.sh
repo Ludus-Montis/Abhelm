@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The binary store (spec 0075 step 2, Decision 0075-1): assets on the long-lived
 # pre-release `binary-store`, one `<key>.zip` per store key (`store_key.sh`), holding the
-# release builds of abhelm-headless and abhelm-glyph.
+# release builds of abhelm-headless and abhelm-glyph, and of abhelm-truth (the truth
+# sidecar's command, spec 0275 step 4), built on its own so its `showcase-truth` feature never
+# unifies into the frontends' build (Decision 0275-3).
 #
 #   store.sh fetch <commit> <profile> <target> <dir>
 #
@@ -19,6 +21,7 @@ set -euo pipefail
 
 store=binary-store
 binaries=(abhelm-headless abhelm-glyph)
+truth=abhelm-truth
 
 usage() {
 	echo "usage: store.sh fetch <commit> <profile> <target> <dir>" >&2
@@ -133,9 +136,10 @@ case "$target" in *windows*) exe=.exe ;; esac
 packages=()
 for bin in "${binaries[@]}"; do packages+=(-p "$bin"); done
 export RUSTUP_TOOLCHAIN="$toolchain"
-(cd "$tree" && cargo build --release --locked "${packages[@]}") > "$work/build.log" 2>&1 \
-	|| { tail -n 30 "$work/build.log" >&2; exit 1; }
-for bin in "${binaries[@]}"; do
+(cd "$tree" && cargo build --release --locked "${packages[@]}" \
+	&& cargo build --release --locked -p abhelm-scenario --features showcase-truth --bin "$truth") \
+	> "$work/build.log" 2>&1 || { tail -n 30 "$work/build.log" >&2; exit 1; }
+for bin in "${binaries[@]}" "$truth"; do
 	cp "$tree/target/release/$bin$exe" "$staged/"
 done
 zip_dir "$staged" "$work/$zip_name"
