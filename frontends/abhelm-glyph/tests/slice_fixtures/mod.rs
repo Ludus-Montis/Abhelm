@@ -12,9 +12,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_api::{
-    Advance, Aspect, GroundId, IdentificationTier, Likeness, PartKindId, PerceivedElement,
-    PerceivedView, Percept, PerceptId, SizeComparison, StopReason, SubjectId, Tick, TileInSight,
-    TilePosition, TraitId, TrustMark,
+    Advance, Aspect, Description, GroundId, IdentificationTier, Likeness, PartKindId,
+    PerceivedElement, PerceivedView, Percept, PerceptId, SizeComparison, StopReason, SubjectId,
+    Tick, TileInSight, TilePosition, TraitId, TrustMark,
 };
 use abhelm_glyph::screen::render_at;
 use ratatui::buffer::Buffer;
@@ -55,6 +55,7 @@ pub fn wolf() -> Percept {
         subject: Some(SubjectId::from("grey_wolf")),
         likeness: None,
         size_comparison: None,
+        description: Description::default(),
         facts: BTreeMap::from([
             trait_fact("fears_fire", Confirmed),
             trait_fact("furred", Confirmed),
@@ -78,6 +79,7 @@ pub fn giant_rat() -> Percept {
         size_comparison: Some(SizeComparison {
             nearest: SubjectId::from("dog"),
         }),
+        description: Description::default(),
         facts: BTreeMap::from([
             trait_fact("carries_sickness", Heard),
             trait_fact("flees_when_cornered", Heard),
@@ -99,6 +101,7 @@ pub fn snake() -> Percept {
         size_comparison: Some(SizeComparison {
             nearest: SubjectId::from("human"),
         }),
+        description: Description::default(),
         facts: BTreeMap::from([
             trait_fact("scaled", TrustMark::Heard),
             part_fact("head", TrustMark::Open),
