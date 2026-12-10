@@ -210,7 +210,7 @@ Done when: `ci/showcase/test_manifest.py` is green.
 ### Step 6: The Showcase tab shows named stills and folds history
 **Raised by:** #271, #277.
 **Needs:** steps 3, 5
-**Touches:** `tools/site/showcase_tab.py`, `tools/site/test_showcase_tab.py`
+**Touches:** `tools/site/showcase_tab.py`, `tools/site/test_showcase.py`
 **Pattern:** *Template view*: one still-and-caption renderer shared with the PR comment
 (`comment.py`'s, moved to a module both import, or the tab's own if imports across folders
 are refused). Shown captures are listed; folded ones are in a `<details>` history under
@@ -223,7 +223,7 @@ Scenarios:
   with each named still, its caption and its result, and the folded one inside `<details>`.
 - Given a capture with inspect stills, then they appear on the tab (#271).
 
-Done when: `tools/site/test_showcase_tab.py` is green.
+Done when: `tools/site/test_showcase.py` is green.
 
 Note (from step 3): behaviours that select the same percept share one still; show every caption of a still, not only the first.
 
@@ -294,4 +294,4 @@ Done when: the PR's capture shows all five behaviours as shown.
 - Step 3: `entry.py` leaves out a clock still equal to the one before it, names a behaviour's inspect still after it and captions it; `capture.sh` captures only scenarios that `shows`; `core-tech-two-wolves` leaves the showcase.
 - Step 4: `abhelm-truth` (behind `showcase-truth`) writes `truth.json` beside each capture; the PR comment shows belief beside truth; `cargo xtask truth-feature` keeps the feature out of the frontends and the api.
 - Step 5: `manifest.merge` marks each capture `display` `shown` or `folded`; `milestones.json` seeds the four early captures.
-- Step 6: the Showcase tab draws every named still (clock moments, then inspect stills) with each caption and result, a shared still showing all its captions, and folds `folded` captures into a `<details>` history under their milestone. The tests are in `tools/site/test_showcase.py`; the step named `test_showcase.py`.
+- Step 6: the Showcase tab draws every named still (clock moments, then inspect stills) with each caption and result, a shared still showing all its captions, and folds `folded` captures into a `<details>` history under their milestone. The tests are in `tools/site/test_showcase.py`.
