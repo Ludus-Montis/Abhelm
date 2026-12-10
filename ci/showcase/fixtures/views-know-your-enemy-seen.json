@@ -24,19 +24,6 @@
       },
       {
         "at": {
-          "x": 16,
-          "y": 5
-        },
-        "facts": {
-          "trait:scaled": "visible"
-        },
-        "likeness": null,
-        "size_comparison": "human",
-        "subject": "reptile",
-        "tier": "category"
-      },
-      {
-        "at": {
           "x": 18,
           "y": 3
         },
@@ -57,6 +44,19 @@
         "size_comparison": "dog",
         "subject": "rat",
         "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
       }
     ]
   },
@@ -85,19 +85,6 @@
       },
       {
         "at": {
-          "x": 16,
-          "y": 5
-        },
-        "facts": {
-          "trait:scaled": "visible"
-        },
-        "likeness": null,
-        "size_comparison": "human",
-        "subject": "reptile",
-        "tier": "category"
-      },
-      {
-        "at": {
           "x": 18,
           "y": 3
         },
@@ -118,6 +105,19 @@
         "size_comparison": "dog",
         "subject": "rat",
         "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
       }
     ]
   },
@@ -146,19 +146,6 @@
       },
       {
         "at": {
-          "x": 16,
-          "y": 5
-        },
-        "facts": {
-          "trait:scaled": "visible"
-        },
-        "likeness": null,
-        "size_comparison": "human",
-        "subject": "reptile",
-        "tier": "category"
-      },
-      {
-        "at": {
           "x": 18,
           "y": 3
         },
@@ -179,6 +166,19 @@
         "size_comparison": "dog",
         "subject": "rat",
         "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
       }
     ]
   },
@@ -207,19 +207,6 @@
       },
       {
         "at": {
-          "x": 16,
-          "y": 5
-        },
-        "facts": {
-          "trait:scaled": "visible"
-        },
-        "likeness": null,
-        "size_comparison": "human",
-        "subject": "reptile",
-        "tier": "category"
-      },
-      {
-        "at": {
           "x": 18,
           "y": 3
         },
@@ -240,6 +227,19 @@
         "size_comparison": "dog",
         "subject": "rat",
         "tier": "kind"
+      },
+      {
+        "at": {
+          "x": 16,
+          "y": 5
+        },
+        "facts": {
+          "trait:scaled": "visible"
+        },
+        "likeness": null,
+        "size_comparison": "human",
+        "subject": "reptile",
+        "tier": "category"
       }
     ]
   }
