@@ -1,10 +1,10 @@
 tick 10 · stopped: needs a decision
 ┌ near-camp ─────────────────────────────┐┌ You see ───────────────────────────┐
 │" " . . . . . . . . . ♣ . . . . . . . . ││w  a grey wolf                      │
-│" " " . . . . . . . . . . . . w . . . . ││r  like a rat, about the size of a  │
-│" . . . . . . . . . . . . . . . . . . . ││   dog                              │
-│. . . . . . . @ . . . . . . . . . r . . ││R  a reptile, about the size of a   │
-│. . ^ . . . . . . . . . . . . . . . . . ││   human                            │
+│" " " . . . . . . . . . . . . w . . . . ││r  a rat the size of a dog          │
+│" . . . . . . . . . . . . . . . . . . . ││R  a reptile the size of a human    │
+│. . . . . . . @ . . . . . . . . . r . . ││                                    │
+│. . ^ . . . . . . . . . . . . . . . . . ││                                    │
 │. . . . . . . . . . . . . . . . R . . . ││                                    │
 │                                        ││                                    │
 │                                        ││                                    │

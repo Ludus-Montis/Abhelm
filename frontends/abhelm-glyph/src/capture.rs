@@ -215,8 +215,8 @@ mod tests {
     use std::collections::BTreeMap;
 
     use abhelm_api::{
-        Advance, Command, CommandScript, IdentificationTier, PerceivedView, Percept, PerceptId,
-        StopReason, Tick, Ticks, TilePosition,
+        Advance, Command, CommandScript, Description, IdentificationTier, PerceivedView, Percept,
+        PerceptId, StopReason, Tick, Ticks, TilePosition,
     };
 
     use super::{moments, screen_digest, screen_ticks, write_inspect_screens};
@@ -266,7 +266,7 @@ mod tests {
             tier: IdentificationTier::Unknown,
             subject: None,
             likeness: None,
-            size_comparison: None,
+            description: Description::default(),
             facts: BTreeMap::new(),
         }
     }

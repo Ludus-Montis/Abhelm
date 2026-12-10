@@ -118,7 +118,7 @@ Scenarios:
   descriptors.
 - Given the same scene built in the opposite order, then the descriptions are equal.
 
-Done when: `crates/abhelm-perception/tests/perceived_view.rs` is green.
+Done when: `crates/abhelm-perception/tests/description.rs` is green (the shared fixtures moved to `tests/fixtures/perceived_world.rs`, which keeps `perceived_view.rs` under the size limit).
 
 ### Step 3: The Inspect panel phrases the description
 **Needs:** step 2
@@ -133,8 +133,13 @@ differs in size" header (states the doubt but reads as a fact about rats).
 Scenarios:
 - Given the giant rat selected, then the header reads "A rat the size of a dog" and
   `carries_sickness` is styled heard.
-- Given the snake selected, then the header reads "A reptile the size of a man".
+- Given the snake selected, then the header reads "A reptile the size of a human" (the held kind's own name, not a special word for it).
 - Given a likeness percept, then the panel never shows `giant_rat`.
+
+Step 2 left the glyph fixtures (`tests/slice_fixtures/mod.rs`, `capture.rs`) with
+`Description::default()`: fill the giant rat's and the snake's with real descriptions
+(rat/dog, reptile/human) before asserting the header. Read only `description`, then remove
+`Percept.size_comparison`, which `description` makes redundant.
 
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green; the showcase scenario
 `know-your-enemy-seen` declares the `0297/carried-keeps-held`, `0297/described` and
@@ -143,3 +148,5 @@ Done when: `frontends/abhelm-glyph/tests/render.rs` is green; the showcase scena
 ## Built
 <!-- step, PR, date -->
 - Step 1: carried facts keep how they are held; `TrustMark::Assumed` removed (PR pending).
+- Step 2: a percept carries its description (identification, then descriptors in class order) (PR pending).
+- Step 3: the Inspect panel and the list phrase the description; `Percept.size_comparison` removed (PR pending).

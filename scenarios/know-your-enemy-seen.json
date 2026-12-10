@@ -412,7 +412,10 @@
   "0137/likened",
   "0137/categorised",
   "0275/seen-not-known",
-  "0275/category-evidence"
+  "0275/category-evidence",
+  "0297/carried-keeps-held",
+  "0297/described",
+  "0297/category-described"
  ],
  "last_tick": 1000
 }
