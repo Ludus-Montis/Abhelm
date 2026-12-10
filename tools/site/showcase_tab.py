@@ -1,7 +1,8 @@
 """The Showcase tab (spec 0003 step 8; Decision 0075-2), from the showcase manifest that
 `ci/showcase/manifest.py merge` builds: each PR's captures under its milestone, "Unfiled"
-without one. A milestone's PRs read in PR order, so a slice's showcases tell its story in
-step order; the milestone with the newest capture comes first, "Unfiled" last.
+without one. Newest first throughout: the milestone with the newest capture comes first
+("Unfiled" last), and within it the PR with the newest capture, then that PR's captures
+newest first.
 
 Filters are pages, one per value (`showcase/area/<area>/`, `type/<type>/`,
 `state/<state>/`), so the site stays static and needs no script.
@@ -26,20 +27,23 @@ def _values(capture: dict, facet: str) -> list:
 
 
 def milestone_groups(captures: list) -> list:
-    """[(milestone, captures in PR order, newest first within a PR)], newest milestone first
-    and "Unfiled" last."""
+    """[(milestone, captures newest PR first, newest first within a PR)], newest milestone
+    first and "Unfiled" last. A PR's place is its newest capture."""
     groups = {}
     for capture in captures:
         groups.setdefault(capture.get("milestone") or UNFILED, []).append(capture)
     newest = {name: max(c["date"] for c in group) for name, group in groups.items()}
     order = sorted(groups, key=lambda name: newest[name], reverse=True)
     order.sort(key=lambda name: name == UNFILED)
-    return [(name, _in_pr_order(groups[name])) for name in order]
+    return [(name, _newest_pr_first(groups[name])) for name in order]
 
 
-def _in_pr_order(captures: list) -> list:
+def _newest_pr_first(captures: list) -> list:
     newest_first = sorted(captures, key=lambda c: c["date"], reverse=True)
-    return sorted(newest_first, key=lambda c: c["pr"])
+    newest = {}
+    for capture in newest_first:
+        newest.setdefault(capture["pr"], capture["date"])
+    return sorted(newest_first, key=lambda c: (newest[c["pr"]], c["pr"]), reverse=True)
 
 
 def filter_pages(captures: list) -> dict:

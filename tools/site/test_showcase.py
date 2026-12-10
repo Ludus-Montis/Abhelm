@@ -68,12 +68,15 @@ class PublishedCapture(unittest.TestCase):
         self.assertEqual([name for name, _ in groups], ["Spec 0004: Core tech", "Unfiled"])
         self.assertEqual([c["pr"] for c in dict(groups)["Unfiled"]], [3])
 
-    def test_a_milestones_prs_read_in_pr_order(self):
+    def test_a_milestones_prs_read_newest_first(self):
         groups = milestone_groups([
-            capture(9, milestone="M", date="2026-12-09T12:00:00Z"),
             capture(5, milestone="M", date="2026-12-08T12:00:00Z"),
+            capture(9, milestone="M", date="2026-12-09T12:00:00Z"),
+            capture(5, milestone="M", date="2026-12-07T12:00:00Z"),
         ])
-        self.assertEqual([c["pr"] for c in dict(groups)["M"]], [5, 9])
+        self.assertEqual([c["pr"] for c in dict(groups)["M"]], [9, 5, 5])
+        self.assertEqual([c["date"][:10] for c in dict(groups)["M"]],
+                         ["2026-12-09", "2026-12-08", "2026-12-07"])
 
     def test_html_in_a_title_is_escaped(self):
         risky = capture(8)
