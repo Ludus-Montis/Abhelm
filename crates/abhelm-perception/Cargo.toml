@@ -12,6 +12,9 @@ abhelm-api.workspace = true
 abhelm-quantities.workspace = true
 abhelm-sim.workspace = true
 
+[dev-dependencies]
+proptest = "1"
+
 [lints.rust]
 unsafe_code = "forbid"
 
