@@ -100,7 +100,7 @@ last screen's text (not checkable).
 Scenarios:
 - Given `know-your-enemy-seen`, when it is captured, then `views.json` has a `last` entry
   whose percept at (18, 3) has tier `kind`, subject `rat`, `likeness.differing` `["size"]`
-  and `trait:carries_sickness` `assumed` (carried over by the likeness; spec 0137 asserts the same).
+  and `trait:carries_sickness` `heard` (carried over by the likeness, keeping how it is held; spec 0137 asserts the same; Decision 0297-1).
 - Given any capture, then no key the character doesn't hold (`giant_rat`, `giant_snake`)
   appears in `views.json`.
 - Given two runs of the same scenario, then `views.json` is byte-identical.
@@ -229,7 +229,7 @@ Done when: `tools/site/test_showcase_tab.py` is green.
 **Needs:** none
 **Touches:** `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/src/present/`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/tests/`, `crates/abhelm-scenario/tests/know_your_enemy_seen.rs`, `crates/abhelm-scenario/tests/snapshots/`
 **Pattern:** *Presentation model* (Decision 0275-5): a percept's facts are its matched
-subject's held and assumed aspects, plus each element perceived on it now that has no fact
+subject's held and carried-over aspects, plus each element perceived on it now that has no fact
 (`TrustMark::Visible`). An aspect neither held nor perceived is left out. `Open` stays in
 the api for what is seen but not understood (#282) and is produced by nothing yet.
 Alternatives: perceived elements as confirmed (blurs held and seen); a separate list of
@@ -256,7 +256,7 @@ expectations.
 **Needs:** step 7
 **Touches:** `frontends/abhelm-glyph/src/`, `frontends/abhelm-glyph/tests/render.rs`, `crates/abhelm-perception/src/present/`, `crates/abhelm-perception/tests/`
 **Pattern:** *Passive view* (spec 0137 step 9). Marks by colour and style: confirmed bold
-and bright, heard plain, assumed italic and dim, visible green, open `?`; a legend in the
+and bright, heard plain, visible green, open `?`; a legend in the
 Inspect panel's title. Creature glyphs have their own colour apart from ground. The
 selected percept's tile is shown in reverse video. Percepts are minted and listed in reading
 order (row, then column, then subject key). The map is scaled to fill its panel and list

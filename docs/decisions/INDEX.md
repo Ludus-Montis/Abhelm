@@ -79,3 +79,5 @@ run the task and copy the index it prints.
 | [0275-4](0275-4-milestone-captures.md) | Milestone captures show by default; the rest fold away | accepted |
 | [0275-5](0275-5-perceived-element-marks.md) | Seen-but-not-known elements show; `?` means seen but not understood | accepted |
 | [0278-1](0278-1-slice-review.md) | A finished slice is reviewed with the owner, then its findings are triaged | accepted |
+| [0297-1](0297-1-carried-facts-keep-how-held.md) | A fact keeps how it is held; the identification is shown apart | accepted |
+| [0297-2](0297-2-percept-description-is-data.md) | A percept carries a description as data; a frontend only phrases it | accepted |
