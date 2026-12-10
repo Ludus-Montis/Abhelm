@@ -1,6 +1,6 @@
 //! The inspect panel: the selected percept's elements, not prose (spec 0137 step 9). Each
 //! trait and part the character holds about what it takes the percept to be, its trust mark
-//! drawn as a style: confirmed bold and bright, heard plain, assumed italic and dim, visible
+//! drawn as a style: confirmed bold and bright, heard plain, visible
 //! green, open `?` (Decisions 0137-5, 0275-5). The panel's title is the legend.
 
 use abhelm_api::{Aspect, PerceivedElement, Percept, TrustMark};
@@ -25,7 +25,6 @@ fn legend() -> Line<'static> {
     let marks = [
         ("confirmed", TrustMark::Confirmed),
         ("heard", TrustMark::Heard),
-        ("assumed", TrustMark::Assumed),
         ("visible", TrustMark::Visible),
     ];
     let mut spans = vec![Span::raw(" Inspect  ")];
@@ -42,7 +41,6 @@ fn mark_style(mark: TrustMark) -> Style {
     match mark {
         TrustMark::Confirmed => Style::new().add_modifier(Modifier::BOLD).fg(Color::White),
         TrustMark::Heard | TrustMark::Open => Style::new(),
-        TrustMark::Assumed => Style::new().add_modifier(Modifier::ITALIC | Modifier::DIM),
         TrustMark::Visible => Style::new().fg(Color::Green),
     }
 }

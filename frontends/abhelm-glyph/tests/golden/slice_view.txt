@@ -11,7 +11,7 @@ tick 10 · stopped: needs a decision
 │                                        ││                                    │
 │                                        ││                                    │
 └────────────────────────────────────────┘└────────────────────────────────────┘
-┌ Inspect  confirmed  heard  assumed  visible  ? open ─────────────────────────┐
+┌ Inspect  confirmed  heard  visible  ? open ──────────────────────────────────┐
 │                                                                              │
 │                                                                              │
 │                                                                              │
