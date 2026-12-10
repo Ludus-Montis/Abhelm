@@ -7,13 +7,14 @@
 //! entity on one, with its tile, its size and only the traits and parts whose content lists
 //! sight among the senses that reveal them.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_quantities::Length;
 use abhelm_sim::body::{Body, PartId, PartKindId};
 use abhelm_sim::sim::Sim;
 use abhelm_sim::space::TilePosition;
-use abhelm_sim::traits::{Sense, TraitId, TraitRegistry};
+use abhelm_sim::traits::{Sense, TraitId, TraitRegistry, Traits};
 
 /// What the controlled character senses now.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -22,8 +23,8 @@ pub struct Sensed {
     pub from: Option<TilePosition>,
     /// The tiles in sight range, row-major.
     pub tiles: Vec<TilePosition>,
-    /// Each entity on those tiles but the character itself: tiles row-major. The order
-    /// only makes the result canonical; treat it as a set.
+    /// Each entity on those tiles but the character itself, ordered by what is sensed of
+    /// it (tile, then traits, parts and size), never by id or spawn order.
     pub things: Vec<SensedThing>,
 }
 
@@ -47,28 +48,40 @@ pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sen
     let Some(from) = sim.position(character) else {
         return Sensed::default();
     };
-    let things = sim
-        .within(from, sight_range)
-        .into_iter()
-        .filter(|entity| *entity != character)
-        .filter_map(|entity| {
-            let body = sim.body(entity).unwrap_or_default();
-            let traits = sim
-                .traits(entity)
-                .map(|held| seen_traits(held.expanded.keys(), registry))
-                .unwrap_or_default();
-            Some(SensedThing {
-                at: sim.position(entity)?,
-                size: body.size,
-                traits,
-                parts: seen_parts(body),
-            })
+    let tiles = sim.tiles_within(from, sight_range);
+    let mut things: Vec<SensedThing> = tiles
+        .iter()
+        .flat_map(|at| {
+            sim.within(*at, Length(0.0))
+                .into_iter()
+                .map(move |entity| (*at, entity))
         })
+        .filter(|(_, entity)| *entity != character)
+        .map(|(at, entity)| sensed_thing(at, sim.body(entity), sim.traits(entity), registry))
         .collect();
+    things.sort_by(by_content);
     Sensed {
         from: Some(from),
-        tiles: sim.tiles_within(from, sight_range),
+        tiles,
         things,
+    }
+}
+
+/// What sight reveals of a thing on `at` with `body` and `traits`, if it has them.
+fn sensed_thing(
+    at: TilePosition,
+    body: Option<Body>,
+    traits: Option<Traits>,
+    registry: &TraitRegistry,
+) -> SensedThing {
+    let body = body.unwrap_or_default();
+    SensedThing {
+        at,
+        size: body.size,
+        traits: traits
+            .map(|held| seen_traits(held.expanded.keys(), registry))
+            .unwrap_or_default(),
+        parts: seen_parts(body),
     }
 }
 
@@ -93,4 +106,18 @@ fn seen_parts(body: Body) -> BTreeMap<PartId, PartKindId> {
         .filter(|(_, part)| part.revealed_by.contains(&Sense::Sight))
         .map(|(id, part)| (id, part.kind))
         .collect()
+}
+
+/// The canonical order of sensed things: by what is sensed of them alone, so two worlds that
+/// differ only in spawn order sense the same list.
+fn by_content(left: &SensedThing, right: &SensedThing) -> Ordering {
+    let size = |thing: &SensedThing| thing.size.map(|size| size.0);
+    left.at
+        .cmp(&right.at)
+        .then_with(|| left.traits.cmp(&right.traits))
+        .then_with(|| left.parts.cmp(&right.parts))
+        .then_with(|| match (size(left), size(right)) {
+            (Some(left), Some(right)) => left.total_cmp(&right),
+            (left, right) => left.is_some().cmp(&right.is_some()),
+        })
 }
