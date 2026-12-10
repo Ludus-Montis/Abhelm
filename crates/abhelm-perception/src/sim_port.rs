@@ -76,6 +76,7 @@ impl SimPort {
         });
         present::view(
             self.sim.detail_map(),
+            sensed.from,
             &sensed.tiles,
             recognised,
             &mut self.percept_ids,

@@ -13,10 +13,11 @@ use crate::recognise::{IdentificationTier, PerceivedElement, Recognised, TrustMa
 use ids::Believed;
 pub use ids::PerceptIds;
 
-/// The view of `tiles` on `map` and of each thing recognised on its tile, its percepts named
+/// The view from `character_at` of `tiles` on `map` and of each thing recognised on its tile, its percepts named
 /// by `ids`. Bounded by the tiles in sight plus the perceived things.
 pub fn view(
     map: &DetailMap,
+    character_at: Option<TilePosition>,
     tiles: &[TilePosition],
     recognised: impl IntoIterator<Item = (TilePosition, Recognised)>,
     ids: &mut PerceptIds,
@@ -36,6 +37,7 @@ pub fn view(
         .map(|(at, recognised)| believed(at, recognised))
         .collect();
     port::PerceivedView {
+        character_at: character_at.map(position),
         tiles,
         percepts: ids.name(believed),
     }

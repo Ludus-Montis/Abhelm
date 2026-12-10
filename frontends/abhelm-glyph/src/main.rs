@@ -8,17 +8,13 @@
 //! [`abhelm_scenario`], which builds the sim behind the port (Decision 0026-1). The rest of
 //! the frontend (`capture`, `screen`, `raster`) sees only `abhelm-api` (`xtask arch-check`).
 
-mod capture;
-mod raster;
-mod screen;
-
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use abhelm_api::Tick;
 use abhelm_scenario::{Scenario, load_content, start};
 
-use crate::capture::{CaptureRequest, capture};
+use abhelm_glyph::capture::{CaptureRequest, capture};
 
 fn main() -> ExitCode {
     let arguments: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();

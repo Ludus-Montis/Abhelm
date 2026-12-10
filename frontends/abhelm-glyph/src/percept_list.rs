@@ -1,0 +1,84 @@
+//! The list of percepts beside the map: each one's glyph and what it is taken to be, in the
+//! view's order. The selected one's glyph is drawn reversed.
+
+use abhelm_api::{IdentificationTier, PerceivedView, Percept, PerceptId};
+use ratatui::Frame;
+use ratatui::layout::Rect;
+use ratatui::style::{Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, Paragraph};
+
+use crate::glyphs::{glyph, with_article};
+
+/// What `percept` is taken to be, in words: "a grey wolf", "like a rat, about the size of
+/// a dog", "a reptile, about the size of a human", "something".
+pub fn description(percept: &Percept) -> String {
+    let subject = percept.subject.as_ref().map(|subject| subject.0.as_str());
+    let (taken_as, exact) = match (percept.tier, subject, &percept.likeness) {
+        (IdentificationTier::Kind, Some(key), None) => (with_article(key), true),
+        (IdentificationTier::Kind, Some(key), Some(_)) => {
+            (format!("like {}", with_article(key)), false)
+        }
+        (IdentificationTier::Category, Some(key), _) => (with_article(key), false),
+        _ => ("something".to_owned(), false),
+    };
+    match &percept.size_comparison {
+        Some(size) if !exact => {
+            format!(
+                "{taken_as}, about the size of {}",
+                with_article(&size.nearest.0)
+            )
+        }
+        _ => taken_as,
+    }
+}
+
+/// Draws the list of `view`'s percepts into `area`, `selected` marked.
+pub fn draw(canvas: &mut Frame, area: Rect, view: &PerceivedView, selected: Option<PerceptId>) {
+    let block = Block::bordered().title(" You see ");
+    let width = usize::from(block.inner(area).width);
+    let lines: Vec<Line> = view
+        .percepts
+        .iter()
+        .flat_map(|percept| entry(percept, selected == Some(percept.id), width))
+        .collect();
+    canvas.render_widget(Paragraph::new(lines).block(block), area);
+}
+
+/// One percept's lines: its glyph, then its description wrapped to `width` under itself.
+fn entry(percept: &Percept, is_selected: bool, width: usize) -> Vec<Line<'static>> {
+    let glyph_style = if is_selected {
+        Style::new().add_modifier(Modifier::REVERSED)
+    } else {
+        Style::new().add_modifier(Modifier::BOLD)
+    };
+    let mut lines = Vec::new();
+    for (index, row) in wrap(&description(percept), width.saturating_sub(3))
+        .into_iter()
+        .enumerate()
+    {
+        let lead = if index == 0 {
+            Span::styled(glyph(percept.subject.as_ref()).to_string(), glyph_style)
+        } else {
+            Span::raw(" ")
+        };
+        lines.push(Line::from(vec![lead, Span::raw("  "), Span::raw(row)]));
+    }
+    lines
+}
+
+/// `text` broken at spaces into rows of at most `width` characters (a longer word stands
+/// alone on its row).
+fn wrap(text: &str, width: usize) -> Vec<String> {
+    let mut rows: Vec<String> = Vec::new();
+    for word in text.split(' ') {
+        match rows.last_mut() {
+            Some(row) if row.chars().count() + 1 + word.chars().count() <= width => {
+                row.push(' ');
+                row.push_str(word);
+            }
+            _ => rows.push(word.to_owned()),
+        }
+    }
+    rows
+}

@@ -1,6 +1,7 @@
 //! The glyph capture (spec 0003 step 7a): a scenario's command script played on the port,
 //! one screen drawn and rasterised every [`TICKS_PER_SCREEN`], and `capture.json` naming the
-//! moments the showcase cuts its stills at. It sees only the port (`abhelm-api`).
+//! moments the showcase cuts its stills at. After the last screen comes one inspect screen per
+//! percept, in list order (spec 0137 step 9). It sees only the port (`abhelm-api`).
 
 use std::fmt;
 use std::path::Path;
@@ -67,7 +68,7 @@ pub fn capture(
     let screens = screen_ticks(request.last_tick);
     let entries = &request.script.entries;
     let (mut next_entry, mut pending) = (0, Vec::new());
-    let mut last_text = String::new();
+    let (mut last_text, mut last_view) = (String::new(), None);
     // Bound: one advance per screen tick and per script entry, in tick order.
     for (index, &screen_tick) in screens.iter().enumerate() {
         while let Some(&(tick, command)) = entries.get(next_entry)
@@ -82,6 +83,7 @@ pub fn capture(
         let picture = out.join(format!("screen{index:08}.ppm"));
         std::fs::write(picture, raster::ppm(&buffer)).map_err(CaptureError::Io)?;
         last_text = screen::text(&buffer);
+        last_view = Some(advanced);
         while let Some(&(tick, command)) = entries.get(next_entry)
             && tick == screen_tick
         {
@@ -92,7 +94,28 @@ pub fn capture(
     if !pending.is_empty() {
         advance(port, &mut pending, request.last_tick)?;
     }
-    write_record(request, &screens, &last_text, out)
+    let inspected = match &last_view {
+        Some(last) => write_inspect_screens(request.scenario_name, last, out)?,
+        None => 0,
+    };
+    write_record(request, &screens, inspected, &last_text, out)
+}
+
+/// After the last screen, one `inspect<NN>.ppm` per percept of `last`, in list order, each
+/// with that percept selected. Returns how many were written.
+fn write_inspect_screens(
+    scenario_name: &str,
+    last: &Advance,
+    out: &Path,
+) -> Result<usize, CaptureError> {
+    let percepts = &last.perceived.percepts;
+    for (index, percept) in percepts.iter().enumerate() {
+        let buffer = screen::render_at(screen::SCREEN_SIZE, scenario_name, last, Some(percept.id))
+            .map_err(CaptureError::Io)?;
+        let picture = out.join(format!("inspect{index:02}.ppm"));
+        std::fs::write(picture, raster::ppm(&buffer)).map_err(CaptureError::Io)?;
+    }
+    Ok(percepts.len())
 }
 
 /// Advances to `tick`, giving the pending commands.
@@ -119,6 +142,7 @@ pub fn moments(screens: &[Tick], script: &CommandScript) -> serde_json::Value {
 fn write_record(
     request: &CaptureRequest,
     screens: &[Tick],
+    inspect_screens: usize,
     last_text: &str,
     out: &Path,
 ) -> Result<(), CaptureError> {
@@ -128,6 +152,7 @@ fn write_record(
         "last_tick": request.last_tick.0,
         "ticks_per_screen": TICKS_PER_SCREEN,
         "screens": screens.len(),
+        "inspect_screens": inspect_screens,
         "moments": moments(screens, request.script),
         "last_screen": last_text,
     });
@@ -141,9 +166,14 @@ fn write_record(
 
 #[cfg(test)]
 mod tests {
-    use abhelm_api::{Command, CommandScript, Tick, Ticks};
+    use std::collections::BTreeMap;
 
-    use super::{moments, screen_ticks};
+    use abhelm_api::{
+        Advance, Command, CommandScript, IdentificationTier, PerceivedView, Percept, PerceptId,
+        StopReason, Tick, Ticks, TilePosition,
+    };
+
+    use super::{moments, screen_ticks, write_inspect_screens};
 
     fn script_at(ticks: &[u64]) -> CommandScript {
         CommandScript {
@@ -170,5 +200,37 @@ mod tests {
         assert_eq!(moments(&screens, &script_at(&[0, 40]))["key"], 2);
         assert_eq!(moments(&screens, &script_at(&[66]))["key"], 2);
         assert_eq!(moments(&screens, &script_at(&[100]))["key"], 4);
+    }
+
+    fn unknown_at(id: u64, x: u32) -> Percept {
+        Percept {
+            id: PerceptId(id),
+            at: TilePosition { x, y: 0 },
+            tier: IdentificationTier::Unknown,
+            subject: None,
+            likeness: None,
+            size_comparison: None,
+            facts: BTreeMap::new(),
+        }
+    }
+
+    #[test]
+    fn a_replay_ends_with_one_inspect_screen_per_percept() {
+        let out = std::env::temp_dir().join("abhelm_glyph_inspect_screens");
+        let _ = std::fs::remove_dir_all(&out);
+        std::fs::create_dir_all(&out).ok();
+        let last = Advance {
+            reason: StopReason::TickReached,
+            tick: Tick(10),
+            perceived: PerceivedView {
+                percepts: vec![unknown_at(1, 1), unknown_at(2, 2)],
+                ..PerceivedView::default()
+            },
+        };
+        let written = write_inspect_screens("replay", &last, &out).ok();
+        assert_eq!(written, Some(2));
+        assert!(out.join("inspect00.ppm").is_file());
+        assert!(out.join("inspect01.ppm").is_file());
+        assert!(!out.join("inspect02.ppm").exists());
     }
 }
