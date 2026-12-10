@@ -3,6 +3,7 @@
 //! Built by spec 0004 (core tech). Sim code follows `docs/process/sim-rules.md`.
 
 pub mod action;
+pub mod body;
 pub mod event_log;
 pub mod mind;
 pub mod random;

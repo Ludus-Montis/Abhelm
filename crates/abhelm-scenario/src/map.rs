@@ -1,5 +1,5 @@
 //! A scenario's detail map and its actors' positions (spec 0137 step 4, Decision 0137-4):
-//! rows of ground keys and a tile size; each actor on a tile of it.
+//! rows of ground keys and a tile size; the character and each actor on a tile of it.
 
 use abhelm_content::{CheckedContent, GroundId};
 use abhelm_quantities::Length;
@@ -18,7 +18,7 @@ pub struct ScenarioMap {
     pub rows: Vec<Vec<GroundId>>,
 }
 
-/// An actor's tile as a scenario writes it: `x` west to east, `y` north to south, from 0.
+/// A tile as a scenario writes it: `x` west to east, `y` north to south, from 0.
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioPosition {
@@ -56,13 +56,18 @@ impl Scenario {
         DetailMap::from_rows(rows, Length(self.map.tile_size)).map_err(ScenarioError::DetailMap)
     }
 
-    /// Checks, before anything else reads the scenario, that its map is one and that every
-    /// actor stands on it.
+    /// Checks, before anything else reads the scenario, that its map is one and that the
+    /// character and every actor stand on it.
     ///
     /// # Errors
-    /// [`ScenarioError::DetailMap`], or [`ScenarioError::OffMap`] for the first actor off it.
+    /// [`ScenarioError::DetailMap`], [`ScenarioError::CharacterOffMap`], or
+    /// [`ScenarioError::OffMap`] for the first actor off it.
     pub(crate) fn check_map(&self) -> Result<(), ScenarioError> {
         let map = self.detail_map()?;
+        let character = self.character.position;
+        if map.ground(character.into()).is_none() {
+            return Err(ScenarioError::CharacterOffMap(character));
+        }
         for (actor, placed) in self.actors.iter().enumerate() {
             if map.ground(placed.position.into()).is_none() {
                 return Err(ScenarioError::OffMap {

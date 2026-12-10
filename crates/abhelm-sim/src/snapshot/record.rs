@@ -9,12 +9,14 @@ use abhelm_traits::{TraitId, TraitLevel};
 use serde::{Deserialize, Serialize};
 
 use crate::action::{Action, RepeatAction};
+use crate::body::Body;
 use crate::event_log::{LoggedEvent, WorldEvent};
 use crate::mind::Knowledge;
 use crate::space::TilePosition;
 use crate::traits::Traits;
 
 use super::SnapshotError;
+use super::body_record::{BodyRecord, body, body_record};
 use super::mind_record::{KnowledgeRecord, knowledge, knowledge_record};
 
 /// An entity id as a snapshot writes it ([`EntityId::to_bits`]).
@@ -112,6 +114,11 @@ pub(crate) fn component_registry() -> ComponentRegistry<serde_json::Value, serde
                 y: record.y,
             })
         },
+    );
+    registry.register::<Body>(
+        "body",
+        |owned| serde_json::to_value(body_record(owned)),
+        |value| serde_json::from_value::<BodyRecord>(value).map(body),
     );
     registry.register::<Knowledge>(
         "knowledge",

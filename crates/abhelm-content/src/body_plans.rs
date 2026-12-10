@@ -51,6 +51,19 @@ pub enum PartKind {
     Heart,
 }
 
+impl PartKind {
+    /// Its key, as content writes it and the sim holds it (`leg`, `heart`).
+    pub fn key(self) -> &'static str {
+        match self {
+            PartKind::Head => "head",
+            PartKind::Torso => "torso",
+            PartKind::Leg => "leg",
+            PartKind::Tail => "tail",
+            PartKind::Heart => "heart",
+        }
+    }
+}
+
 /// A part as authored. `kind` is required by serde and schema alike; `inside` and
 /// `revealed_by` may be left out, but not given as `null`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]

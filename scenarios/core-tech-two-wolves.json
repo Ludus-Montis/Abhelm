@@ -1,6 +1,7 @@
 {
   "seed": 7,
   "map": { "tile_size": 1.0, "rows": [["grass", "grass", "grass"]] },
+  "character": { "position": { "x": 1, "y": 0 } },
   "actors": [
     { "creature": "grey_wolf", "position": { "x": 0, "y": 0 } },
     { "creature": "fiendish_wolf", "position": { "x": 2, "y": 0 } }

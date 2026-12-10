@@ -8,6 +8,9 @@ use std::collections::BTreeMap;
 
 use abhelm_traits::TraitId;
 
+/// A held part fact names its kind as a body does.
+pub use crate::body::PartKindId;
+
 /// What a fact is about: a creature kind or a classification, by its content key. The sim
 /// doesn't depend on content, so a subject is its key; the scenario checks it against content.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -16,17 +19,6 @@ pub struct SubjectId(pub String);
 impl From<&str> for SubjectId {
     fn from(id: &str) -> Self {
         SubjectId(id.to_owned())
-    }
-}
-
-/// A body part kind by its content key (`leg`, `tail`): content's `PartKind`, as the sim
-/// holds it without depending on content.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct PartKindId(pub String);
-
-impl From<&str> for PartKindId {
-    fn from(id: &str) -> Self {
-        PartKindId(id.to_owned())
     }
 }
 
