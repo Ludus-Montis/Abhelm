@@ -38,6 +38,7 @@ status: draft | ready | building | built
 **Pattern:** <architectural pattern, why, alternatives considered>
 **Priority:** P0–P3 (reflected from the Project by priority-sync)
 **Commit type:** feat | fix | chore | …
+**Model:** opus (optional; only for a step that needs it. Steps run on Sonnet otherwise)
 
 Scenarios:
 - Given … When … Then …

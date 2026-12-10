@@ -51,7 +51,9 @@ settles just enough across `docs/design/01`–`07` for that slice.
 - **By command:** `/implement-step #N`. One step per session, one PR per step.
 - **Cascade:** `/cascade #spec`. A coordinator starts every ready step at once (its Needs
   met and its Touches not overlapping a running step's), with **no cap**. Each step
-  reports back, and the coordinator starts whatever has become ready.
+  reports back, and the coordinator starts whatever has become ready. The coordinator and
+  the step sessions run on Sonnet; a step whose spec says `**Model:** opus` runs on Opus,
+  and design rounds stay on Opus.
 - **Fully auto:** only when the owner says so (`/cascade auto`). The same coordinator, but
   it pulls from **every** ready step issue in Priority order. It keeps going on unblocked
   work while PRs wait for review, and stacks on an unmerged PR only when exactly one need
@@ -66,7 +68,9 @@ then merges. **The merge is Gate 2.**
 
 ### 6. Rework, routed by kind
 - A defect, or a small change the owner asks for: the session that opened the PR fixes it
-  on the same branch. It is woken by PR activity; it never polls.
+  on the same branch. It is woken by PR activity; it never polls. Once CI is green and
+  every finding has a reply, it unsubscribes and ends; later rework comes from a session
+  the owner starts on the PR. No session schedules fallback or backup check-ins.
 - Feel or design feedback ("this should behave differently") becomes a `question` or
   `design` issue for the next round. The PR merges as specified, or the owner closes it.
 
