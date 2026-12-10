@@ -1,5 +1,6 @@
 //! `cargo xtask glossary [root]`: advisory. Reports the name words of the public items in
-//! `abhelm-api` and `abhelm-perception` that the glossary doesn't hold (Decision 0009-1).
+//! the `src/` of `abhelm-api` and `abhelm-perception` that the glossary doesn't hold
+//! (Decision 0009-1). Tests and their fixtures are not checked.
 
 mod support;
 
@@ -40,6 +41,25 @@ fn known_words_report_nothing() {
         &root,
         "crates/abhelm-perception/src/lib.rs",
         "pub mod view { pub fn perceived_creatures() {} }\n",
+    );
+    let output = xtask("glossary", &root);
+    assert!(output.status.success(), "{output:?}");
+    assert!(report(&output).is_empty(), "{output:?}");
+}
+
+#[test]
+fn names_in_tests_are_not_checked() {
+    let root = fixture("glossary_tests");
+    write(&root, "docs/reference/glossary.md", GLOSSARY);
+    write(
+        &root,
+        "crates/abhelm-perception/tests/fixtures/shapes.rs",
+        "pub const FOUR_LEGS: u32 = 4;\npub fn snake() {}\n",
+    );
+    write(
+        &root,
+        "crates/abhelm-api/tests/view.rs",
+        "pub struct ViewFixture;\n",
     );
     let output = xtask("glossary", &root);
     assert!(output.status.success(), "{output:?}");
