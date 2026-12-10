@@ -10,8 +10,8 @@
 use std::path::{Path, PathBuf};
 
 use abhelm_api::{
-    Aspect, Command, IdentificationTier, PerceivedElement, PerceivedView, Percept, StopCondition,
-    SubjectId, Ticks, TrustMark,
+    Aspect, Command, Descriptor, IdentificationTier, PerceivedElement, PerceivedView, Percept,
+    SizeComparison, StopCondition, SubjectId, Ticks, TrustMark,
 };
 use abhelm_content::CheckedContent;
 use abhelm_scenario::{Scenario, run, start};
@@ -128,8 +128,10 @@ fn the_view_matches_the_target_view() {
     let likeness = rat.likeness.as_ref().expect("a likeness of a rat");
     assert_eq!(likeness.differing, [PerceivedElement::Size].into());
     assert_eq!(
-        rat.size_comparison.clone().map(|size| size.nearest),
-        Some(SubjectId::from("dog"))
+        rat.description.descriptors,
+        [Descriptor::SizeComparison(SizeComparison {
+            nearest: SubjectId::from("dog")
+        })]
     );
     assert_eq!(
         rat.facts.get(&Aspect::Trait("carries_sickness".into())),
@@ -140,8 +142,10 @@ fn the_view_matches_the_target_view() {
     assert_eq!(snake.tier, IdentificationTier::Category);
     assert_eq!(snake.likeness, None);
     assert_eq!(
-        snake.size_comparison.clone().map(|size| size.nearest),
-        Some(SubjectId::from("human"))
+        snake.description.descriptors,
+        [Descriptor::SizeComparison(SizeComparison {
+            nearest: SubjectId::from("human")
+        })]
     );
     assert_eq!(
         snake.facts,

@@ -266,7 +266,6 @@ mod tests {
             tier: IdentificationTier::Unknown,
             subject: None,
             likeness: None,
-            size_comparison: None,
             description: Description::default(),
             facts: BTreeMap::new(),
         }

@@ -410,7 +410,10 @@
  "shows": [
   "0137/recognised",
   "0137/likened",
-  "0137/categorised"
+  "0137/categorised",
+  "0297/carried-keeps-held",
+  "0297/described",
+  "0297/category-described"
  ],
  "last_tick": 1000
 }

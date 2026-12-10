@@ -105,7 +105,7 @@ what `know-your-enemy-seen` shows, as checks over its recorded perceived view.
     "check": {
       "moment": "last",
       "select": { "in": "percepts", "where": { "at": { "x": 18, "y": 3 } } },
-      "expect": { "tier": "kind", "subject": "rat", "likeness": { "differing": ["size"] }, "size_comparison": "dog", "facts": { "trait:carries_sickness": "heard" } }
+      "expect": { "tier": "kind", "subject": "rat", "likeness": { "differing": ["size"] }, "description": { "descriptors": [{ "size_comparison": "dog" }] }, "facts": { "trait:carries_sickness": "heard" } }
     }
   },
   {
@@ -114,7 +114,7 @@ what `know-your-enemy-seen` shows, as checks over its recorded perceived view.
     "check": {
       "moment": "last",
       "select": { "in": "percepts", "where": { "at": { "x": 16, "y": 5 } } },
-      "expect": { "tier": "category", "subject": "reptile", "size_comparison": "human" }
+      "expect": { "tier": "category", "subject": "reptile", "description": { "descriptors": [{ "size_comparison": "human" }] } }
     }
   }
 ]
