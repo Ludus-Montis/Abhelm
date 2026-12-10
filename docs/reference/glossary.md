@@ -111,9 +111,10 @@ Columns:
 | Size comparison | A perceived size shown as the nearest held kind's typical size ("about the size of a dog") | `SizeComparison` (proposed) | belief | size class | 0137-2 |
 | Trust mark | How a fact shows on screen: confirmed, heard, assumed (derived, never stored) or open (`?`) | `TrustMark::{Confirmed, Heard, Assumed, Open}` (proposed) | belief | confidence | 0137-5 |
 | Held fact | A fact the character holds about a subject (recognition, a trait, a part), with its evidence; seeded by a scenario for now | `HeldFact`; the `Knowledge` component in `abhelm_sim::mind`; a scenario's `knowledge` (`ScenarioFact`) | truth (of the mind) | memory, lore | 0137-5 |
+| Sensed | Stage 1 of perception: the tiles in sight range and each thing on them as the senses reveal it (its tile, size, and the traits and parts a sense reveals), never an entity id; perception-internal, never crosses the port | `Sensed`, `SensedThing` in `abhelm_perception::sense` | belief | observation, scan, detection | 0137-4 |
 | Sense | A way a character perceives; an open set, sight first | `Sense::Sight` in `abhelm-traits` | both | channel | 01, 0137-4 |
 | Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` on `RawTrait`/`CheckedTrait` and `RawPart`/`CheckedPart` | truth | visible flag | 0137-4 |
-| Sight range | How far the controlled character sees; a `Length` | `sight_range` (proposed) | truth | view distance, radius | 0137-4 |
+| Sight range | How far the controlled character sees; a `Length` | `sight_range`, the argument of `abhelm_perception::sense::by_sight` | truth | view distance, radius | 0137-4 |
 
 ## Body and physical model
 
