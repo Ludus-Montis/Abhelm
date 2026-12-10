@@ -136,7 +136,8 @@ A run is a pure function of the record. It never waits, and ends when it has act
    owner, and start nothing new until they answer.
 4. Otherwise, work out Ready again and start every ready step. Never start a step twice.
    If a cascade PR is conflicting after its base merged or changed, start **one restack
-   session** for that stack (unless one is already running): it merges each base into the
+   session** for that stack (unless one is already running; list it under Running as
+   `restack <stack> — <session link>`, so later runs see it): it merges each base into the
    branch above it, bottom-up, and never rebases or force-pushes.
 5. **Stop** when the stop point is reached, or nothing is ready and everything left waits
    on merges, design or the owner. Set State, delete the coordinator task (`delete_trigger`)
