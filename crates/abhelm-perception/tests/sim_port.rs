@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use abhelm_api::{AdvanceError, Command, CommandScript, Port, StopCondition, StopReason};
-use abhelm_perception::sim_port::SimPort;
+use abhelm_perception::sim_port::{Perception, SimPort};
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_sim::action::Action;
 use abhelm_sim::sim::Sim;
@@ -24,7 +24,7 @@ fn sim_port(seed: u64) -> SimPort {
         &TraitRegistry::default(),
     )
     .unwrap();
-    SimPort::new(sim)
+    SimPort::new(sim, Perception::default())
 }
 
 #[test]
@@ -105,7 +105,7 @@ fn refusals_map_to_port_errors() {
 fn no_controlled_character_reaches_the_port_as_its_own_reason() {
     let mut sim = Sim::new(42);
     sim.despawn(sim.controlled()).unwrap();
-    let mut port = SimPort::new(sim);
+    let mut port = SimPort::new(sim, Perception::default());
 
     let advance = port
         .advance(Vec::new(), StopCondition::NeedsDecision)

@@ -11,6 +11,7 @@
 mod body_copy;
 mod knowledge;
 mod map;
+mod perception;
 mod run_record;
 mod scenario;
 mod spawning;

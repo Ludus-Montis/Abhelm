@@ -56,6 +56,9 @@ pub struct ScenarioActor {
 pub struct ScenarioCharacter {
     /// The tile it starts on.
     pub position: ScenarioPosition,
+    /// How far it sees, in metres (spec 0137 step 8); 0, its own tile only, if left out.
+    #[serde(default)]
+    pub sight_range: f64,
 }
 
 /// One command of a scenario's script and the tick it is given at.

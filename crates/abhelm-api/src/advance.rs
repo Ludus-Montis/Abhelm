@@ -4,6 +4,8 @@ use std::fmt;
 
 use abhelm_quantities::{Tick, Ticks};
 
+use crate::PerceivedView;
+
 /// When [`Port::advance`](crate::Port::advance) returns. Clock modes (step, continuous) are
 /// expressed as stop conditions by the frontend.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -29,14 +31,8 @@ pub enum StopReason {
     NoControlledCharacter,
 }
 
-/// What the controlled character perceived during an advance. Empty until perception is
-/// built; it will only ever hold belief, never truth.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-#[non_exhaustive]
-pub struct PerceivedView {}
-
 /// What one advance did: why it stopped, when, and what was perceived.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Advance {
     /// Why it stopped.
     pub reason: StopReason,

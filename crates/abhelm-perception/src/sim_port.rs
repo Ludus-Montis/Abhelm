@@ -1,26 +1,85 @@
 //! The adapter from the port to the sim (Decision 0039-1): [`SimPort`] implements
 //! [`abhelm_api::Port`] by mapping port commands to sim commands and the sim's result to
-//! what the controlled character perceives.
+//! what the controlled character perceives. When an advance returns, perception runs its
+//! stages (sense → recognise → present) once, never per tick.
 
 use abhelm_api as port;
+use abhelm_quantities::Length;
 use abhelm_sim::action::Action;
 use abhelm_sim::sim::{self, Sim};
+use abhelm_sim::traits::TraitRegistry;
+
+use crate::present::{self, PerceptIds};
+use crate::recognise::{self, Subjects};
+use crate::sense;
+
+/// What perception needs beyond the sim: the launcher builds it from content and the
+/// scenario.
+#[derive(Debug, Clone, Default)]
+pub struct Perception {
+    /// Which senses reveal each trait.
+    pub registry: TraitRegistry,
+    /// Every subject a character could hold, as content describes it.
+    pub subjects: Subjects,
+    /// How far the controlled character sees.
+    pub sight_range: Length,
+}
 
 /// A [`Sim`] behind the port. Whoever starts a frontend builds one and hands it over as a
 /// `dyn Port`; the frontend never names the sim.
 pub struct SimPort {
     sim: Sim,
+    perception: Perception,
+    /// Belief-side: which percept id names what (Decision 0137-3).
+    percept_ids: PerceptIds,
 }
 
 impl SimPort {
-    /// Puts `sim` behind the port.
-    pub fn new(sim: Sim) -> Self {
-        Self { sim }
+    /// Puts `sim` behind the port, perceived through `perception`.
+    pub fn new(sim: Sim, perception: Perception) -> Self {
+        Self {
+            sim,
+            perception,
+            percept_ids: PerceptIds::default(),
+        }
     }
 
     /// The sim behind the port (truth): for perception and tests, never for a frontend.
     pub fn sim(&self) -> &Sim {
         &self.sim
+    }
+
+    /// The sim behind the port, to change truth between advances: for launchers and tests,
+    /// never for a frontend (a frontend holds a `dyn Port`).
+    pub fn sim_mut(&mut self) -> &mut Sim {
+        &mut self.sim
+    }
+
+    /// What the controlled character perceives now: sensed, recognised against what it
+    /// holds, and presented with its percepts named.
+    fn perceived_view(&mut self) -> port::PerceivedView {
+        let Perception {
+            registry,
+            subjects,
+            sight_range,
+        } = &self.perception;
+        let sensed = sense::by_sight(&self.sim, registry, *sight_range);
+        // No controlled character holds nothing; the advance already says so as
+        // `StopReason::NoControlledCharacter`.
+        let knowledge = self
+            .sim
+            .knowledge(self.sim.controlled())
+            .unwrap_or_default();
+        let recognised = sensed.things.iter().map(|thing| {
+            let recognised = recognise::recognise(thing, &knowledge, subjects, registry);
+            (thing.at, recognised)
+        });
+        present::view(
+            self.sim.detail_map(),
+            &sensed.tiles,
+            recognised,
+            &mut self.percept_ids,
+        )
     }
 }
 
@@ -31,10 +90,15 @@ impl port::Port for SimPort {
         until: port::StopCondition,
     ) -> Result<port::Advance, port::AdvanceError> {
         let commands = commands.into_iter().map(to_sim_command).collect();
-        self.sim
+        let advance = self
+            .sim
             .advance(commands, to_sim_stop_condition(until))
-            .map(perceive)
-            .map_err(to_port_error)
+            .map_err(to_port_error)?;
+        Ok(port::Advance {
+            reason: to_port_stop_reason(advance.reason),
+            tick: advance.tick,
+            perceived: self.perceived_view(),
+        })
     }
 }
 
@@ -52,19 +116,12 @@ fn to_sim_stop_condition(until: port::StopCondition) -> sim::StopCondition {
     }
 }
 
-/// What the controlled character perceived of an advance. Nothing yet beyond why and when
-/// it stopped.
-fn perceive(advance: sim::Advance) -> port::Advance {
-    let reason = match advance.reason {
+fn to_port_stop_reason(reason: sim::StopReason) -> port::StopReason {
+    match reason {
         sim::StopReason::NeedsDecision => port::StopReason::NeedsDecision,
         sim::StopReason::TicksElapsed => port::StopReason::TicksElapsed,
         sim::StopReason::TickReached => port::StopReason::TickReached,
         sim::StopReason::NoControlledCharacter => port::StopReason::NoControlledCharacter,
-    };
-    port::Advance {
-        reason,
-        tick: advance.tick,
-        perceived: port::PerceivedView::default(),
     }
 }
 
