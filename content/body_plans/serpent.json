@@ -1,0 +1,12 @@
+{
+  "body_plans": {
+    "serpent": {
+      "parts": {
+        "head": { "kind": "head" },
+        "torso": { "kind": "torso" },
+        "tail": { "kind": "tail" },
+        "heart": { "kind": "heart", "inside": "torso" }
+      }
+    }
+  }
+}

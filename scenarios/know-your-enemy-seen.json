@@ -1,0 +1,411 @@
+{
+ "seed": 137,
+ "map": {
+  "tile_size": 1.0,
+  "rows": [
+   [
+    "brush",
+    "brush",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "tree",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "brush",
+    "brush",
+    "brush",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "brush",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "camp",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ]
+  ]
+ },
+ "character": {
+  "position": {
+   "x": 7,
+   "y": 3
+  },
+  "sight_range": 15.0
+ },
+ "actors": [
+  {
+   "creature": "grey_wolf",
+   "position": {
+    "x": 15,
+    "y": 1
+   }
+  },
+  {
+   "creature": "giant_rat",
+   "position": {
+    "x": 18,
+    "y": 3
+   }
+  },
+  {
+   "creature": "giant_snake",
+   "position": {
+    "x": 16,
+    "y": 5
+   }
+  }
+ ],
+ "knowledge": [
+  {
+   "subject": "grey_wolf",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "grey_wolf",
+   "about": {
+    "trait": "fears_fire"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "grey_wolf",
+   "about": {
+    "part": "head"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "grey_wolf",
+   "about": {
+    "part": "torso"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "grey_wolf",
+   "about": {
+    "part": "leg"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "grey_wolf",
+   "about": {
+    "part": "tail"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "rat",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "rat",
+   "about": {
+    "part": "head"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "rat",
+   "about": {
+    "part": "torso"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "rat",
+   "about": {
+    "part": "leg"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "rat",
+   "about": {
+    "part": "tail"
+   },
+   "evidence": "seen"
+  },
+  {
+   "subject": "rat",
+   "about": {
+    "trait": "carries_sickness"
+   },
+   "evidence": "heard"
+  },
+  {
+   "subject": "rat",
+   "about": {
+    "trait": "flees_when_cornered"
+   },
+   "evidence": "heard"
+  },
+  {
+   "subject": "dog",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "human",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "reptile",
+   "about": "recognition",
+   "evidence": "heard"
+  }
+ ],
+ "script": [
+  {
+   "tick": 0,
+   "command": {
+    "wait": 1.0
+   }
+  }
+ ],
+ "last_tick": 1000
+}
