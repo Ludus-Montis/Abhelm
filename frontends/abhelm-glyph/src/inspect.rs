@@ -1,7 +1,7 @@
 //! The inspect panel: the selected percept's elements, not prose (spec 0137 step 9). Each
 //! trait and part the character holds about what it takes the percept to be, its trust mark
-//! drawn as a style: confirmed bold and bright, heard plain, visible
-//! green, open `?` (Decisions 0137-5, 0275-5). The panel's title is the legend.
+//! drawn as a style: confirmed bold and bright, heard plain, visible green,
+//! open `?` (Decisions 0137-5, 0275-5). The panel's title is the legend.
 
 use abhelm_api::{Aspect, PerceivedElement, Percept, TrustMark};
 use ratatui::Frame;

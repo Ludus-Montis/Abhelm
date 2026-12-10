@@ -1,6 +1,7 @@
 //! Trust marks on a matched subject's facts (Decision 0137-5): each aspect the subject has
-//! shows as the character holds it, carried over by a likeness or category (Decision 0297-1), or visible when perceived now
-//! with no fact held (Decision 0275-5). An aspect neither held nor perceived is left out.
+//! shows as the character holds it, carried over by a likeness or category (Decision
+//! 0297-1), or visible when perceived now with no fact held (Decision 0275-5). An aspect
+//! neither held nor perceived is left out.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -10,7 +11,8 @@ use super::elements::Visible;
 use super::{Subject, Subjects, TrustMark};
 
 /// Each trait and part kind of `subject`, and each one perceived, with its mark. A held fact
-/// shows with its own evidence on an exact match, a likeness and a category alike. An aspect held nothing about shows visible when perceived, else not at all.
+/// shows with its own evidence on an exact match, a likeness and a category alike. An aspect
+/// held nothing about shows visible when perceived, else not at all.
 pub(super) fn marks(
     subject: &SubjectId,
     subjects: &Subjects,
