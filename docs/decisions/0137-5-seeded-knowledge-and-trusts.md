@@ -1,7 +1,5 @@
 # Decision 0137-5: The scenario seeds the character's knowledge; the slice shows four trusts
 
-> Superseded in part (point 3's open mark) by Decision 0275-5 on 2026-12-10.
-
 - **Status:** accepted
 - **Date:** 2026-12-09
 - **Issue:** #137
