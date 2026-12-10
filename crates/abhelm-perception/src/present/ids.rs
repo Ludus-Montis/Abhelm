@@ -75,3 +75,40 @@ fn percept(id: PerceptId, believed: Believed) -> Percept {
         facts: believed.facts,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn at(subject: &str, x: u32, y: u32) -> Believed {
+        Believed {
+            at: TilePosition { x, y },
+            subject: Some(SubjectId::from(subject)),
+            tier: IdentificationTier::Kind,
+            likeness: None,
+            size_comparison: None,
+            facts: BTreeMap::new(),
+        }
+    }
+
+    /// A wolf, a rat and a snake on three rows, the column order opposite to the row order.
+    fn three_rows() -> Vec<Believed> {
+        vec![at("grey_wolf", 6, 0), at("rat", 2, 1), at("reptile", 4, 2)]
+    }
+
+    #[test]
+    fn percepts_are_minted_and_listed_in_reading_order() {
+        let forward = PerceptIds::default().name(three_rows());
+        let mut reversed = three_rows();
+        reversed.reverse();
+        let reversed = PerceptIds::default().name(reversed);
+
+        let placed: Vec<(u32, u64)> = forward.iter().map(|p| (p.at.y, p.id.0)).collect();
+        assert_eq!(
+            placed,
+            vec![(0, 0), (1, 1), (2, 2)],
+            "row first, ids in that order"
+        );
+        assert_eq!(forward, reversed);
+    }
+}

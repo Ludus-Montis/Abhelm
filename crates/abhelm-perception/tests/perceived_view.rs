@@ -141,16 +141,8 @@ fn creatures() -> Vec<(BTreeMap<TraitId, TraitLevel>, Body, TilePosition)> {
 /// A row of grass 13 tiles long, the character on its west end holding `knowledge()`, and
 /// `creatures` spawned in that order, behind the port.
 fn world(creatures: Vec<(BTreeMap<TraitId, TraitLevel>, Body, TilePosition)>) -> SimPort {
-    world_of_rows(1, creatures)
-}
-
-/// As [`world`], on `rows` rows of grass.
-fn world_of_rows(
-    rows: usize,
-    creatures: Vec<(BTreeMap<TraitId, TraitLevel>, Body, TilePosition)>,
-) -> SimPort {
     let row = vec![GroundId::from("grass"); 13];
-    let map = DetailMap::from_rows(vec![row; rows], Length(1.0)).expect("a map");
+    let map = DetailMap::from_rows(vec![row], Length(1.0)).expect("a map");
     let mut sim = Sim::on_map(7, map);
     sim.place(sim.controlled(), CHARACTER_AT)
         .expect("on the map");
@@ -286,29 +278,4 @@ fn the_view_holds_the_tile_the_character_is_on() {
             y: CHARACTER_AT.y
         })
     );
-}
-
-/// The wolf, rat and snake on three rows, the column order opposite to the row order.
-fn on_three_rows() -> Vec<(BTreeMap<TraitId, TraitLevel>, Body, TilePosition)> {
-    let [wolf, rat, snake] = <[_; 3]>::try_from(creatures()).expect("three creatures");
-    let at = |x, y| TilePosition { x, y };
-    vec![
-        (wolf.0, wolf.1, at(6, 0)),
-        (rat.0, rat.1, at(2, 1)),
-        (snake.0, snake.1, at(4, 2)),
-    ]
-}
-
-#[test]
-fn percepts_are_minted_and_listed_in_reading_order() {
-    let mut forward = world_of_rows(3, on_three_rows());
-    let mut reversed = world_of_rows(3, on_three_rows().into_iter().rev().collect());
-
-    let view = look(&mut forward);
-
-    let rows: Vec<u32> = view.percepts.iter().map(|percept| percept.at.y).collect();
-    assert_eq!(rows, vec![0, 1, 2], "row first, not column");
-    let ids: Vec<u64> = view.percepts.iter().map(|percept| percept.id.0).collect();
-    assert_eq!(ids, vec![0, 1, 2], "minted in reading order");
-    assert_eq!(view, look(&mut reversed));
 }
