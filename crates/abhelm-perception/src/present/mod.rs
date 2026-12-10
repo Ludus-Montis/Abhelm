@@ -102,6 +102,7 @@ fn trust(mark: TrustMark) -> port::TrustMark {
         TrustMark::Confirmed => port::TrustMark::Confirmed,
         TrustMark::Heard => port::TrustMark::Heard,
         TrustMark::Assumed => port::TrustMark::Assumed,
+        TrustMark::Visible => port::TrustMark::Visible,
         TrustMark::Open => port::TrustMark::Open,
     }
 }

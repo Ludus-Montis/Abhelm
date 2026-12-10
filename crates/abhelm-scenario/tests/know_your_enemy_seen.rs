@@ -109,7 +109,8 @@ fn the_wolf_reads_as_its_kind_with_its_held_trait_confirmed() {
     );
     assert_eq!(
         wolf.facts.get(&Aspect::Part("heart".into())),
-        Some(&TrustMark::Open)
+        None,
+        "an unheld, unperceived aspect is not shown"
     );
     assert_eq!(
         wolf.facts.get(&Aspect::Trait("fears_fire".into())),
@@ -147,8 +148,16 @@ fn the_view_matches_the_target_view() {
         Some(SubjectId::from("human"))
     );
     assert_eq!(
-        marks(&snake),
-        vec![TrustMark::Open],
-        "nothing confirmed or heard"
+        snake.facts,
+        [(Aspect::Trait("scaled".into()), TrustMark::Visible)].into(),
+        "scaled is seen, nothing else is shown"
+    );
+    assert_eq!(
+        rat.facts.get(&Aspect::Trait("furred".into())),
+        Some(&TrustMark::Visible)
+    );
+    assert!(
+        !marks(&rat).contains(&TrustMark::Open) && !marks(&snake).contains(&TrustMark::Open),
+        "nothing is open until #282"
     );
 }

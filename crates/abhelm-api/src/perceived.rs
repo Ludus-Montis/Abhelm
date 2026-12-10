@@ -112,7 +112,10 @@ pub enum TrustMark {
     Heard,
     /// Carried over by a likeness or a classification.
     Assumed,
-    /// The subject has it, and the character holds nothing about it (`?`).
+    /// Perceived on the percept now, with no fact held about it (Decision 0275-5); part of
+    /// the view, never stored.
+    Visible,
+    /// Seen but not understood well enough to describe (`?`); nothing produces it yet (#282).
     Open,
 }
 

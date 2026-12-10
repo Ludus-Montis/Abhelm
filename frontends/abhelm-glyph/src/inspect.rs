@@ -61,7 +61,8 @@ fn marked(percept: &Percept, key_of: impl Fn(&Aspect) -> Option<&String>) -> Vec
             let key = key_of(aspect)?;
             Some(match mark {
                 TrustMark::Confirmed => (words(key), Style::new().add_modifier(Modifier::BOLD)),
-                TrustMark::Heard => (words(key), Style::new()),
+                // Visible is styled apart in step 8 (Decision 0275-5); plain until then.
+                TrustMark::Heard | TrustMark::Visible => (words(key), Style::new()),
                 TrustMark::Assumed => (words(key), Style::new().add_modifier(Modifier::DIM)),
                 TrustMark::Open => ("?".to_owned(), Style::new()),
             })
