@@ -20,7 +20,9 @@ use ratatui::buffer::Buffer;
 use ratatui::style::Modifier;
 
 const SIZE: (u16, u16) = (80, 24);
+const WOLF: PerceptId = PerceptId(1);
 const RAT: PerceptId = PerceptId(2);
+const SNAKE: PerceptId = PerceptId(3);
 
 fn tile(x: u32, y: u32) -> TilePosition {
     TilePosition { x, y }
@@ -47,7 +49,7 @@ fn part_fact(key: &str, mark: TrustMark) -> (Aspect, TrustMark) {
 fn wolf() -> Percept {
     use TrustMark::Confirmed;
     Percept {
-        id: PerceptId(1),
+        id: WOLF,
         at: tile(15, 1),
         tier: IdentificationTier::Kind,
         subject: Some(SubjectId::from("grey_wolf")),
@@ -89,7 +91,7 @@ fn giant_rat() -> Percept {
 
 fn snake() -> Percept {
     Percept {
-        id: PerceptId(3),
+        id: SNAKE,
         at: tile(16, 5),
         tier: IdentificationTier::Category,
         subject: Some(SubjectId::from("reptile")),
@@ -97,7 +99,10 @@ fn snake() -> Percept {
         size_comparison: Some(SizeComparison {
             nearest: SubjectId::from("human"),
         }),
-        facts: BTreeMap::from([trait_fact("scaled", TrustMark::Assumed)]),
+        facts: BTreeMap::from([
+            trait_fact("scaled", TrustMark::Assumed),
+            part_fact("head", TrustMark::Open),
+        ]),
     }
 }
 
@@ -211,4 +216,21 @@ fn an_unknown_subject_key_has_the_glyph_question_mark() {
     assert_eq!(glyph(Some(&SubjectId::from("barn_owl"))), '?');
     assert_eq!(glyph(None), '?');
     assert_eq!(glyph(Some(&SubjectId::from("rat"))), 'r');
+}
+
+#[test]
+fn confirmed_facts_are_bold_and_open_facts_are_a_question_mark() {
+    let wolf = rendered(Some(WOLF));
+    let bold = row_after(&wolf, "traits")
+        .into_iter()
+        .filter(|cell| cell.symbol().trim().len() == 1 && cell.symbol() != "│")
+        .all(|cell| cell.modifier.contains(Modifier::BOLD));
+    assert!(bold, "{}", text(&wolf));
+    let snake = rendered(Some(SNAKE));
+    assert_eq!(
+        marked_entries(&snake, "parts"),
+        vec![("?".to_owned(), false)],
+        "{}",
+        text(&snake)
+    );
 }
