@@ -140,17 +140,15 @@ class Filters(unittest.TestCase):
             self.assertIn(f'href="/Abhelm/showcase/{link}"', page)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class NamedStills(unittest.TestCase):
     def page(self, *captures):
         return built(list(captures))[os.path.join("showcase", "index.html")]
 
     def test_shown_capture_lists_each_named_still_with_its_caption_and_result(self):
         page = self.page(with_behaviours(capture(7)))
-        for text in ("recognised", "A wolf is recognised", "The pup is likened to a wolf",
+        self.assertIn("<figcaption>recognised", page)
+        self.assertIn('class="result shown">shown</span> A wolf is recognised', page)
+        for text in ("A wolf is recognised", "The pup is likened to a wolf",
                      "pr-know-recognised.webp"):
             self.assertIn(text, page)
         self.assertIn("not shown", page)
@@ -169,3 +167,8 @@ class NamedStills(unittest.TestCase):
         self.assertLess(page.index("#7"), details)
         self.assertGreater(page.index("#8"), details)
         self.assertLess(page.index("#8"), page.index("</details>"))
+
+
+if __name__ == "__main__":
+    unittest.main()
+

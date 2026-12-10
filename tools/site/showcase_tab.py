@@ -119,17 +119,19 @@ def scenario_capture(made: dict) -> str:
     )
 
 
+def _capture_block(c: dict) -> str:
+    return (
+        f'<div class="capture"><p class="when">{escape(c["date"][:10])} · '
+        f'<code>{escape(c["commit"][:7])}</code> · <a href="{escape(c["run"])}">run</a></p>'
+        f'{"".join(scenario_capture(made) for made in c["scenarios"])}</div>'
+    )
+
+
 def _pull(captures: list) -> str:
     first = captures[0]
     tags = " ".join(escape(tag) for tag in [first.get("type"), first.get("state"),
                                             *(first.get("areas") or [])] if tag)
-    def one(c):
-        return (
-        f'<div class="capture"><p class="when">{escape(c["date"][:10])} · '
-        f'<code>{escape(c["commit"][:7])}</code> · <a href="{escape(c["run"])}">run</a></p>'
-        f'{"".join(scenario_capture(made) for made in c["scenarios"])}</div>')
-
-    shown = "".join(one(c) for c in captures)
+    shown = "".join(_capture_block(c) for c in captures)
     return (
         f'<section class="pull"><h3><a href="{escape(first["url"])}">#{first["pr"]}</a> '
         f'{escape(first["title"])}</h3><p class="tags">{tags}</p>{shown}</section>'
