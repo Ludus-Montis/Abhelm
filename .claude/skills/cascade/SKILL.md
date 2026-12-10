@@ -36,7 +36,7 @@ comments. The body:
 **Mode:** spec NNNN | auto
 **Coordinator task:** <trigger id>
 **Last run:** <ISO time of the last run's start>
-**Standing rules (owner's only):** stop at <step / when only merges remain>; stacking allowed on one unmerged need; splits allowed
+**Standing rules (owner's only):** stop at <step / when only merges remain>; splits allowed
 **Ready:** <step — base>
 **Running:** <step — session link — check id>
 **Done:** <step — PR link — outcome>
@@ -63,8 +63,9 @@ refused; that is fine.
 
 ## Working out Ready
 A step is ready when:
-- every step in its **Needs** has an open PR or is merged, with at most one unmerged (its
-  base is then that PR's branch; otherwise `main`), **and**
+- every step in its **Needs** has an open PR or is merged, at any stacking depth, with at
+  most one unmerged (its base is then that PR's branch; otherwise `main`). With two or more
+  unmerged needs it is not ready (Decision 0221-3), **and**
 - its **Touches** don't overlap a running step's (one path equal to or under the other).
   `README.md`, `docs/index.md` and the spec file don't count.
 - In auto mode, also: it doesn't need a design round, and no open question blocks it.
@@ -92,7 +93,8 @@ For **every** ready step (no cap):
      #<step issue> (cascade #C)`, or `... /implement-step spec NNNN step <id> (cascade #C)`
      when the step has no issue. `create_session` refuses a prompt that opens with `/`.
      A stacked step adds: `This step is stacked on the unmerged PR #<n> (branch <base>):
-     branch from it and target it as the PR base.`
+     branch from it and target it as the PR base. Never rebase or force-push; update the
+     branch only by merging its base in.`
 3. Comment `Started step <id>: <session link>` on the record and move the step to Running.
 
 Schedule no fallback or backup check (`send_later`); the one-shot usage-limit resume below is not one, it is the only scheduled wake besides step reports: step sessions fire the coordinator
@@ -133,10 +135,15 @@ A run is a pure function of the record. It never waits, and ends when it has act
 3. **Blocked** → set State to `paused`, list it under "Waiting on the owner", notify the
    owner, and start nothing new until they answer.
 4. Otherwise, work out Ready again and start every ready step. Never start a step twice.
+   If a cascade PR is conflicting after its base merged or changed, start **one restack
+   session** for that stack (unless one is already running; list it under Running as
+   `restack <stack> — <session link>`, so later runs see it): it merges each base into the
+   branch above it, bottom-up, and never rebases or force-pushes.
 5. **Stop** when the stop point is reached, or nothing is ready and everything left waits
    on merges, design or the owner. Set State, delete the coordinator task (`delete_trigger`)
    when the cascade is done or stopped, then give the owner every PR in order (from Done)
-   and what is waiting on them. In auto mode, use a push notification if one is available.
+   and what is waiting on them. List each stack in merge order, bottom first, with "merge
+   into `main` in this order; don't merge a PR into its base". In auto mode, use a push notification if one is available.
 6. A side request made to a run (anything beyond these steps) is declined: say so and name
    a new session for it.
 
