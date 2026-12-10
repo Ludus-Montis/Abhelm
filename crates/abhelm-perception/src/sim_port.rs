@@ -64,6 +64,8 @@ impl SimPort {
             sight_range,
         } = &self.perception;
         let sensed = sense::by_sight(&self.sim, registry, *sight_range);
+        // No controlled character holds nothing; the advance already says so as
+        // `StopReason::NoControlledCharacter`.
         let knowledge = self
             .sim
             .knowledge(self.sim.controlled())

@@ -349,6 +349,11 @@ Scenarios:
 
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 
+Note from step 8: a percept keeps its id only while everything believed about it is
+unchanged, so a selection drops when a belief about the selected thing changes (a fact
+learned, a move). Percept ids are not in the snapshot: after a load they are minted
+afresh, so a frontend holds no id across a load.
+
 ### Step 10: Showcase: three creatures, three kinds of knowing
 **Needs:** steps 8, 9; spec 0003 step 7
 **Touches:** `scenarios/know-your-enemy-seen.json`, `content/creatures/`, `content/traits/`, `tests/know_your_enemy_seen.rs`
