@@ -56,10 +56,10 @@ A step-review row whose suggested fix is "None needed" starts closed (as `Kept`)
 reply can reopen it. Replies to an id no review has (a step review posted as prose, or a
 rubric-judge block that couldn't be read) are folded the same way: a closing reply files
 nothing, `Later` is an open finding quoting its Response (a doubt for `D<n>`, else a nit),
-and anything else is an unreadable finding. A finding whose
-latest reply is unreadable comes back as an unreadable nit with the same id, whatever its
-type was: an unreadable item is always filed as a nit (`findings.unreadable`). Threads and
-unreadable findings are always open.
+and anything else is an unreadable finding. A finding whose latest reply is unreadable
+comes back as an unreadable nit with the same id, whatever its type was: an unreadable
+item is always filed as a nit (`findings.unreadable`). Threads and unreadable findings are
+always open.
 
 ## What `plan_follow_ups` files
 
