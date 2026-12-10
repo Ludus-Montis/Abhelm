@@ -112,6 +112,8 @@ pub fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, Scena
         sim.place(spawned, actor.position)
             .map_err(ScenarioError::Place)?;
         if let Some(body) = actor.body {
+            // Refused only for an entity the world doesn't hold, as a placement is: the same
+            // error, though `spawned` was just added, so it can't occur.
             sim.give_body(spawned, body)
                 .map_err(|_| ScenarioError::Place(PlaceError::NoSuchEntity(spawned)))?;
         }

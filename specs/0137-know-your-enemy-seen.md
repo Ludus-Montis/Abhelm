@@ -207,7 +207,7 @@ Done when: `crates/abhelm-sim/tests/knowledge_seed.rs` is green.
 put there, and the character's tile (the owner, on #150). The owner chose to split it: 6a
 puts them in the sim, 6b senses from them.
 **Needs:** steps 2, 4
-**Touches:** `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-scenario/src/`, `docs/reference/scenario-format.md`
+**Touches:** `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-scenario/src/`, `crates/abhelm-content/src/body_plans.rs`, `docs/reference/scenario-format.md`
 **Pattern:** *Prototype* (copy on spawn, Decision 0078-3) into a *component as state*
 (Decision 0004-1). The scenario copies a creature's body plan and size into a `Body`
 component of its entity; from then on the creature owns it and nothing points back at the
@@ -232,6 +232,8 @@ Done when: `crates/abhelm-scenario/tests/body_copied.rs` is green.
 ### Step 6b: Sensing by sight in range
 **Split at build:** the second half of step 6 (see 6a). It senses from the controlled
 character's tile and reads each entity's `Body` (parts, `revealed_by`, size).
+A part's `inside` chain may loop (content doesn't check it), so any walk up it bounds
+itself.
 **Needs:** step 6a
 **Touches:** `crates/abhelm-perception/src/sense/`
 **Pattern:** *Pipes and filters*, stage 1 of perception (sense → recognise → present). A

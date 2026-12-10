@@ -23,7 +23,7 @@ pub struct PartRecord {
     pub revealed_by: Vec<SenseRecord>,
 }
 
-/// A [`Sense`].
+/// A [`Sense`]. A new sense is a new tag here: a format change, so bump `SAVE_VERSION`.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum SenseRecord {
