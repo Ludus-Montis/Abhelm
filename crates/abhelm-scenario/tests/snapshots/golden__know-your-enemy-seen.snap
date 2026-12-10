@@ -1,0 +1,717 @@
+---
+source: crates/abhelm-scenario/tests/golden.rs
+expression: record.snapshot
+---
+{
+  "save_version": 5,
+  "seed": 137,
+  "tick": 1000,
+  "controlled": 4294967296,
+  "awaiting_decision": true,
+  "detail_map": {
+    "tile_size": 1.0,
+    "rows": [
+      [
+        "brush",
+        "brush",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "tree",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "brush",
+        "brush",
+        "brush",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "brush",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "camp",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ]
+    ]
+  },
+  "entities": [
+    4294967296,
+    4294967297,
+    4294967298,
+    4294967299
+  ],
+  "components": {
+    "body": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "parts": {
+            "front_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "front_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "head": {
+              "inside": null,
+              "kind": "head",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "heart": {
+              "inside": "torso",
+              "kind": "heart",
+              "revealed_by": []
+            },
+            "hind_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "hind_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "tail": {
+              "inside": null,
+              "kind": "tail",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "torso": {
+              "inside": null,
+              "kind": "torso",
+              "revealed_by": [
+                "sight"
+              ]
+            }
+          },
+          "size": 1.1
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "parts": {
+            "front_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "front_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "head": {
+              "inside": null,
+              "kind": "head",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "heart": {
+              "inside": "torso",
+              "kind": "heart",
+              "revealed_by": []
+            },
+            "hind_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "hind_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "tail": {
+              "inside": null,
+              "kind": "tail",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "torso": {
+              "inside": null,
+              "kind": "torso",
+              "revealed_by": [
+                "sight"
+              ]
+            }
+          },
+          "size": 0.7
+        }
+      },
+      {
+        "entity": 4294967299,
+        "value": {
+          "parts": {
+            "head": {
+              "inside": null,
+              "kind": "head",
+              "revealed_by": []
+            },
+            "heart": {
+              "inside": "torso",
+              "kind": "heart",
+              "revealed_by": []
+            },
+            "tail": {
+              "inside": null,
+              "kind": "tail",
+              "revealed_by": []
+            },
+            "torso": {
+              "inside": null,
+              "kind": "torso",
+              "revealed_by": []
+            }
+          },
+          "size": 1.8
+        }
+      }
+    ],
+    "knowledge": [
+      {
+        "entity": 4294967296,
+        "value": [
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "dog"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "grey_wolf"
+          },
+          {
+            "aspect": {
+              "trait": "fears_fire"
+            },
+            "evidence": "seen",
+            "subject": "grey_wolf"
+          },
+          {
+            "aspect": {
+              "part": "head"
+            },
+            "evidence": "seen",
+            "subject": "grey_wolf"
+          },
+          {
+            "aspect": {
+              "part": "leg"
+            },
+            "evidence": "seen",
+            "subject": "grey_wolf"
+          },
+          {
+            "aspect": {
+              "part": "tail"
+            },
+            "evidence": "seen",
+            "subject": "grey_wolf"
+          },
+          {
+            "aspect": {
+              "part": "torso"
+            },
+            "evidence": "seen",
+            "subject": "grey_wolf"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "human"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "rat"
+          },
+          {
+            "aspect": {
+              "trait": "carries_sickness"
+            },
+            "evidence": "heard",
+            "subject": "rat"
+          },
+          {
+            "aspect": {
+              "trait": "flees_when_cornered"
+            },
+            "evidence": "heard",
+            "subject": "rat"
+          },
+          {
+            "aspect": {
+              "part": "head"
+            },
+            "evidence": "seen",
+            "subject": "rat"
+          },
+          {
+            "aspect": {
+              "part": "leg"
+            },
+            "evidence": "seen",
+            "subject": "rat"
+          },
+          {
+            "aspect": {
+              "part": "tail"
+            },
+            "evidence": "seen",
+            "subject": "rat"
+          },
+          {
+            "aspect": {
+              "part": "torso"
+            },
+            "evidence": "seen",
+            "subject": "rat"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "heard",
+            "subject": "reptile"
+          }
+        ]
+      }
+    ],
+    "repeat_action": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "wait": {
+            "ticks": 1000
+          }
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "wait": {
+            "ticks": 700
+          }
+        }
+      },
+      {
+        "entity": 4294967299,
+        "value": {
+          "wait": {
+            "ticks": 1000
+          }
+        }
+      }
+    ],
+    "tile_position": [
+      {
+        "entity": 4294967296,
+        "value": {
+          "x": 7,
+          "y": 3
+        }
+      },
+      {
+        "entity": 4294967297,
+        "value": {
+          "x": 15,
+          "y": 1
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "x": 18,
+          "y": 3
+        }
+      },
+      {
+        "entity": 4294967299,
+        "value": {
+          "x": 16,
+          "y": 5
+        }
+      }
+    ],
+    "traits": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "expanded": {},
+          "listed": {}
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "expanded": {
+            "carries_sickness": 1,
+            "furred": 1
+          },
+          "listed": {
+            "carries_sickness": 1,
+            "furred": 1
+          }
+        }
+      },
+      {
+        "entity": 4294967299,
+        "value": {
+          "expanded": {
+            "scaled": 1
+          },
+          "listed": {
+            "scaled": 1
+          }
+        }
+      }
+    ]
+  },
+  "scheduler_queue": [
+    {
+      "tick": 1400,
+      "actors": [
+        4294967298
+      ]
+    },
+    {
+      "tick": 2000,
+      "actors": [
+        4294967297,
+        4294967299
+      ]
+    }
+  ],
+  "event_log": [
+    {
+      "tick": 0,
+      "event": {
+        "spawned": {
+          "entity": 4294967297,
+          "traits": {}
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "event": {
+        "spawned": {
+          "entity": 4294967298,
+          "traits": {
+            "carries_sickness": 1,
+            "furred": 1
+          }
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "event": {
+        "spawned": {
+          "entity": 4294967299,
+          "traits": {
+            "scaled": 1
+          }
+        }
+      }
+    },
+    {
+      "tick": 700,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967298
+        }
+      }
+    },
+    {
+      "tick": 1000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967297
+        }
+      }
+    },
+    {
+      "tick": 1000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967299
+        }
+      }
+    },
+    {
+      "tick": 1000,
+      "event": {
+        "action_resolved": {
+          "actor": 4294967296
+        }
+      }
+    }
+  ]
+}

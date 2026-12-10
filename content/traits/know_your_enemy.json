@@ -1,0 +1,17 @@
+{
+  "traits": {
+    "furred": {
+      "description": "Covered in fur.",
+      "revealed_by": ["sight"]
+    },
+    "fears_fire": {
+      "description": "Shies from flame."
+    },
+    "carries_sickness": {
+      "description": "Spreads sickness."
+    },
+    "flees_when_cornered": {
+      "description": "Runs when it has nowhere else to go."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "creatures": {
+    "rat": {
+      "description": "A rat.",
+      "wind_up": 0.2,
+      "recovery": 0.3,
+      "body_plan": "quadruped",
+      "size": 0.25,
+      "traits": { "furred": 1, "carries_sickness": 1, "flees_when_cornered": 1 }
+    },
+    "giant_rat": {
+      "description": "A rat grown to the size of a dog: bold, it does not flee.",
+      "wind_up": 0.3,
+      "recovery": 0.4,
+      "body_plan": "quadruped",
+      "size": 0.7,
+      "traits": { "furred": 1, "carries_sickness": 1 }
+    },
+    "giant_snake": {
+      "description": "A snake as long as a man is tall.",
+      "wind_up": 0.4,
+      "recovery": 0.6,
+      "body_plan": "serpent",
+      "size": 1.8,
+      "traits": { "scaled": 1 }
+    },
+    "dog": {
+      "description": "A dog.",
+      "wind_up": 0.3,
+      "recovery": 0.5,
+      "size": 0.6
+    },
+    "human": {
+      "description": "A human.",
+      "wind_up": 0.4,
+      "recovery": 0.6,
+      "size": 1.7
+    }
+  }
+}
