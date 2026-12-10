@@ -3,7 +3,8 @@
 //! are snake case; only what the character holds is named (Decision 0137-3).
 
 use abhelm_api::{
-    Aspect, IdentificationTier, PerceivedElement, PerceivedView, Percept, TilePosition, TrustMark,
+    Aspect, Descriptor, IdentificationTier, PerceivedElement, PerceivedView, Percept, TilePosition,
+    TrustMark,
 };
 use serde_json::{Map, Value, json};
 
@@ -33,9 +34,18 @@ fn percept(percept: &Percept) -> Value {
         "likeness": percept.likeness.as_ref().map(|likeness| json!({
             "differing": likeness.differing.iter().map(element_key).collect::<Vec<_>>(),
         })),
-        "size_comparison": percept.size_comparison.as_ref().map(|size| size.nearest.0.as_str()),
+        "description": json!({
+            "identified_as": percept.description.identified_as.as_ref().map(|subject| subject.0.as_str()),
+            "descriptors": percept.description.descriptors.iter().map(descriptor).collect::<Vec<_>>(),
+        }),
         "facts": facts,
     })
+}
+
+fn descriptor(descriptor: &Descriptor) -> Value {
+    match descriptor {
+        Descriptor::SizeComparison(size) => json!({ "size_comparison": size.nearest.0 }),
+    }
 }
 
 fn aspect_key(aspect: &Aspect) -> String {

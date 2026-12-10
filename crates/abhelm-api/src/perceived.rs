@@ -52,8 +52,6 @@ pub struct Percept {
     pub subject: Option<SubjectId>,
     /// On a kind match that is not exact, how it differs from its kind.
     pub likeness: Option<Likeness>,
-    /// Its size, as the held kind whose typical size is nearest.
-    pub size_comparison: Option<SizeComparison>,
     /// What it is taken to be, then what is perceived about it (Decision 0297-2).
     pub description: Description,
     /// Each trait and part of the matched subject, with how the character holds it.

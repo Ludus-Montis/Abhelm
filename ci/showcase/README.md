@@ -27,7 +27,7 @@ in a folder: from the binary store, or built once and stored. Then `capture.sh`,
   then one per inspect screen, `inspect00`, `inspect01`, ….
   `<sha7>` is the PR's head commit.
 
-`views.json` (spec 0275 step 1) holds the perceived view at each moment (`first`, `key`, `midpoint`, `last`; `key` is `null` without commands): per percept `at`, `tier`, `subject`, `likeness`, `size_comparison` and `facts` (`trait:<key>` / `part:<kind>` to a mark), in snake case. Only keys the character holds appear; the same scenario gives the same bytes.
+`views.json` (spec 0275 step 1) holds the perceived view at each moment (`first`, `key`, `midpoint`, `last`; `key` is `null` without commands): per percept `at`, `tier`, `subject`, `likeness`, `description` (`identified_as`, then `descriptors`) and `facts` (`trait:<key>` / `part:<kind>` to a mark), in snake case. Only keys the character holds appear; the same scenario gives the same bytes.
 
 `entry.py` turns each scenario's `capture.json` into its entry: asset URLs, moments, seed,
 last tick, screen count and the last screen's text.

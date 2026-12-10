@@ -11,7 +11,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Paragraph};
 
 use crate::glyphs::{glyph, words};
-use crate::percept_list::description;
+use crate::percept_list::phrase;
 
 /// Draws the inspect panel for `selected` into `area`; empty when nothing is selected.
 pub fn draw(canvas: &mut Frame, area: Rect, selected: Option<&Percept>) {
@@ -50,7 +50,7 @@ fn lines(percept: &Percept) -> Vec<Line<'static>> {
         Line::from(format!(
             "{}  {}",
             glyph(percept.subject.as_ref()),
-            description(percept)
+            capitalised(&phrase(percept))
         )),
         Line::from(""),
     ];
@@ -108,4 +108,13 @@ fn row(label: &str, entries: Vec<(String, Style)>) -> Line<'static> {
         spans.push(Span::styled(name, style));
     }
     Line::from(spans)
+}
+
+/// `text` with its first letter in capitals: the header opens a sentence.
+fn capitalised(text: &str) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }

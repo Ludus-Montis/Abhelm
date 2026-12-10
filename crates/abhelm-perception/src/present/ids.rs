@@ -75,7 +75,6 @@ fn percept(id: PerceptId, believed: Believed) -> Percept {
         subject: believed.subject,
         likeness: believed.likeness,
         description,
-        size_comparison: believed.size_comparison,
         facts: believed.facts,
     }
 }

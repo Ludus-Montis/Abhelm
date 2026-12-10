@@ -57,7 +57,11 @@ fn marked_entries(buffer: &Buffer, label: &str) -> Vec<(String, bool)> {
 fn the_selected_rat_lists_its_held_facts_and_its_size_by_a_dog() {
     let buffer = rendered(Some(RAT));
     let screen = text(&buffer);
-    assert!(screen.contains("about the size of a dog"), "{screen}");
+    assert!(screen.contains("A rat the size of a dog"), "{screen}");
+    assert!(
+        !screen.contains("giant_rat") && !screen.contains("giant rat"),
+        "{screen}"
+    );
     assert!(!screen.contains("nothing more"), "{screen}");
     let traits = marked_entries(&buffer, "traits");
     let expected_traits = ["carries sickness", "flees when cornered", "furred"];
@@ -134,4 +138,17 @@ fn a_view_wider_than_the_map_is_cropped_around_the_character() {
         "{screen}"
     );
     assert!(!map.contains('w'), "{screen}");
+}
+
+#[test]
+fn the_selected_snake_is_headed_a_reptile_the_size_of_a_human() {
+    let screen = text(&rendered(Some(SNAKE)));
+    assert!(screen.contains("A reptile the size of a human"), "{screen}");
+}
+
+#[test]
+fn the_selected_rat_shows_carries_sickness_as_heard() {
+    let buffer = rendered(Some(RAT));
+    let traits = marked_entries(&buffer, "traits");
+    assert!(traits.contains(&("carries sickness".to_owned(), false)));
 }

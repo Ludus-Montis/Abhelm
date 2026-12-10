@@ -1,7 +1,7 @@
 //! The list of percepts beside the map: each one's glyph and what it is taken to be, in the
 //! view's order. The selected one's glyph is drawn reversed.
 
-use abhelm_api::{IdentificationTier, PerceivedView, Percept, PerceptId};
+use abhelm_api::{Descriptor, PerceivedView, Percept, PerceptId};
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
@@ -10,27 +10,27 @@ use ratatui::widgets::{Block, Paragraph};
 
 use crate::glyphs::{CREATURE_COLOUR, glyph, with_article};
 
-/// What `percept` is taken to be, in words: "a grey wolf", "like a rat, about the size of
-/// a dog", "a reptile, about the size of a human", "something".
-pub fn description(percept: &Percept) -> String {
-    let subject = percept.subject.as_ref().map(|subject| subject.0.as_str());
-    let (taken_as, exact) = match (percept.tier, subject, &percept.likeness) {
-        (IdentificationTier::Kind, Some(key), None) => (with_article(key), true),
-        (IdentificationTier::Kind, Some(key), Some(_)) => {
-            (format!("like {}", with_article(key)), false)
+/// What `percept` is taken to be, phrased from its description: "a grey wolf", "a rat the
+/// size of a dog", "something".
+pub fn phrase(percept: &Percept) -> String {
+    let description = &percept.description;
+    let mut words = description.identified_as.as_ref().map_or_else(
+        || "something".to_owned(),
+        |subject| with_article(&subject.0),
+    );
+    for descriptor in &description.descriptors {
+        match descriptor {
+            // "a grey wolf the size of a grey wolf" says nothing.
+            Descriptor::SizeComparison(size)
+                if description.identified_as.as_ref() != Some(&size.nearest) =>
+            {
+                words.push_str(" the size of ");
+                words.push_str(&with_article(&size.nearest.0));
+            }
+            Descriptor::SizeComparison(_) => {}
         }
-        (IdentificationTier::Category, Some(key), _) => (with_article(key), false),
-        _ => ("something".to_owned(), false),
-    };
-    match &percept.size_comparison {
-        Some(size) if !exact => {
-            format!(
-                "{taken_as}, about the size of {}",
-                with_article(&size.nearest.0)
-            )
-        }
-        _ => taken_as,
     }
+    words
 }
 
 /// Draws the list of `view`'s percepts into `area`, `selected` marked.
@@ -54,7 +54,7 @@ fn entry(percept: &Percept, is_selected: bool, width: usize) -> Vec<Line<'static
     }
     .fg(CREATURE_COLOUR);
     let mut lines = Vec::new();
-    for (index, row) in wrap(&description(percept), width.saturating_sub(3))
+    for (index, row) in wrap(&phrase(percept), width.saturating_sub(3))
         .into_iter()
         .enumerate()
     {

@@ -79,5 +79,14 @@ class Spec0137(unittest.TestCase):
         self.assertEqual({n: r["status"] for n, r in results.items()}, dict.fromkeys(shows, SHOWN))
 
 
+class Spec0297(unittest.TestCase):
+    def test_the_three_behaviours_of_spec_0297_are_shown_by_its_recorded_view(self):
+        with open(os.path.join(HERE, "fixtures", "views-know-your-enemy-seen.json"), encoding="utf-8") as f:
+            views = json.load(f)
+        shows = ["0297/carried-keeps-held", "0297/described", "0297/category-described"]
+        results = check_scenario(shows, views, load_specs(SPECS))
+        self.assertEqual({n: r["status"] for n, r in results.items()}, dict.fromkeys(shows, SHOWN))
+
+
 if __name__ == "__main__":
     unittest.main()

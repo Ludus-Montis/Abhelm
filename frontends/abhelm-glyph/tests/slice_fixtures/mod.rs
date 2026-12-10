@@ -12,7 +12,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_api::{
-    Advance, Aspect, Description, GroundId, IdentificationTier, Likeness, PartKindId,
+    Advance, Aspect, Description, Descriptor, GroundId, IdentificationTier, Likeness, PartKindId,
     PerceivedElement, PerceivedView, Percept, PerceptId, SizeComparison, StopReason, SubjectId,
     Tick, TileInSight, TilePosition, TraitId, TrustMark,
 };
@@ -46,6 +46,16 @@ pub fn part_fact(key: &str, mark: TrustMark) -> (Aspect, TrustMark) {
     (Aspect::Part(PartKindId::from(key)), mark)
 }
 
+/// A description: identified as `taken_as`, its size compared with `size_of`.
+fn described(taken_as: &str, size_of: &str) -> Description {
+    Description {
+        identified_as: Some(SubjectId::from(taken_as)),
+        descriptors: vec![Descriptor::SizeComparison(SizeComparison {
+            nearest: SubjectId::from(size_of),
+        })],
+    }
+}
+
 pub fn wolf() -> Percept {
     use TrustMark::Confirmed;
     Percept {
@@ -54,8 +64,12 @@ pub fn wolf() -> Percept {
         tier: IdentificationTier::Kind,
         subject: Some(SubjectId::from("grey_wolf")),
         likeness: None,
-        size_comparison: None,
-        description: Description::default(),
+        description: Description {
+            identified_as: Some(SubjectId::from("grey_wolf")),
+            descriptors: vec![Descriptor::SizeComparison(SizeComparison {
+                nearest: SubjectId::from("grey_wolf"),
+            })],
+        },
         facts: BTreeMap::from([
             trait_fact("fears_fire", Confirmed),
             trait_fact("furred", Confirmed),
@@ -76,10 +90,7 @@ pub fn giant_rat() -> Percept {
         likeness: Some(Likeness {
             differing: BTreeSet::from([PerceivedElement::Size]),
         }),
-        size_comparison: Some(SizeComparison {
-            nearest: SubjectId::from("dog"),
-        }),
-        description: Description::default(),
+        description: described("rat", "dog"),
         facts: BTreeMap::from([
             trait_fact("carries_sickness", Heard),
             trait_fact("flees_when_cornered", Heard),
@@ -98,10 +109,7 @@ pub fn snake() -> Percept {
         tier: IdentificationTier::Category,
         subject: Some(SubjectId::from("reptile")),
         likeness: None,
-        size_comparison: Some(SizeComparison {
-            nearest: SubjectId::from("human"),
-        }),
-        description: Description::default(),
+        description: described("reptile", "human"),
         facts: BTreeMap::from([
             trait_fact("scaled", TrustMark::Heard),
             part_fact("head", TrustMark::Open),

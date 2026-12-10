@@ -261,12 +261,11 @@ fn no_unheld_subject_key_is_reachable_from_the_view() {
         .map(api::SubjectId::from)
         .collect();
     for percept in &view.percepts {
-        let named = percept.subject.iter().chain(
-            percept
-                .size_comparison
-                .iter()
-                .map(|comparison| &comparison.nearest),
-        );
+        let compared = percept.description.descriptors.iter().map(|descriptor| {
+            let api::Descriptor::SizeComparison(comparison) = descriptor;
+            &comparison.nearest
+        });
+        let named = percept.subject.iter().chain(compared);
         for subject in named {
             assert!(held.contains(subject), "{subject:?} is not held");
         }
