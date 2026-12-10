@@ -124,30 +124,32 @@ fn a_creature_out_of_range_is_not_sensed() {
 
 #[test]
 fn the_sensed_set_is_the_same_whatever_the_spawn_order() {
-    let forward = world(&[WOLF_AT, FAR_AT, TilePosition { x: 7, y: 0 }]);
-    let reverse = world(&[TilePosition { x: 7, y: 0 }, FAR_AT, WOLF_AT]);
+    let forward = world(&[WOLF_AT, FAR_AT, TilePosition { x: 7, y: 0 }, WOLF_AT]);
+    let reverse = world(&[WOLF_AT, TilePosition { x: 7, y: 0 }, FAR_AT, WOLF_AT]);
 
     assert_eq!(by_tile(&forward), by_tile(&reverse));
 }
 
-/// What was sensed, by tile and without entity ids, which differ with spawn order.
-fn by_tile(sim: &Sim) -> BTreeMap<TilePosition, (Option<Length>, String)> {
+/// What was sensed, by tile and without entity ids, which differ with spawn order. Things
+/// sharing a tile are sorted, so their order among themselves can't hide a difference.
+fn by_tile(sim: &Sim) -> BTreeMap<TilePosition, Vec<String>> {
     let sensed = sense::by_sight(sim, &registry(), SIGHT_RANGE);
     assert!(sensed.tiles.contains(&CHARACTER_AT));
-    sensed
-        .things
-        .into_iter()
-        .map(|thing| {
-            let shown = format!("{:?} {:?}", thing.traits, thing.parts);
-            (thing.at, (thing.size, shown))
-        })
-        .collect()
+    let mut shown: BTreeMap<TilePosition, Vec<String>> = BTreeMap::new();
+    for thing in sensed.things {
+        let line = format!("{:?} {:?} {:?}", thing.size, thing.traits, thing.parts);
+        shown.entry(thing.at).or_default().push(line);
+    }
+    for lines in shown.values_mut() {
+        lines.sort_unstable();
+    }
+    shown
 }
 
 proptest! {
-    /// Any set of creature tiles senses the same, by tile, spawned forwards or backwards.
+    /// Any creature tiles, shared ones included, sense the same, by tile, spawned forwards or backwards.
     #[test]
-    fn sensing_never_depends_on_spawn_order(columns in proptest::collection::btree_set(1u32..13, 0..8)) {
+    fn sensing_never_depends_on_spawn_order(columns in proptest::collection::vec(1u32..13, 0..8)) {
         let tiles: Vec<TilePosition> = columns.into_iter().map(|x| TilePosition { x, y: 0 }).collect();
         let reversed: Vec<TilePosition> = tiles.iter().rev().copied().collect();
         prop_assert_eq!(by_tile(&world(&tiles)), by_tile(&world(&reversed)));

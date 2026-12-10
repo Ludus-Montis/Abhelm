@@ -255,6 +255,9 @@ Done when: `crates/abhelm-perception/tests/sense_sight.rs` is green.
 
 ### Step 7: Recognition by best overlap
 **Needs:** steps 5, 6b
+**From step 6b:** `Sensed::things` is in canonical order only (things on one tile come in
+entity-id order); recognition treats it as a set and never lets that order decide an
+outcome.
 **Touches:** `crates/abhelm-perception/src/recognise/`
 **Pattern:** *Pipes and filters*, stage 2; the match is a *rule over all candidates*
 (Decision 0137-2): exact kind, then likeness, then category, then unknown, with ties by
@@ -287,6 +290,8 @@ share (as `Sense` did in step 1). Decide that here.
 
 ### Step 8: Percepts in the perceived view
 **Needs:** step 7
+**From step 6b:** `sense::by_sight` takes `sight_range` as an argument, and nothing in
+the sim holds it yet; this step supplies it from one place (the 15 m of step 10).
 **Touches:** `crates/abhelm-api/src/`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-perception/src/present/`
 **Pattern:** *Anti-corruption layer* at the port (Decision 0039-1) with an *identity map*
 from percept id to what it last matched (Decision 0137-3). `PerceivedView` gains the
