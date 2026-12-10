@@ -245,6 +245,9 @@ Scenarios:
   held mark, not visible.
 - Given reversed spawn order, then the view is the same.
 
+Perceived elements are traits and part kinds, so a creature with perceived parts shows each as
+visible (steps 8 and 9 render them).
+
 Done when: `crates/abhelm-scenario/tests/know_your_enemy_seen.rs` is green with its updated
 expectations.
 

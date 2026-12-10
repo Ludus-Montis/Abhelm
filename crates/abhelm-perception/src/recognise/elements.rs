@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_quantities::Length;
 use abhelm_sim::body::PartKindId;
-use abhelm_sim::mind::SubjectId;
+use abhelm_sim::mind::{Aspect, SubjectId};
 use abhelm_sim::traits::{Sense, TraitId, TraitRegistry};
 
 use super::{PerceivedElement, Subject};
@@ -50,6 +50,14 @@ impl Visible {
             ),
             size: body.size,
         })
+    }
+
+    /// Every trait and part kind perceived: the aspects a percept shows as visible when no
+    /// fact is held about them.
+    pub(super) fn aspects(&self) -> impl Iterator<Item = Aspect> + '_ {
+        let traits = self.traits.iter().cloned().map(Aspect::Trait);
+        let parts = self.parts.keys().cloned().map(Aspect::Part);
+        traits.chain(parts)
     }
 
     /// How many elements the two share: common traits, common parts by count, and the

@@ -1,19 +1,22 @@
 //! Trust marks on a matched subject's facts (Decision 0137-5): each aspect the subject has
-//! shows as the character holds it, carried over (assumed), or open.
+//! shows as the character holds it, carried over (assumed), or visible when perceived now
+//! with no fact held (Decision 0275-5). An aspect neither held nor perceived is left out.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_sim::mind::{Aspect, Evidence, Knowledge, SubjectId};
 
+use super::elements::Visible;
 use super::{Subject, Subjects, TrustMark};
 
-/// Each trait and part kind of `subject` with its mark. On an exact match a held fact shows
-/// with its own evidence; on a likeness or a category it is assumed. Aspects held nothing
-/// about are open.
+/// Each trait and part kind of `subject`, and each one perceived, with its mark. On an exact
+/// match a held fact shows with its own evidence; on a likeness or a category it is
+/// assumed. An aspect held nothing about shows visible when perceived, else not at all.
 pub(super) fn marks(
     subject: &SubjectId,
     subjects: &Subjects,
     knowledge: &Knowledge,
+    perceived: &Visible,
     exact: bool,
 ) -> BTreeMap<Aspect, TrustMark> {
     let held: BTreeMap<Aspect, Evidence> = knowledge
@@ -21,17 +24,22 @@ pub(super) fn marks(
         .filter(|fact| &fact.subject == subject)
         .map(|fact| (fact.aspect, fact.evidence))
         .collect();
-    let mark = |aspect: &Aspect| match (held.get(aspect), exact) {
-        (None, _) => TrustMark::Open,
-        (Some(_), false) => TrustMark::Assumed,
-        (Some(Evidence::Seen), true) => TrustMark::Confirmed,
-        (Some(Evidence::Heard), true) => TrustMark::Heard,
+    let mark = |aspect: &Aspect, seen_now: bool| match (held.get(aspect), exact) {
+        (None, _) => seen_now.then_some(TrustMark::Visible),
+        (Some(_), false) => Some(TrustMark::Assumed),
+        (Some(Evidence::Seen), true) => Some(TrustMark::Confirmed),
+        (Some(Evidence::Heard), true) => Some(TrustMark::Heard),
     };
-    aspects(subjects.get(subject))
+    let seen_now: BTreeSet<Aspect> = perceived.aspects().collect();
+    let candidates: BTreeSet<Aspect> = aspects(subjects.get(subject))
         .into_iter()
-        .map(|aspect| {
-            let trust = mark(&aspect);
-            (aspect, trust)
+        .chain(seen_now.iter().cloned())
+        .collect();
+    candidates
+        .into_iter()
+        .filter_map(|aspect| {
+            let trust = mark(&aspect, seen_now.contains(&aspect))?;
+            Some((aspect, trust))
         })
         .collect()
 }

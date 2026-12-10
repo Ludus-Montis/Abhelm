@@ -70,7 +70,9 @@ pub enum TrustMark {
     Heard,
     /// Carried over by a likeness or a classification; derived, never stored.
     Assumed,
-    /// An aspect the subject has that the character holds nothing about (`?`).
+    /// Perceived on the thing now with no fact held about it (Decision 0275-5).
+    Visible,
+    /// Seen but not understood well enough to describe (`?`); nothing produces it yet (#282).
     Open,
 }
 
@@ -131,7 +133,7 @@ pub fn recognise(
         elements::nearest_size(perceived.size, &kinds).map(|nearest| SizeComparison { nearest });
     if let Some(subject) = &recognised.subject {
         let exact = recognised.tier == IdentificationTier::Kind && recognised.likeness.is_none();
-        recognised.facts = trust::marks(subject, subjects, knowledge, exact);
+        recognised.facts = trust::marks(subject, subjects, knowledge, &perceived, exact);
     }
     recognised
 }

@@ -40,10 +40,9 @@ fn a_held_kind_seen_exactly_is_recognised_with_its_own_trust() {
         BTreeMap::from([
             (trait_aspect("fears_fire"), TrustMark::Confirmed),
             (part_aspect("leg"), TrustMark::Heard),
-            (trait_aspect("furred"), TrustMark::Open),
-            (part_aspect("head"), TrustMark::Open),
-            (part_aspect("tail"), TrustMark::Open),
-            (part_aspect("heart"), TrustMark::Open),
+            (trait_aspect("furred"), TrustMark::Visible),
+            (part_aspect("head"), TrustMark::Visible),
+            (part_aspect("tail"), TrustMark::Visible),
         ])
     );
 }
@@ -77,12 +76,33 @@ fn a_kind_that_differs_only_in_size_is_a_likeness_with_assumed_facts() {
     );
     assert_eq!(
         recognised.facts.get(&part_aspect("leg")),
-        Some(&TrustMark::Open)
+        Some(&TrustMark::Visible)
+    );
+    assert_eq!(
+        recognised.facts.get(&part_aspect("heart")),
+        None,
+        "an aspect neither held nor perceived is left out"
     );
 }
 
 #[test]
-fn a_held_classification_alone_gives_its_category_with_open_facts() {
+fn a_held_fact_about_a_perceived_element_shows_held_not_visible() {
+    let knowledge = Knowledge::from_facts([
+        recognition("grey_wolf"),
+        fact("grey_wolf", trait_aspect("furred"), Evidence::Seen),
+    ]);
+    let wolf = sensed(&["furred"], FOUR_LEGS_HEAD_TAIL, 1.1);
+
+    let recognised = recognise::recognise(&wolf, &knowledge, &subjects(), &registry());
+
+    assert_eq!(
+        recognised.facts.get(&trait_aspect("furred")),
+        Some(&TrustMark::Confirmed)
+    );
+}
+
+#[test]
+fn a_held_classification_alone_gives_its_category_with_visible_facts() {
     let knowledge = Knowledge::from_facts([recognition("reptile")]);
     let giant_snake = sensed(&["scaled"], SNAKE, 4.0);
 
@@ -93,7 +113,11 @@ fn a_held_classification_alone_gives_its_category_with_open_facts() {
     assert_eq!(recognised.likeness, None);
     assert_eq!(
         recognised.facts,
-        BTreeMap::from([(trait_aspect("scaled"), TrustMark::Open)])
+        BTreeMap::from([
+            (trait_aspect("scaled"), TrustMark::Visible),
+            (part_aspect("head"), TrustMark::Visible),
+            (part_aspect("tail"), TrustMark::Visible),
+        ])
     );
 }
 
@@ -125,7 +149,11 @@ fn held_facts_on_a_category_match_are_assumed() {
 
     assert_eq!(
         recognised.facts,
-        BTreeMap::from([(trait_aspect("scaled"), TrustMark::Assumed)])
+        BTreeMap::from([
+            (trait_aspect("scaled"), TrustMark::Assumed),
+            (part_aspect("head"), TrustMark::Visible),
+            (part_aspect("tail"), TrustMark::Visible),
+        ])
     );
 }
 
