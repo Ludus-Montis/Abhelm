@@ -100,7 +100,7 @@ last screen's text (not checkable).
 Scenarios:
 - Given `know-your-enemy-seen`, when it is captured, then `views.json` has a `last` entry
   whose percept at (18, 3) has tier `kind`, subject `rat`, `likeness.differing` `["size"]`
-  and `trait:carries_sickness` `heard`.
+  and `trait:carries_sickness` `assumed` (carried over by the likeness; spec 0137 asserts the same).
 - Given any capture, then no key the character doesn't hold (`giant_rat`, `giant_snake`)
   appears in `views.json`.
 - Given two runs of the same scenario, then `views.json` is byte-identical.

@@ -8,7 +8,7 @@ use std::path::Path;
 
 use abhelm_api::{Advance, AdvanceError, Command, CommandScript, Port, StopCondition, Tick};
 
-use crate::{raster, screen};
+use crate::{raster, record, screen};
 
 /// The clock's step between screens: 33 ticks, about 30 screens a second of play.
 pub const TICKS_PER_SCREEN: u64 = 33;
@@ -69,6 +69,7 @@ pub fn capture(
     let entries = &request.script.entries;
     let (mut next_entry, mut pending) = (0, Vec::new());
     let (mut last_text, mut last_view) = (String::new(), None);
+    let mut views = Vec::new();
     // Bound: one advance per screen tick and per script entry, in tick order.
     for (index, &screen_tick) in screens.iter().enumerate() {
         while let Some(&(tick, command)) = entries.get(next_entry)
@@ -83,6 +84,7 @@ pub fn capture(
         let picture = out.join(format!("screen{index:08}.ppm"));
         std::fs::write(picture, raster::ppm(&buffer)).map_err(CaptureError::Io)?;
         last_text = screen::text(&buffer);
+        views.push(record::view(&advanced.perceived));
         last_view = Some(advanced);
         while let Some(&(tick, command)) = entries.get(next_entry)
             && tick == screen_tick
@@ -98,7 +100,38 @@ pub fn capture(
         Some(last) => write_inspect_screens(request.scenario_name, last, out)?,
         None => 0,
     };
+    write_views(request, &screens, &views, out)?;
     write_record(request, &screens, inspected, &last_text, out)
+}
+
+/// `views.json`: the perceived view at each capture moment, `key` null without commands.
+fn write_views(
+    request: &CaptureRequest,
+    screens: &[Tick],
+    views: &[serde_json::Value],
+    out: &Path,
+) -> Result<(), CaptureError> {
+    let at = |index: &serde_json::Value| {
+        index
+            .as_u64()
+            .and_then(|index| usize::try_from(index).ok())
+            .and_then(|index| views.get(index))
+            .cloned()
+            .unwrap_or(serde_json::Value::Null)
+    };
+    let moments = moments(screens, request.script);
+    let record = serde_json::json!({
+        "first": at(&moments["first"]),
+        "key": at(&moments["key"]),
+        "midpoint": at(&moments["midpoint"]),
+        "last": at(&moments["last"]),
+    });
+    let json = serde_json::to_string_pretty(&record).map_err(std::io::Error::other);
+    std::fs::write(
+        out.join("views.json"),
+        json.map_err(CaptureError::Io)? + "\n",
+    )
+    .map_err(CaptureError::Io)
 }
 
 /// After the last screen, one `inspect<NN>.ppm` per percept of `last`, in list order, each
