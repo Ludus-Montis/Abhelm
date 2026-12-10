@@ -183,3 +183,47 @@ fn things_sharing_a_tile_come_in_the_same_order_whatever_the_spawn_order() {
 
     assert_eq!(wolf_first, wolf_last);
 }
+
+#[test]
+fn a_character_on_no_tile_senses_nothing() {
+    let row = vec![GroundId::from("grass"); 3];
+    let map = DetailMap::from_rows(vec![row], Length(1.0)).expect("a map");
+    let sim = Sim::on_map(7, map);
+
+    assert_eq!(
+        sense::by_sight(&sim, &registry(), SIGHT_RANGE),
+        sense::Sensed::default()
+    );
+}
+
+/// Wolves alike but for size, given in spawn order, all on `WOLF_AT`.
+fn sized_wolves(sizes: &[Option<Length>]) -> Sim {
+    let mut sim = world(&[]);
+    for size in sizes {
+        let wolf = sim
+            .spawn(wolf_traits(), Action::Wait(Ticks(300)), &registry())
+            .expect("spawns");
+        let body = Body {
+            size: *size,
+            ..wolf_body()
+        };
+        sim.give_body(wolf, body).expect("given");
+        sim.place(wolf, WOLF_AT).expect("on the map");
+    }
+    sim
+}
+
+#[test]
+fn things_alike_but_for_size_come_in_size_order() {
+    let sizes = [Some(Length(1.4)), None, Some(Length(0.9))];
+    let reversed: Vec<Option<Length>> = sizes.iter().rev().copied().collect();
+
+    let sensed = sense::by_sight(&sized_wolves(&sizes), &registry(), SIGHT_RANGE);
+    let sizes_seen: Vec<Option<Length>> = sensed.things.iter().map(|thing| thing.size).collect();
+
+    assert_eq!(sizes_seen, [None, Some(Length(0.9)), Some(Length(1.4))]);
+    assert_eq!(
+        sensed,
+        sense::by_sight(&sized_wolves(&reversed), &registry(), SIGHT_RANGE)
+    );
+}

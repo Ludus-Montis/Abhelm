@@ -14,7 +14,7 @@ use abhelm_quantities::Length;
 use abhelm_sim::body::{Body, PartId, PartKindId};
 use abhelm_sim::sim::Sim;
 use abhelm_sim::space::TilePosition;
-use abhelm_sim::traits::{Sense, TraitId, TraitRegistry};
+use abhelm_sim::traits::{Sense, TraitId, TraitRegistry, Traits};
 
 /// What the controlled character senses now.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -46,28 +46,36 @@ pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sen
     let Some(from) = sim.position(character) else {
         return Sensed::default();
     };
-    let mut things: Vec<SensedThing> = sim
-        .within(from, sight_range)
-        .into_iter()
-        .filter(|entity| *entity != character)
-        .filter_map(|entity| {
-            let body = sim.body(entity).unwrap_or_default();
-            let traits = sim
-                .traits(entity)
-                .map(|held| seen_traits(held.expanded.keys(), registry))
-                .unwrap_or_default();
-            Some(SensedThing {
-                at: sim.position(entity)?,
-                size: body.size,
-                traits,
-                parts: seen_parts(body),
-            })
+    let tiles = sim.tiles_within(from, sight_range);
+    let mut things: Vec<SensedThing> = tiles
+        .iter()
+        .flat_map(|at| {
+            sim.within(*at, Length(0.0))
+                .into_iter()
+                .map(move |entity| (*at, entity))
         })
+        .filter(|(_, entity)| *entity != character)
+        .map(|(at, entity)| sensed_thing(at, sim.body(entity), sim.traits(entity), registry))
         .collect();
     things.sort_by(by_content);
-    Sensed {
-        tiles: sim.tiles_within(from, sight_range),
-        things,
+    Sensed { tiles, things }
+}
+
+/// What sight reveals of a thing on `at` with `body` and `traits`, if it has them.
+fn sensed_thing(
+    at: TilePosition,
+    body: Option<Body>,
+    traits: Option<Traits>,
+    registry: &TraitRegistry,
+) -> SensedThing {
+    let body = body.unwrap_or_default();
+    SensedThing {
+        at,
+        size: body.size,
+        traits: traits
+            .map(|held| seen_traits(held.expanded.keys(), registry))
+            .unwrap_or_default(),
+        parts: seen_parts(body),
     }
 }
 
