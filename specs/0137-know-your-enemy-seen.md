@@ -359,7 +359,9 @@ Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 only when the percept is not an exact kind (the wolf's size goes without saying). An open
 fact shows as a bare `?`, not its key; a row with no facts shows one `?`. Facts are named
 by their keys in words (`carries sickness`), since content has no display names yet. The
-inspect screens of a replay come after the clock's screens, as `inspect<NN>.ppm`.
+inspect screens of a replay come after the clock's screens, as `inspect<NN>.ppm`. The glyph
+table (`abhelm-glyph`'s `glyphs`) holds the slice's subjects and grounds; content that adds a
+subject or ground adds its glyph there, or it draws `?`.
 
 Note from step 8: a percept keeps its id only while everything believed about it is
 unchanged, so a selection drops when a belief about the selected thing changes (a fact
