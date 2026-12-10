@@ -5,7 +5,8 @@
       "wind_up": 0.4,
       "recovery": 0.6,
       "body_plan": "quadruped",
-      "size": 1.1
+      "size": 1.1,
+      "traits": { "fears_fire": 1 }
     },
     "fiendish_wolf": {
       "description": "A wolf touched by a fiend.",
