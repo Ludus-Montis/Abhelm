@@ -234,3 +234,37 @@ fn confirmed_facts_are_bold_and_open_facts_are_a_question_mark() {
         text(&snake)
     );
 }
+
+#[test]
+fn a_view_wider_than_the_map_is_cropped_around_the_character() {
+    // 40 tiles across; the map panel holds 20, so the character at x 30 is drawn in the
+    // middle of the panel's last 20 tiles, and the wolf at x 5 falls outside it.
+    let tiles = (0..40)
+        .map(|x| TileInSight {
+            at: tile(x, 0),
+            ground: GroundId::from("grass"),
+        })
+        .collect();
+    let far_wolf = Percept {
+        at: tile(5, 0),
+        ..wolf()
+    };
+    let advance = Advance {
+        reason: StopReason::NeedsDecision,
+        tick: Tick(10),
+        perceived: PerceivedView {
+            character_at: Some(tile(30, 0)),
+            tiles,
+            percepts: vec![far_wolf],
+        },
+    };
+    let screen = text(&render_at(SIZE, "wide", &advance, None).expect("renders"));
+    let map_row = screen.lines().nth(2).expect("the map's first row");
+    let map: String = map_row.chars().skip(1).take(40).collect();
+    assert_eq!(
+        map.chars().position(|cell| cell == '@'),
+        Some(20),
+        "{screen}"
+    );
+    assert!(!map.contains('w'), "{screen}");
+}
