@@ -95,6 +95,11 @@ The title is a Conventional Commit: it becomes the squash commit and the changel
    where that exists. When woken by a CI failure, read only the failing part of the log,
    run that one test, and push a fix to the same branch. Answer review comments by
    routing them by kind (`docs/process/workflow.md`, "Rework").
+5. **Once CI is green and every finding has a reply, unsubscribe**
+   (`unsubscribe_pr_activity`) and stop. Every wake re-reads the whole context to answer
+   "nothing to do", so don't stay subscribed for the bots, the showcase or the merge. If
+   review comments need rework later, the owner starts a session on the PR. Schedule no
+   fallback or backup check-in (`send_later`).
 
 ### Answering findings
 Every finding gets a reply: step-review rows, Claude review findings and rubric-judge

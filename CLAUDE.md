@@ -15,7 +15,9 @@ This file points to the rules; it doesn't copy them. The process is `docs/proces
 - **Tests first:** red, then green (`docs/process/quality-gates.md`).
 - **CI is the test runner.** In a session, run only the test you are writing
   (`cargo test -p <crate> <name>`), plus fmt and clippy. Never the full suite or coverage
-  (a hook blocks them). Don't poll CI: subscribe to the PR's activity and stop.
+  (a hook blocks them). Don't poll CI: subscribe to the PR's activity and stop;
+  unsubscribe once CI is green and every finding has a reply. No fallback or backup
+  check-ins (`send_later`).
 - **Name the architectural pattern** in every spec step (`**Pattern:**`) and every PR
   (`## Architecture`): what, why, alternatives (Decision 0002-17).
 - **Name from the glossary** (`docs/reference/glossary.md`): look a concept up before
