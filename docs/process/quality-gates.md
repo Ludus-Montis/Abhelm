@@ -21,7 +21,7 @@ Status column: **live** = enforced today; **step N** = built by that step of
 | Python and workflows | `ruff` + unittest for `.claude/hooks/` and `ci/`; `actionlint` | step 1 (tests live locally) |
 | Overflow | `overflow-checks = true` in the release profile | step 1 |
 | Units in the API | `xtask api-units`: no bare float public fields in `abhelm-api` (Decision 0009-2) | live |
-| Names in the glossary | `xtask glossary` (advisory): public item name words in api/perception not in the glossary's Term or In code column, in the job summary and one PR comment (`docs.yml`, Decision 0009-1) | live |
+| Names in the glossary | `xtask glossary` (advisory): public item name words in the api and perception sources (not their tests) not in the glossary's Term or In code column, in the job summary and one PR comment (`docs.yml`, Decision 0009-1) | live |
 | Mutation testing | `cargo-mutants` on the sim, perception and api crates (`.cargo/mutants.toml`): nightly on `main`, and on the changed code of a PR labelled `mutants`, as an advisory sticky comment (`ci/mutants/`) | step 13 |
 | Local pre-commit | `.pre-commit-config.yaml`: fmt, clippy, typos, taplo, ruff, hook tests, commit message, branch name (Decision 0009-5) | step 1 |
 | Agent stops green | Claude `Stop` hook: fmt and clippy on crates with changed `.rs` files | live (inactive until the workspace exists) |
