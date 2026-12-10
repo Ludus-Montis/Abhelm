@@ -15,6 +15,7 @@ use crate::scheduler::{Batch, Scheduler, TickOverflow};
 use crate::snapshot::{RunState, RunStateRef, Snapshot, SnapshotError};
 use crate::space::{DetailMap, Space};
 
+mod bodies;
 mod contract;
 mod minds;
 mod positions;

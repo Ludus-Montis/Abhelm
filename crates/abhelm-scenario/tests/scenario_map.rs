@@ -19,7 +19,7 @@ fn content() -> abhelm_content::CheckedContent {
 /// A 3 × 2 map and `actors`.
 fn scenario_json(rows: &str, actors: &str) -> String {
     format!(
-        r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": {rows} }}, "actors": {actors}, "script": [], "last_tick": 10 }}"#
+        r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": {rows} }}, "character": {{ "position": {{ "x": 0, "y": 0 }} }}, "actors": {actors}, "script": [], "last_tick": 10 }}"#
     )
 }
 
@@ -48,7 +48,14 @@ fn each_actor_starts_on_its_position() {
         .iter()
         .map(|component| serde_json::from_value(component.value.clone()).expect("a position"))
         .collect();
-    assert_eq!(placed, vec![TilePositionRecord { x: 2, y: 1 }]);
+    // The controlled character, spawned first, stands on `character.position`.
+    assert_eq!(
+        placed,
+        vec![
+            TilePositionRecord { x: 0, y: 0 },
+            TilePositionRecord { x: 2, y: 1 }
+        ]
+    );
     assert_eq!(record.snapshot.detail_map.rows[1][2], "brush");
 }
 

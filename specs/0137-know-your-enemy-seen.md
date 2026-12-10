@@ -202,8 +202,37 @@ Scenarios:
 
 Done when: `crates/abhelm-sim/tests/knowledge_seed.rs` is green.
 
-### Step 6: Sensing by sight in range
+### Step 6a: Bodies copied at spawn, and the character's tile
+**Split at build:** step 6 needed each creature's parts and size in the sim, which no step
+put there, and the character's tile (the owner, on #150). The owner chose to split it: 6a
+puts them in the sim, 6b senses from them.
 **Needs:** steps 2, 4
+**Touches:** `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-scenario/src/`, `docs/reference/scenario-format.md`
+**Pattern:** *Prototype* (copy on spawn, Decision 0078-3) into a *component as state*
+(Decision 0004-1). The scenario copies a creature's body plan and size into a `Body`
+component of its entity; from then on the creature owns it and nothing points back at the
+plan. The scenario gains a required top-level `character: { position }`, and the
+controlled character is placed there. Alternatives: perception reads bodies from content
+through the launcher (perception would read content, not truth, and a changed body would
+be missed); the plan kept by reference (0078-3 rejects it).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given `grey_wolf` naming `quadruped` and `"size": 1.1`, when the scenario builds, then
+  the wolf's body has four `leg` parts, a `heart` inside its `torso` revealed by no sense,
+  a `head` revealed by sight, and size 1.1 m.
+- Given a snapshot round trip, then every body is unchanged.
+- Given the actors spawned in reverse order, then the bodies by tile are equal.
+- Given `character.position` (2, 0), then the controlled character stands on (2, 0).
+- Given no `position`, or one off the map, then the scenario fails to load, naming it.
+
+Done when: `crates/abhelm-scenario/tests/body_copied.rs` is green.
+
+### Step 6b: Sensing by sight in range
+**Split at build:** the second half of step 6 (see 6a). It senses from the controlled
+character's tile and reads each entity's `Body` (parts, `revealed_by`, size).
+**Needs:** step 6a
 **Touches:** `crates/abhelm-perception/src/sense/`
 **Pattern:** *Pipes and filters*, stage 1 of perception (sense → recognise → present). A
 pure function of sim state and the controlled character: the tiles in sight range and, for
@@ -223,7 +252,7 @@ Scenarios:
 Done when: `crates/abhelm-perception/tests/sense_sight.rs` is green.
 
 ### Step 7: Recognition by best overlap
-**Needs:** steps 5, 6
+**Needs:** steps 5, 6b
 **Touches:** `crates/abhelm-perception/src/recognise/`
 **Pattern:** *Pipes and filters*, stage 2; the match is a *rule over all candidates*
 (Decision 0137-2): exact kind, then likeness, then category, then unknown, with ties by
@@ -325,3 +354,4 @@ Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the re
 - Step 3: classifications as content entries (`content/classifications/`, `CheckedContent::classifications`; required `traits` and exact `parts` counts) and `fits(classification, traits, parts)`; the `scaled` trait (`content/traits/coverings.json`).
 - Step 4: a tile-grid detail map behind `abhelm_sim::space` (`DetailMap`, `TilePosition`, an occupancy index; `Sim::place`, `position`, `distance`, `within`), distances as `Length`, the map in the snapshot (save version 3) and a scenario's `map` and actor `position`.
 - Step 5: held facts as the `Knowledge` component in `abhelm_sim::mind` (`HeldFact`: `SubjectId`, `Aspect::{Recognition, Trait, Part}`, `Evidence::{Heard, Seen}`; a fact held twice keeps its stronger evidence), seeded from a scenario's optional `knowledge` and checked against content (`abhelm_scenario::build` exposes the unrun sim); the `knowledge` component in the snapshot (save version 4).
+- Step 6a: a creature's body as the `Body` component in `abhelm_sim::body` (`Part`: `PartKindId`, `inside`, `revealed_by`; `size`), copied from its plan at spawn by the scenario (`PartKind::key`); `PartKindId` moved from `mind` to `body` (re-exported); the `body` component in the snapshot (save version 5); a scenario's required `character.position`, where the controlled character is placed.

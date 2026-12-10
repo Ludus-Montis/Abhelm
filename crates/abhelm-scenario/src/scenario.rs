@@ -1,7 +1,8 @@
 //! The scenario format (Decision 0026-1): JSON,
-//! `{ seed, map, actors, knowledge, script, last_tick }`.
+//! `{ seed, map, character, actors, knowledge, script, last_tick }`.
 //! Each actor is a content reference on a tile, `{ "creature": <id>, "position": { x, y } }`
-//! (spec 0004 step 11a, spec 0137 step 4).
+//! (spec 0004 step 11a, spec 0137 step 4). The controlled character stands on
+//! `character.position` (spec 0137 step 6a).
 
 use std::fmt;
 use std::path::Path;
@@ -25,6 +26,8 @@ pub struct Scenario {
     pub seed: u64,
     /// The detail map the run is on.
     pub map: ScenarioMap,
+    /// The controlled character.
+    pub character: ScenarioCharacter,
     /// The actors in the starting world, created in this order.
     pub actors: Vec<ScenarioActor>,
     /// The controlled character's held facts (Decision 0137-5); none if left out.
@@ -43,6 +46,14 @@ pub struct Scenario {
 pub struct ScenarioActor {
     /// The creature entry it is spawned from.
     pub creature: CreatureId,
+    /// The tile it starts on.
+    pub position: ScenarioPosition,
+}
+
+/// The controlled character as a scenario writes it.
+#[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioCharacter {
     /// The tile it starts on.
     pub position: ScenarioPosition,
 }
@@ -70,7 +81,8 @@ impl Scenario {
     ///
     /// # Errors
     /// [`ScenarioError::Json`] if it isn't one, [`ScenarioError::DetailMap`] for a map that
-    /// isn't one, [`ScenarioError::OffMap`] for an actor off it.
+    /// isn't one, [`ScenarioError::CharacterOffMap`] or [`ScenarioError::OffMap`] for the
+    /// character or an actor off it.
     pub fn from_json(json: &str) -> Result<Scenario, ScenarioError> {
         let scenario: Scenario = serde_json::from_str(json).map_err(ScenarioError::Json)?;
         scenario.check_map()?;
@@ -140,6 +152,8 @@ pub enum ScenarioError {
         /// Where it was put.
         position: ScenarioPosition,
     },
+    /// The controlled character stands off the map, here.
+    CharacterOffMap(ScenarioPosition),
     /// The map names a ground the content doesn't hold.
     UnknownGround(GroundId),
     /// The sim refused a placement.
@@ -174,6 +188,11 @@ impl fmt::Display for ScenarioError {
                 formatter,
                 "actor {actor} (`{}`): ({}, {}) is off the map",
                 creature.0, position.x, position.y
+            ),
+            ScenarioError::CharacterOffMap(position) => write!(
+                formatter,
+                "the character: ({}, {}) is off the map",
+                position.x, position.y
             ),
             ScenarioError::UnknownGround(id) => {
                 write!(formatter, "the map: no ground `{}` in content", id.0)

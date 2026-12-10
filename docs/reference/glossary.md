@@ -44,7 +44,7 @@ Columns:
 | Advance | One call that applies commands and runs the world until a stop condition holds; also what it returns (why and when it stopped) | `advance`, `Advance` in `abhelm-api`; `Sim::advance`, `Advance` in `abhelm_sim::sim` | both | step, update, tick | 0004-5 |
 | Stop reason | Why an advance returned | `StopReason::{NeedsDecision, TicksElapsed, TickReached, NoControlledCharacter}` | both | exit code, status | 0004-5 |
 | Sim | One run's whole state: world, clock, event log and seed | `Sim` in `abhelm_sim::sim` | truth | game, engine, state | 0004-5 |
-| Controlled character | The character the player's commands are for; the run needs a decision when its action ends | `Sim::controlled` | truth | player, avatar, hero | 03, 0004-5 |
+| Controlled character | The character the player's commands are for; the run needs a decision when its action ends | `Sim::controlled`; a scenario's `character` (`ScenarioCharacter`) puts it on a tile | truth | player, avatar, hero | 03, 0004-5 |
 | Logged event | One event-log entry: a tick and a `WorldEvent` | `LoggedEvent` | truth | log line | 0004-8 |
 | Tick before last | A refused event-log append: its tick is earlier than the log's last entry (the log stays in tick order) | `TickBeforeLast` | truth | out of order error, invalid tick | 0004-8 |
 | Scenario | A seed, starting content and a command script, run headless | `Scenario` (`seed`, `actors`, `script`, `last_tick`, `load`, `with_actors_reversed`), `ScenarioActor` (`creature`, a content reference), `ScriptEntry`, `ScenarioCommand`, `ScenarioError` in `abhelm-scenario`; `scenarios/` | n/a | test case, level | 0002-11, 0026-1 |
@@ -119,10 +119,11 @@ Columns:
 
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
+| Body | The parts a creature owns and its size, copied from its body plan at spawn; from then on its own | `Body`, `Part` in `abhelm_sim::body`, a component; `Sim::give_body`, `Sim::body` | truth | anatomy (a field of knowledge), model, rig | 0078-3 |
 | Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `RawBodyPlan`, `CheckedBodyPlan`, `BodyPlanId` in `abhelm_content::body_plans`; `CheckedContent::body_plans`, `body_plan` on a creature | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
 | Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `RawClassification`, `CheckedClassification`, `ClassificationId` and `fits` in `abhelm_content::classifications`; `CheckedContent::classifications` | both | form tag, type, race | 0078-3 |
-| Part | A node in a body: has tissue layers and functions, connects to other parts | `RawPart`, `CheckedPart`, `PartId` in `abhelm_content::body_plans` (its key in a plan); tissue and functions later (#81) | truth | limb (a limb is a kind of part), bone | 05 |
-| Part kind | What kind of part a part is (head, torso, leg, tail, heart); a closed set that grows with the anatomy slice | `PartKind` in `abhelm_content::body_plans`; `PartKindId` (its key) in `abhelm_sim::mind`, which doesn't depend on content | truth | part type, slot | 0137-2 |
+| Part | A node in a body: has tissue layers and functions, connects to other parts | `RawPart`, `CheckedPart`, `PartId` in `abhelm_content::body_plans` (its key in a plan); `Part`, `PartId` in `abhelm_sim::body` (a creature's copy); tissue and functions later (#81) | truth | limb (a limb is a kind of part), bone | 05 |
+| Part kind | What kind of part a part is (head, torso, leg, tail, heart); a closed set that grows with the anatomy slice | `PartKind` in `abhelm_content::body_plans` (`PartKind::key`); `PartKindId` (its key) in `abhelm_sim::body`, re-exported by `abhelm_sim::mind`, since the sim doesn't depend on content | truth | part type, slot | 0137-2 |
 | Inside | The part of the same body plan a part sits within (a heart inside the torso) | `inside` on `RawPart`/`CheckedPart` | truth | parent (inheritance), container | 0137-2 |
 | Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
 | Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |

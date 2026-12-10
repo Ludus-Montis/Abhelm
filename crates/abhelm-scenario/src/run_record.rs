@@ -9,6 +9,7 @@ use abhelm_quantities::Tick;
 use abhelm_sim::event_log::WorldEvent;
 use abhelm_sim::sim::Sim;
 use abhelm_sim::snapshot::{Snapshot, digest};
+use abhelm_sim::space::PlaceError;
 
 use crate::knowledge::{KnowledgeError, seeded_knowledge};
 use crate::map::check_grounds;
@@ -86,8 +87,9 @@ pub fn start(
     Ok(Box::new(SimPort::new(sim)))
 }
 
-/// The sim on `scenario`'s map, its actors spawned from `content` and placed, in the
-/// scenario's order, and the controlled character holding the scenario's knowledge. Unrun
+/// The sim on `scenario`'s map, its actors spawned from `content` with copies of their
+/// bodies and placed, in the scenario's order, and the controlled character on its tile
+/// holding the scenario's knowledge. Unrun
 /// and not behind the port: the launcher's own tests read its truth.
 ///
 /// # Errors
@@ -99,6 +101,8 @@ pub fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, Scena
     let mut sim = Sim::on_map(scenario.seed, scenario.detail_map()?);
     // The controlled character exists from `on_map`, before any actor spawns.
     let controlled = sim.controlled();
+    sim.place(controlled, scenario.character.position.into())
+        .map_err(ScenarioError::Place)?;
     sim.seed_knowledge(controlled, knowledge)
         .map_err(|_| ScenarioError::Knowledge(KnowledgeError::NoControlledCharacter))?;
     for actor in resolve_actors(&scenario.actors, content)? {
@@ -107,6 +111,10 @@ pub fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, Scena
             .map_err(ScenarioError::Spawn)?;
         sim.place(spawned, actor.position)
             .map_err(ScenarioError::Place)?;
+        if let Some(body) = actor.body {
+            sim.give_body(spawned, body)
+                .map_err(|_| ScenarioError::Place(PlaceError::NoSuchEntity(spawned)))?;
+        }
     }
     Ok(sim)
 }

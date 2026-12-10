@@ -1,6 +1,6 @@
 # Scenario format
 
-A scenario is a seed, a detail map, the starting actors, the controlled character's knowledge
+A scenario is a seed, a detail map, the controlled character's tile, the starting actors, the controlled character's knowledge
 and a command script, run headless
 (Decision 0026-1). Scenarios live in `scenarios/*.json`.
 
@@ -8,6 +8,7 @@ and a command script, run headless
 {
   "seed": 7,
   "map": { "tile_size": 1.0, "rows": [["grass", "grass", "grass"]] },
+  "character": { "position": { "x": 1, "y": 0 } },
   "actors": [
     { "creature": "grey_wolf", "position": { "x": 0, "y": 0 } },
     { "creature": "fiendish_wolf", "position": { "x": 2, "y": 0 } }
@@ -25,7 +26,8 @@ and a command script, run headless
 |---|---|
 | `seed` | The run's seed; every keyed draw derives from it |
 | `map` | The detail map (Decision 0137-4): `tile_size`, the length of a tile's side in metres (positive), and `rows`, ground keys from content (`content/grounds/`), north row first, each row west to east, every row as long as the first. Ragged rows fail the load; a ground content lacks fails the run, naming it |
-| `actors` | The starting actors, created in this order, each a content reference on a tile: `{ "creature": <creature id>, "position": { "x": <column>, "y": <row> } }` (spec 0004 step 11a, spec 0137 step 4); `x` counts from the west edge and `y` from the north edge, from 0. An actor off the map fails the load, naming its place in `actors`, its creature and its position. Each spawns at tick 0 with its listed traits expanded (`Spawned` logs them) and waits its `wind_up` plus `recovery` again and again. An unknown id fails the run before anything spawns |
+| `character` | The controlled character: `{ "position": { "x": <column>, "y": <row> } }`, on the same axes as an actor's (the owner, on #150; spec 0137 step 6a). Required: a missing position fails the load, naming `position`, and one off the map fails the load, naming the position. Sensing reads from this tile |
+| `actors` | The starting actors, created in this order, each a content reference on a tile: `{ "creature": <creature id>, "position": { "x": <column>, "y": <row> } }` (spec 0004 step 11a, spec 0137 step 4); `x` counts from the west edge and `y` from the north edge, from 0. An actor off the map fails the load, naming its place in `actors`, its creature and its position. Each spawns at tick 0 with its listed traits expanded (`Spawned` logs them) and a copy of its creature's body plan and size as its `Body` component (`abhelm_sim::body`, Decision 0078-3; none if the entry names neither) and waits its `wind_up` plus `recovery` again and again. An unknown id fails the run before anything spawns |
 | `knowledge` | Optional; the controlled character's held facts (Decision 0137-5, spec 0137 step 5), a list of `{ "subject", "about", "evidence" }`. `subject` is a creature or classification key from content; `about` is `"recognition"`, `{ "trait": <trait id> }` or `{ "part": <part kind> }` (`leg`, `tail`…); `evidence` is `"seen"` or `"heard"`. A subject, trait or part kind content lacks fails the run before anything spawns, naming it. A fact listed twice keeps its stronger evidence (`seen` over `heard`), so the list's order never matters. The facts become the character's `Knowledge` component (`abhelm_sim::mind`) |
 | `script` | The controlled character's commands, in tick order: `tick` (whole ticks, 1 ms each) and `command` (`{ "wait": <seconds> }`) |
 | `last_tick` | The tick the run ends on |

@@ -8,9 +8,11 @@ use std::path::{Path, PathBuf};
 use abhelm_content::{CheckedContent, CheckedCreature, ContentFile, load};
 use abhelm_quantities::Ticks;
 use abhelm_sim::action::Action;
+use abhelm_sim::body::Body;
 use abhelm_sim::space::TilePosition;
 use abhelm_sim::traits::{TraitId, TraitLevel};
 
+use crate::body_copy::copied_body;
 use crate::scenario::{ScenarioActor, ScenarioError};
 
 /// Every content file under `directory`, at any depth, loaded and checked.
@@ -45,7 +47,7 @@ fn json_files(directory: &Path, paths: &mut Vec<PathBuf>) -> Result<(), Scenario
     Ok(())
 }
 
-/// A scenario actor resolved against content: what it lists, and what it repeats.
+/// A scenario actor resolved against content: what it lists, what it repeats, and its body.
 pub(crate) struct ResolvedActor {
     /// The traits its creature entry lists; the sim expands them at spawn.
     pub listed: BTreeMap<TraitId, TraitLevel>,
@@ -53,6 +55,8 @@ pub(crate) struct ResolvedActor {
     pub repeat: Action,
     /// The tile it starts on.
     pub position: TilePosition,
+    /// A copy of its plan and its size, if its entry has either.
+    pub body: Option<Body>,
 }
 
 /// Resolves every one of `actors` against `content`, before anything spawns, so an unknown
@@ -76,6 +80,7 @@ pub(crate) fn resolve_actors(
                 listed: creature.traits.clone(),
                 repeat: repeat(actor, creature)?,
                 position: actor.position.into(),
+                body: copied_body(creature, content),
             })
         })
         .collect()

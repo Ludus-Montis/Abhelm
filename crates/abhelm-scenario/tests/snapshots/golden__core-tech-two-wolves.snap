@@ -3,7 +3,7 @@ source: crates/abhelm-scenario/tests/golden.rs
 expression: record.snapshot
 ---
 {
-  "save_version": 4,
+  "save_version": 5,
   "seed": 7,
   "tick": 6000,
   "controlled": 4294967296,
@@ -24,6 +24,132 @@ expression: record.snapshot
     4294967298
   ],
   "components": {
+    "body": [
+      {
+        "entity": 4294967297,
+        "value": {
+          "parts": {
+            "front_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "front_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "head": {
+              "inside": null,
+              "kind": "head",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "heart": {
+              "inside": "torso",
+              "kind": "heart",
+              "revealed_by": []
+            },
+            "hind_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "hind_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "tail": {
+              "inside": null,
+              "kind": "tail",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "torso": {
+              "inside": null,
+              "kind": "torso",
+              "revealed_by": [
+                "sight"
+              ]
+            }
+          },
+          "size": 1.1
+        }
+      },
+      {
+        "entity": 4294967298,
+        "value": {
+          "parts": {
+            "front_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "front_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "head": {
+              "inside": null,
+              "kind": "head",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "heart": {
+              "inside": "torso",
+              "kind": "heart",
+              "revealed_by": []
+            },
+            "hind_left_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "hind_right_leg": {
+              "inside": null,
+              "kind": "leg",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "tail": {
+              "inside": null,
+              "kind": "tail",
+              "revealed_by": [
+                "sight"
+              ]
+            },
+            "torso": {
+              "inside": null,
+              "kind": "torso",
+              "revealed_by": [
+                "sight"
+              ]
+            }
+          },
+          "size": 1.1
+        }
+      }
+    ],
     "knowledge": [],
     "repeat_action": [
       {
@@ -44,6 +170,13 @@ expression: record.snapshot
       }
     ],
     "tile_position": [
+      {
+        "entity": 4294967296,
+        "value": {
+          "x": 1,
+          "y": 0
+        }
+      },
       {
         "entity": 4294967297,
         "value": {

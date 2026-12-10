@@ -40,6 +40,7 @@ fn content() -> CheckedContent {
 fn scenario_json(knowledge: &str) -> String {
     format!(
         r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": [["grass", "grass"]] }},
+             "character": {{ "position": {{ "x": 0, "y": 0 }} }},
              "actors": [{{ "creature": "grey_wolf", "position": {{ "x": 1, "y": 0 }} }}],
              "knowledge": {knowledge}, "script": [], "last_tick": 10 }}"#
     )

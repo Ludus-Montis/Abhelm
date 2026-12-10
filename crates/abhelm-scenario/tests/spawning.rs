@@ -18,7 +18,7 @@ fn content() -> abhelm_content::CheckedContent {
 
 fn scenario(actors: &str) -> Scenario {
     let json = format!(
-        r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": [["grass", "grass"]] }}, "actors": {actors}, "script": [{{ "tick": 0, "command": {{ "wait": 6.0 }} }}], "last_tick": 6000 }}"#
+        r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": [["grass", "grass"]] }}, "character": {{ "position": {{ "x": 0, "y": 0 }} }}, "actors": {actors}, "script": [{{ "tick": 0, "command": {{ "wait": 6.0 }} }}], "last_tick": 6000 }}"#
     );
     Scenario::from_json(&json).expect("the scenario parses")
 }
