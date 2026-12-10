@@ -314,6 +314,11 @@ Scenarios:
 
 Done when: `crates/abhelm-perception/tests/perceived_view.rs` is green.
 
+Note from step 7: `recognise` takes `Subjects` (each subject's traits and body, or a
+classification's requirements), and only a launcher can build it from content. This step
+passes it to the sim port alongside the trait registry, and builds it from
+`CheckedContent` (creatures with their plans, and classifications).
+
 ### Step 9: Glyph view: map, list and inspect panel
 **Needs:** step 8
 **Touches:** `frontends/abhelm-glyph/src/`
@@ -357,6 +362,12 @@ end state and its digest). Alternatives: unit tests only (no showcase for Gate 2
   appear nowhere in any view; reversed spawn order gives the same digest.
 
 Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the replay.
+
+Note from step 7: best overlap tries every held kind before any classification, so a giant
+snake sharing a visible part kind (a `head`, a `tail`) or a size with `grey_wolf`, `rat` or
+`dog` reads as a likeness of that kind, not as "a reptile". The content here must keep the
+snake's visible elements apart from the held kinds', or the owner settles the order in a
+new Decision.
 
 ## Built
 - Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).

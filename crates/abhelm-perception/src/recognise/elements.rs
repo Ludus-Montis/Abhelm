@@ -53,7 +53,7 @@ impl Visible {
     }
 
     /// How many elements the two share: common traits, common parts by count, and the
-    /// size if equal.
+    /// size if both have one and it is equal: two missing sizes are not evidence of a likeness.
     pub(super) fn shared(&self, other: &Visible) -> u32 {
         let traits = self.traits.intersection(&other.traits).count();
         let parts: u32 = self
@@ -61,7 +61,7 @@ impl Visible {
             .iter()
             .map(|(kind, n)| (*n).min(other.parts.get(kind).copied().unwrap_or(0)))
             .sum();
-        let size = u32::from(same_size(self.size, other.size));
+        let size = u32::from(self.size.is_some() && same_size(self.size, other.size));
         u32::try_from(traits).unwrap_or(u32::MAX) + parts + size
     }
 
