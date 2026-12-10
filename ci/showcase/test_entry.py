@@ -102,6 +102,13 @@ class Named(unittest.TestCase):
         self.assertEqual(found, [("first", screen(0)), ("inspect00", "inspect00.ppm"),
                                  ("likened", "inspect01.ppm"), ("inspect02", "inspect02.ppm")])
 
+    def test_the_three_behaviours_of_spec_0137_name_its_stills_after_the_first(self):
+        made = capture(inspect_screens=3, screen_digests=["a"] * 11)
+        found = results(**{"0137/recognised": ("shown", 0), "0137/likened": ("shown", 1),
+                           "0137/categorised": ("shown", 2)})
+        self.assertEqual([m for m, _ in stills(made, found)],
+                         ["first", "recognised", "likened", "categorised"])
+
     def test_the_clip_still_holds_each_inspect_screen_by_its_file(self):
         held = frames(capture(inspect_screens=2))[11:]
         self.assertEqual(held[0], "inspect00.ppm")

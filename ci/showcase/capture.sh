@@ -24,7 +24,8 @@ shift 6
 if [ "$#" -eq 0 ]; then
   for path in scenarios/*.json; do
     case "$path" in *'*'*) continue ;; esac
-    jq -e '(.shows // []) | length > 0' "$path" > /dev/null && set -- "$@" "$path"
+    if jq -e '(.shows // []) | length > 0' "$path" > /dev/null; then set -- "$@" "$path"
+    else echo "== $(basename "$path" .json): shows nothing, not captured"; fi
   done
 fi
 here=$(cd "$(dirname "$0")" && pwd)
