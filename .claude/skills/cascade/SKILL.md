@@ -95,7 +95,7 @@ For **every** ready step (no cap):
      branch from it and target it as the PR base.`
 3. Comment `Started step <id>: <session link>` on the record and move the step to Running.
 
-Schedule no fallback or backup check (`send_later`): step sessions fire the coordinator
+Schedule no fallback or backup check (`send_later`); the one-shot usage-limit resume below is not one, it is the only scheduled wake besides step reports: step sessions fire the coordinator
 task when they report, and the owner runs `/cascade status #C` to look in.
 
 **Pacing on the usage limit (Decision 0221-2).** There is no cap; the cascade backs off
@@ -112,6 +112,7 @@ when refused.
   `Start a new session with: /cascade continue #C`, tell the owner, and stop. Never retry in a
   loop.
 - When the resume fires, the run proceeds as any other run and sets State back to `running`.
+- When the cascade is done or stopped, also delete any pending resume task; a resumed run that finds State `done` ends at once.
 
 ## Step sessions (the `(cascade #C)` suffix)
 They build as `/implement-step` says. At the end, they:
