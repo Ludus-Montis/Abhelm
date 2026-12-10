@@ -32,7 +32,7 @@ coordinator is the only writer of its body and edits it in place. Step sessions 
 comments. The body:
 
 ```markdown
-**State:** running | paused | blocked on <what> | done
+**State:** running | paused on usage limit until <time> | paused | blocked on <what> | done
 **Mode:** spec NNNN | auto
 **Coordinator task:** <trigger id>
 **Last run:** <ISO time of the last run's start>
@@ -46,7 +46,7 @@ comments. The body:
 ```
 
 The first word of **State** also sets the record's Project Status
-(`.github/workflows/cascade-status.yml`): `running` is In progress, `paused` or `blocked` is
+(`.github/workflows/cascade-status.yml`): `running` is In progress, `paused` (including `paused on usage limit`) or `blocked` is
 Next, `done` is Done. Keep that word exact.
 
 The record is **blocked by** each step issue it covers: a GitHub issue dependency, so the
@@ -95,12 +95,24 @@ For **every** ready step (no cap):
      branch from it and target it as the PR base.`
 3. Comment `Started step <id>: <session link>` on the record and move the step to Running.
 
-Schedule no fallback or backup check (`send_later`): step sessions fire the coordinator
+Schedule no fallback or backup check (`send_later`); the one-shot usage-limit resume below is not one, it is the only scheduled wake besides step reports: step sessions fire the coordinator
 task when they report, and the owner runs `/cascade status #C` to look in.
 
-If `create_session` is refused for a depth limit, set State to blocked, post
-`Start a new session with: /cascade continue #C`, tell the owner, and stop. Never retry in a
-loop.
+**Pacing on the usage limit (Decision 0221-2).** There is no cap; the cascade backs off
+when refused.
+- If `create_session` is refused for the **usage limit**, leave the refused steps under
+  **Ready**, set State to `paused on usage limit until <time>`, and create one one-shot
+  task with `create_trigger` (`run_once_at` the reset time the refusal names, or five hours
+  from now if it names none; `persistent_session_id` unset; prompt that fires the
+  coordinator task, e.g. `fire_trigger` of the record's **Coordinator task:**, or
+  `create_new_session_on_fire` with the `/cascade continue #C` prompt). Comment the time on
+  the record, then end. Create the resume task once: if State already says paused on usage
+  limit, do not create another.
+- If it is refused for **any other reason** (a depth limit), set State to `blocked`, post
+  `Start a new session with: /cascade continue #C`, tell the owner, and stop. Never retry in a
+  loop.
+- When the resume fires, the run proceeds as any other run and sets State back to `running`.
+- When the cascade is done or stopped, also delete any pending resume task; a resumed run that finds State `done` ends at once.
 
 ## Step sessions (the `(cascade #C)` suffix)
 They build as `/implement-step` says. At the end, they:
