@@ -267,3 +267,15 @@ fn the_view_is_the_same_whatever_the_spawn_order() {
 
     assert_eq!(look(&mut forward), look(&mut reversed));
 }
+
+#[test]
+fn the_view_holds_the_tile_the_character_is_on() {
+    let view = look(&mut world(creatures()));
+    assert_eq!(
+        view.character_at,
+        Some(api::TilePosition {
+            x: CHARACTER_AT.x,
+            y: CHARACTER_AT.y
+        })
+    );
+}

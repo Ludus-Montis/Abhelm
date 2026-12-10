@@ -18,6 +18,8 @@ use abhelm_sim::traits::{Sense, TraitId, TraitRegistry};
 /// What the controlled character senses now.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Sensed {
+    /// The tile the character senses from; none when it is on no tile.
+    pub from: Option<TilePosition>,
     /// The tiles in sight range, row-major.
     pub tiles: Vec<TilePosition>,
     /// Each entity on those tiles but the character itself: tiles row-major. The order
@@ -64,6 +66,7 @@ pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sen
         })
         .collect();
     Sensed {
+        from: Some(from),
         tiles: sim.tiles_within(from, sight_range),
         things,
     }

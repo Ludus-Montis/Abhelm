@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 /// What the controlled character perceived when an advance returned.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct PerceivedView {
+    /// The tile the controlled character is on; none when it is on no tile.
+    pub character_at: Option<TilePosition>,
     /// The tiles in sight, row-major.
     pub tiles: Vec<TileInSight>,
     /// What is perceived on them, in order of believed tile, then subject key.
