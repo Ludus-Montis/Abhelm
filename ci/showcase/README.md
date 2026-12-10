@@ -18,10 +18,13 @@ job summary.
 in a folder: from the binary store, or built once and stored. Then `capture.sh`, for each
 `scenarios/*.json` in name order:
 - `abhelm-glyph capture <scenario> <dir>` (step 7a): a 1280×720 screen every 33 ticks and
-  `capture.json` with the capture moments.
+  `capture.json` with the capture moments, then one `inspect<NN>.ppm` per percept with its
+  inspect panel shown (spec 0137 step 9).
 - `pr<N>-<sha7>-<scenario>.webm` (VP9 at 30 screens a second, about real time; re-encoded
-  at a lower rate if over 5 MB) and `pr<N>-<sha7>-<scenario>-<moment>.webp` for `first`,
-  `key`, `midpoint` and `last`, each its moment's screen (no `key` still without a command).
+  at a lower rate if over 5 MB): the clock's screens, then each inspect screen held for 3 s
+  (`entry.py frames`, spec 0137 step 11). `pr<N>-<sha7>-<scenario>-<moment>.webp` for `first`,
+  `key`, `midpoint` and `last`, each its moment's screen (no `key` still without a command),
+  then one per inspect screen, `inspect00`, `inspect01`, ….
   `<sha7>` is the PR's head commit.
 
 `entry.py` turns each scenario's `capture.json` into its entry: asset URLs, moments, seed,

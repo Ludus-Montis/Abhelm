@@ -33,6 +33,13 @@ class Comment(unittest.TestCase):
         self.assertNotIn("-key.webp", rows[1])
         self.assertIn("[clip](https://x/lone-wolf.webm)", rows[1])
 
+    def test_a_row_shows_every_still_in_the_entry_order(self):
+        stills = ("first", "key", "midpoint", "last", "inspect00", "inspect01")
+        row = [line for line in body({**CAPTURE, "scenarios": [made("seen", stills)]}, SITE)
+               .splitlines() if line.startswith("| `")][0]
+        shown = [row.index(f"![{m}](") for m in stills]
+        self.assertEqual(shown, sorted(shown))
+
     def test_the_comment_links_the_run_and_the_showcase_tab_and_ends_with_the_footer(self):
         text = body(CAPTURE, SITE)
         self.assertIn(RUN, text)
