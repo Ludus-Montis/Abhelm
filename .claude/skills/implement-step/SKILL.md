@@ -134,5 +134,5 @@ Here S1.1, S1.2 and S1.3 are closed, and S1.4 stays open.
 ## 8. Stop
 Don't poll CI and don't merge. Tell the owner the PR link and what landed in two lines,
 then **end with the next command**: the next ready step (`/implement-step #M`), or "next
-is a design round on <subject>". Started by a cascade? Report to the coordinator as
-`/cascade` says.
+is a design round on <subject>". Started by a cascade (`(cascade #C)`)? Comment on the
+record and fire its coordinator task, as `/cascade` says. Never `send_message`.

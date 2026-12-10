@@ -13,7 +13,7 @@ types asks which one it is.
 | Triage | `/triage` | Labels and prioritises `needs-triage` issues, routes them | Write code or Decisions |
 | Design | `/design-round #N` | Pre-mortem, options, Decision drafts, a spec | Write code |
 | Implementation | `/implement-step #N` | Builds one spec step, opens one PR, stops | Re-plan what the spec settles |
-| Cascade coordinator | `/cascade #spec` or `/cascade auto` | Starts step sessions, keeps the cascade record | Build steps itself, merge |
+| Cascade coordinator | `/cascade #spec` or `/cascade auto` | Starts step sessions, keeps the cascade record; a fresh run per fired task | Build steps itself, merge |
 
 A session lives for one topic or step. A session whose context has been summarised more
 than once hands over (`/handoff`) and ends.
@@ -50,8 +50,14 @@ settles just enough across `docs/design/01`–`07` for that slice.
 ### 4. Build
 - **By command:** `/implement-step #N`. One step per session, one PR per step.
 - **Cascade:** `/cascade #spec`. A coordinator starts every ready step at once (its Needs
-  met and its Touches not overlapping a running step's), with **no cap**. Each step
-  reports back, and the coordinator starts whatever has become ready. The coordinator and
+  met and its Touches not overlapping a running step's), with **no cap**. The coordinator
+  is stateless (Decision 0221-1): `/cascade` creates a scheduled task with no schedule that
+  starts a fresh coordinator run each time it is fired, and the record issue holds all state
+  (**Coordinator task:**, **Last run:**). Each step comments its report on the record and
+  fires that task; the run reads the record and the comments since **Last run:**, starts
+  whatever has become ready and ends without waiting. A start is claimed by the earliest
+  `Starting step` comment, so runs fired together start each step once. The task is deleted
+  when the cascade is done or stopped. The coordinator and
   the step sessions run on Sonnet; a step whose spec says `**Model:** opus` runs on Opus,
   and design rounds stay on Opus.
 - **Fully auto:** only when the owner says so (`/cascade auto`). The same coordinator, but
