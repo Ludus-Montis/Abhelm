@@ -225,6 +225,8 @@ Scenarios:
 
 Done when: `tools/site/test_showcase_tab.py` is green.
 
+Note (from step 3): behaviours that select the same percept share one still; show every caption of a still, not only the first.
+
 ### Step 7: The visible mark, and `?` narrowed
 **Needs:** none
 **Touches:** `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/src/present/`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/tests/`, `crates/abhelm-scenario/tests/know_your_enemy_seen.rs`, `crates/abhelm-scenario/tests/snapshots/`
