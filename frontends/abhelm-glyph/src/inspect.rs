@@ -1,11 +1,12 @@
 //! The inspect panel: the selected percept's elements, not prose (spec 0137 step 9). Each
 //! trait and part the character holds about what it takes the percept to be, its trust mark
-//! drawn as a style: confirmed bold, heard plain, assumed dim, open `?` (Decision 0137-5).
+//! drawn as a style: confirmed bold and bright, heard plain, assumed italic and dim, visible
+//! green, open `?` (Decisions 0137-5, 0275-5). The panel's title is the legend.
 
 use abhelm_api::{Aspect, PerceivedElement, Percept, TrustMark};
 use ratatui::Frame;
 use ratatui::layout::Rect;
-use ratatui::style::{Modifier, Style};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Paragraph};
 
@@ -14,9 +15,36 @@ use crate::percept_list::description;
 
 /// Draws the inspect panel for `selected` into `area`; empty when nothing is selected.
 pub fn draw(canvas: &mut Frame, area: Rect, selected: Option<&Percept>) {
-    let block = Block::bordered().title(" Inspect ");
+    let block = Block::bordered().title(legend());
     let lines = selected.map(lines).unwrap_or_default();
     canvas.render_widget(Paragraph::new(lines).block(block), area);
+}
+
+/// The panel's title: each trust mark's word in its own style.
+fn legend() -> Line<'static> {
+    let marks = [
+        ("confirmed", TrustMark::Confirmed),
+        ("heard", TrustMark::Heard),
+        ("assumed", TrustMark::Assumed),
+        ("visible", TrustMark::Visible),
+    ];
+    let mut spans = vec![Span::raw(" Inspect  ")];
+    for (word, mark) in marks {
+        spans.push(Span::styled(word, mark_style(mark)));
+        spans.push(Span::raw("  "));
+    }
+    spans.push(Span::raw("? open "));
+    Line::from(spans)
+}
+
+/// How a fact with `mark` is drawn.
+fn mark_style(mark: TrustMark) -> Style {
+    match mark {
+        TrustMark::Confirmed => Style::new().add_modifier(Modifier::BOLD).fg(Color::White),
+        TrustMark::Heard | TrustMark::Open => Style::new(),
+        TrustMark::Assumed => Style::new().add_modifier(Modifier::ITALIC | Modifier::DIM),
+        TrustMark::Visible => Style::new().fg(Color::Green),
+    }
 }
 
 fn lines(percept: &Percept) -> Vec<Line<'static>> {
@@ -59,13 +87,12 @@ fn marked(percept: &Percept, key_of: impl Fn(&Aspect) -> Option<&String>) -> Vec
         .iter()
         .filter_map(|(aspect, mark)| {
             let key = key_of(aspect)?;
-            Some(match mark {
-                TrustMark::Confirmed => (words(key), Style::new().add_modifier(Modifier::BOLD)),
-                // Visible is styled apart in step 8 (Decision 0275-5); plain until then.
-                TrustMark::Heard | TrustMark::Visible => (words(key), Style::new()),
-                TrustMark::Assumed => (words(key), Style::new().add_modifier(Modifier::DIM)),
-                TrustMark::Open => ("?".to_owned(), Style::new()),
-            })
+            let name = if *mark == TrustMark::Open {
+                "?".to_owned()
+            } else {
+                words(key)
+            };
+            Some((name, mark_style(*mark)))
         })
         .collect()
 }
