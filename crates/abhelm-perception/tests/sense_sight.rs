@@ -155,3 +155,31 @@ proptest! {
         prop_assert_eq!(by_tile(&world(&tiles)), by_tile(&world(&reversed)));
     }
 }
+
+/// A wolf and a bare creature (no traits, no body) on `WOLF_AT`, spawned wolf first or not.
+fn shared_tile(wolf_first: bool) -> Sim {
+    let mut sim = world(&[]);
+    for is_wolf in [wolf_first, !wolf_first] {
+        let traits = if is_wolf {
+            wolf_traits()
+        } else {
+            BTreeMap::new()
+        };
+        let creature = sim
+            .spawn(traits, Action::Wait(Ticks(300)), &registry())
+            .expect("spawns");
+        if is_wolf {
+            sim.give_body(creature, wolf_body()).expect("given");
+        }
+        sim.place(creature, WOLF_AT).expect("on the map");
+    }
+    sim
+}
+
+#[test]
+fn things_sharing_a_tile_come_in_the_same_order_whatever_the_spawn_order() {
+    let wolf_first = sense::by_sight(&shared_tile(true), &registry(), SIGHT_RANGE);
+    let wolf_last = sense::by_sight(&shared_tile(false), &registry(), SIGHT_RANGE);
+
+    assert_eq!(wolf_first, wolf_last);
+}
