@@ -46,6 +46,7 @@ This file points to the rules; it doesn't copy them. The process is `docs/proces
 | Design | `/design-round #N` | The issue, `docs/design/`, `docs/decisions/INDEX.md` |
 | Implementation | `/implement-step #N` | The step in its spec, the Decisions it cites |
 | Cascade / auto | `/cascade #spec`, `/cascade auto` (only when the owner says so) | The cascade issue |
+| Slice review | `/review-slice #spec` | The spec, its showcase capture, `docs/reviews/` |
 
 Also: `/capture` (an idea becomes an issue), `/decision` (draft one), `/find-decision`,
 `/handoff`, `/devlog`. If a request mixes design and implementation, ask which session this is.

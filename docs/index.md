@@ -9,6 +9,7 @@ here (checked by `cargo xtask docs`).
 
 ## Explanation: why it is this way
 - [Decisions](decisions/INDEX.md) ([how they work](decisions/README.md))
+- [Slice reviews](reviews/README.md): finished slices walked with the owner
 - Design explorations:
   [01 Perception](design/01-perception-and-presentation.md),
   [02 Knowledge](design/02-knowledge-and-learning.md),

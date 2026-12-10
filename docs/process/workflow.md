@@ -14,6 +14,7 @@ types asks which one it is.
 | Design | `/design-round #N` | Pre-mortem, options, Decision drafts, a spec | Write code |
 | Implementation | `/implement-step #N` | Builds one spec step, opens one PR, stops | Re-plan what the spec settles |
 | Cascade coordinator | `/cascade #spec` or `/cascade auto` | Starts step sessions, keeps the cascade record; a fresh run per fired task | Build steps itself, merge |
+| Slice review | `/review-slice #spec` | Walks a finished slice with the owner, records it in `docs/reviews/`, captures and triages its findings | Write code, settle a design question that needs a round |
 
 A session lives for one topic or step. A session whose context has been summarised more
 than once hands over (`/handoff`) and ends.
@@ -85,6 +86,11 @@ then merges. **The merge is Gate 2.**
   `design` issue for the next round. The PR merges as specified, or the owner closes it.
 
 ### 7. Reflection
+- **Slice review:** once a spec's steps are built, the owner starts `/review-slice #spec`
+  (Decision 0278-1). It walks the slice's showcase against the spec, its declared
+  behaviours (Decision 0275-1) and the truth beside them (Decision 0275-3), records
+  `docs/reviews/NNNN-slug.md`, captures each finding the owner keeps, and triages those
+  issues in the same session. It comes before the next design round, which reads it.
 - **End of each slice:** when its last step issue closes, its milestone closes and a
   `playtest` issue opens with the showcase scenario, the run command and prompts (Decision
   0076-1). The owner's notes go to `docs/playtests/` and feed the next round.

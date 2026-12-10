@@ -73,3 +73,9 @@ run the task and copy the index it prints.
 | [0221-2](0221-2-cascade-paces-on-usage-limit.md) | A cascade paces itself on the usage limit instead of a cap | accepted |
 | [0221-3](0221-3-free-stacking-merged-bottom-up.md) | Free stacking, updated by merge and merged bottom-up | accepted |
 | [0222-1](0222-1-bare-fixed-closes-a-finding.md) | A bare `Fixed` reply closes a review finding | accepted |
+| [0275-1](0275-1-behaviours-declared-and-checked.md) | A spec declares the behaviours it adds; the capture checks and names them | accepted |
+| [0275-2](0275-2-what-a-showcase-captures.md) | The showcase captures scenarios that show behaviours, with named stills | accepted |
+| [0275-3](0275-3-truth-sidecar.md) | Truth is captured beside the showcase, never in a frontend | accepted |
+| [0275-4](0275-4-milestone-captures.md) | Milestone captures show by default; the rest fold away | accepted |
+| [0275-5](0275-5-perceived-element-marks.md) | Seen-but-not-known elements show; `?` means seen but not understood | accepted |
+| [0278-1](0278-1-slice-review.md) | A finished slice is reviewed with the owner, then its findings are triaged | accepted |
