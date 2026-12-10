@@ -69,3 +69,6 @@ run the task and copy the index it prints.
 | [0192-1](0192-1-devlog-entry-a-short-record.md) | A devlog entry is a short record of design thinking, lessons and visible progress | accepted |
 | [0192-2](0192-2-devlog-drafted-in-an-interview.md) | An entry is drafted in an interview with the owner | accepted |
 | [0192-3](0192-3-nightly-devlog-nudge.md) | A nightly nudge when material progress has landed, not a nightly draft | accepted |
+| [0221-1](0221-1-stateless-cascade-coordinator.md) | A stateless cascade coordinator, run by a fired task | accepted |
+| [0221-2](0221-2-cascade-paces-on-usage-limit.md) | A cascade paces itself on the usage limit instead of a cap | accepted |
+| [0221-3](0221-3-free-stacking-merged-bottom-up.md) | Free stacking, updated by merge and merged bottom-up | accepted |
