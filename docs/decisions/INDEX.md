@@ -81,5 +81,5 @@ run the task and copy the index it prints.
 | [0278-1](0278-1-slice-review.md) | A finished slice is reviewed with the owner, then its findings are triaged | accepted |
 | [0297-1](0297-1-carried-facts-keep-how-held.md) | A fact keeps how it is held; the identification is shown apart | accepted |
 | [0297-2](0297-2-percept-description-is-data.md) | A percept carries a description as data; a frontend only phrases it | accepted |
-| [0313-1](0313-1-coordinator-is-the-starting-session.md) | The cascade coordinator is the starting session, woken by step messages; it hands off on the second summary | accepted |
+| [0313-1](0313-1-coordinator-is-the-starting-session.md) | The cascade coordinator is the session that started it, woken by step messages | accepted |
 | [0313-2](0313-2-cascade-plan-and-deviation.md) | A cascade is planned at the start; a report without deviation takes the fast path | accepted |
