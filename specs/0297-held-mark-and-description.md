@@ -118,7 +118,7 @@ Scenarios:
   descriptors.
 - Given the same scene built in the opposite order, then the descriptions are equal.
 
-Done when: `crates/abhelm-perception/tests/perceived_view.rs` is green.
+Done when: `crates/abhelm-perception/tests/description.rs` is green (the shared fixtures moved to `tests/fixtures/perceived_world.rs`, which keeps `perceived_view.rs` under the size limit).
 
 ### Step 3: The Inspect panel phrases the description
 **Needs:** step 2
