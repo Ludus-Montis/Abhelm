@@ -57,7 +57,11 @@ settles just enough across `docs/design/01`–`07` for that slice.
   fires that task; the run reads the record and the comments since **Last run:**, starts
   whatever has become ready and ends without waiting. A start is claimed by the earliest
   `Starting step` comment, so runs fired together start each step once. The task is deleted
-  when the cascade is done or stopped. The coordinator and
+  when the cascade is done or stopped. It paces on the usage limit instead of a cap
+  (Decision 0221-2): when `create_session` is refused for it, the refused steps stay
+  **Ready**, State becomes `paused on usage limit until <time>`, and one one-shot task fires
+  the coordinator task at the reset time the refusal names (or five hours later); any other
+  refusal sets State `blocked` and tells the owner, with no retry loop. The coordinator and
   the step sessions run on Sonnet; a step whose spec says `**Model:** opus` runs on Opus,
   and design rounds stay on Opus.
 - **Fully auto:** only when the owner says so (`/cascade auto`). The same coordinator, but
