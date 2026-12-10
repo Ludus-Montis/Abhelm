@@ -16,7 +16,8 @@ pub use abhelm_quantities::{Tick, Ticks};
 pub use advance::{Advance, AdvanceError, StopCondition, StopReason};
 pub use command::{Command, CommandScript};
 pub use perceived::{
-    Aspect, GroundId, IdentificationTier, Likeness, PartKindId, PerceivedElement, PerceivedView,
-    Percept, PerceptId, SizeComparison, SubjectId, TileInSight, TilePosition, TraitId, TrustMark,
+    Aspect, Description, Descriptor, GroundId, IdentificationTier, Likeness, PartKindId,
+    PerceivedElement, PerceivedView, Percept, PerceptId, SizeComparison, SubjectId, TileInSight,
+    TilePosition, TraitId, TrustMark,
 };
 pub use port::Port;

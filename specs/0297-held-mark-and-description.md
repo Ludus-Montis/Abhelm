@@ -143,3 +143,4 @@ Done when: `frontends/abhelm-glyph/tests/render.rs` is green; the showcase scena
 ## Built
 <!-- step, PR, date -->
 - Step 1: carried facts keep how they are held; `TrustMark::Assumed` removed (PR pending).
+- Step 2: a percept carries its description (identification, then descriptors in class order) (PR pending).

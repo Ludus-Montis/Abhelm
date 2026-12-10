@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use abhelm_api::{
-    Aspect, IdentificationTier, Likeness, Percept, PerceptId, SizeComparison, SubjectId,
-    TilePosition, TrustMark,
+    Aspect, Description, Descriptor, IdentificationTier, Likeness, Percept, PerceptId,
+    SizeComparison, SubjectId, TilePosition, TrustMark,
 };
 
 /// A percept before it is named: everything the character believes about one thing. Its
@@ -67,14 +67,30 @@ fn reading_order(first: &Believed, second: &Believed) -> std::cmp::Ordering {
 }
 
 fn percept(id: PerceptId, believed: Believed) -> Percept {
+    let description = description(&believed);
     Percept {
         id,
         at: believed.at,
         tier: believed.tier,
         subject: believed.subject,
         likeness: believed.likeness,
+        description,
         size_comparison: believed.size_comparison,
         facts: believed.facts,
+    }
+}
+
+/// The identification, then the descriptors in class order (size first); one rule for
+/// every percept, so no frontend orders them.
+fn description(believed: &Believed) -> Description {
+    Description {
+        identified_as: believed.subject.clone(),
+        descriptors: believed
+            .size_comparison
+            .iter()
+            .cloned()
+            .map(Descriptor::SizeComparison)
+            .collect(),
     }
 }
 
