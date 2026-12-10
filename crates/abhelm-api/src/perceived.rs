@@ -54,8 +54,27 @@ pub struct Percept {
     pub likeness: Option<Likeness>,
     /// Its size, as the held kind whose typical size is nearest.
     pub size_comparison: Option<SizeComparison>,
+    /// What it is taken to be, then what is perceived about it (Decision 0297-2).
+    pub description: Description,
     /// Each trait and part of the matched subject, with how the character holds it.
     pub facts: BTreeMap<Aspect, TrustMark>,
+}
+
+/// What a percept is taken to be, then what is perceived about it, as data a frontend
+/// phrases (Decision 0297-2). No prose: the order is decided once, the words are not.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct Description {
+    /// The held subject it is taken to be; none when nothing held matches.
+    pub identified_as: Option<SubjectId>,
+    /// What is perceived about it, in class order (size first).
+    pub descriptors: Vec<Descriptor>,
+}
+
+/// One perceived thing about a percept, by class.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Descriptor {
+    /// Its size, by comparison with a held kind.
+    SizeComparison(SizeComparison),
 }
 
 /// How specifically a percept is identified.
