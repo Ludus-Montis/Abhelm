@@ -288,3 +288,4 @@ Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 Done when: the PR's capture shows all five behaviours as shown.
 
 ## Built
+- Step 2: `ci/showcase/behaviours.py` checks a scenario's `shows` against `views.json`; `know-your-enemy-seen` shows 0137's three behaviours.

@@ -67,5 +67,6 @@ fn mark_name(mark: TrustMark) -> &'static str {
         TrustMark::Heard => "heard",
         TrustMark::Assumed => "assumed",
         TrustMark::Open => "open",
+        TrustMark::Visible => "visible",
     }
 }

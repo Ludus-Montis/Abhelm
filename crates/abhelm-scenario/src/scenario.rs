@@ -35,6 +35,10 @@ pub struct Scenario {
     pub knowledge: Vec<ScenarioFact>,
     /// The commands for the controlled character, in tick order.
     pub script: Vec<ScriptEntry>,
+    /// The behaviours this scenario shows, each `NNNN/id` (spec 0275 step 2). The capture
+    /// checks them; the runner ignores them.
+    #[serde(default)]
+    pub shows: Vec<String>,
     /// The tick the run ends on.
     pub last_tick: u64,
 }

@@ -13,8 +13,11 @@ Usage:
                                                      <label>-<sha7>-<scenario> (playtest)
   entry.py stills <capture.json>                   - prints "<moment> <screen file>" lines
   entry.py frames <capture.json>                   - prints the clip's screen files, in order
-  entry.py entry <capture.json> <base-url> <prefix> - prints the entry
+  entry.py entry <capture.json> <base-url> <prefix> [behaviours.json]
+                                                   - prints the entry, with the behaviours'
+                                                     results (behaviours.py check) if given
 """
+
 import json
 import sys
 
@@ -51,8 +54,9 @@ def stills(capture: dict) -> list:
     return clock + [(m, f"{m}.ppm") for m in inspect_moments(capture)]
 
 
-def scenario_entry(capture: dict, base_url: str, name_prefix: str) -> dict:
-    return {
+def scenario_entry(capture: dict, base_url: str, name_prefix: str, behaviours=None) -> dict:
+    """The scenario's entry; `behaviours` (behaviours.py's results) is listed when not empty."""
+    entry = {
         "name": capture["scenario"],
         "seed": capture["seed"],
         "clip": f"{base_url}/{name_prefix}.webm",
@@ -62,6 +66,9 @@ def scenario_entry(capture: dict, base_url: str, name_prefix: str) -> dict:
         "screens": capture["screens"],
         "last_screen": capture["last_screen"],
     }
+    if behaviours:
+        entry["behaviours"] = behaviours
+    return entry
 
 
 def assets(made: dict) -> list:
@@ -81,9 +88,14 @@ def main(arguments: list) -> int:
     elif command == "frames" and len(arguments) == 2:
         with open(arguments[1], encoding="utf-8") as f:
             print("\n".join(frames(json.load(f))))
-    elif command == "entry" and len(arguments) == 4:
+    elif command == "entry" and len(arguments) in (4, 5):
         with open(arguments[1], encoding="utf-8") as f:
-            print(json.dumps(scenario_entry(json.load(f), arguments[2], arguments[3]), indent=1))
+            made = json.load(f)
+        results = None
+        if len(arguments) == 5:
+            with open(arguments[4], encoding="utf-8") as f:
+                results = json.load(f)
+        print(json.dumps(scenario_entry(made, arguments[2], arguments[3], results), indent=1))
     else:
         print(__doc__.strip(), file=sys.stderr)
         return 2

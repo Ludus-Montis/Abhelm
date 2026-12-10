@@ -55,7 +55,10 @@ for path in "$@"; do
       -c:v libwebp -quality 85 "$out/assets/$prefix-$moment.webp"
   done
   cp "$screens/capture.json" "$work/$name.capture.json"
-  python3 "$here/entry.py" entry "$screens/capture.json" "$base" "$prefix" \
+  # The behaviours the scenario shows, checked against its recorded view (spec 0275 step 2).
+  python3 "$here/behaviours.py" check "$path" "$screens/views.json" "$here/../../specs" \
+    > "$work/$name.behaviours.json"
+  python3 "$here/entry.py" entry "$screens/capture.json" "$base" "$prefix" "$work/$name.behaviours.json" \
     > "$out/entries/$(printf '%02d' "$i")-$name.json"
   rm -rf "$screens"
 done

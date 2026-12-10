@@ -32,6 +32,14 @@ in a folder: from the binary store, or built once and stored. Then `capture.sh`,
 `entry.py` turns each scenario's `capture.json` into its entry: asset URLs, moments, seed,
 last tick, screen count and the last screen's text.
 
+`behaviours.py` (spec 0275 step 2, Decision 0275-1) checks the behaviours a scenario `shows`
+(`NNNN/id`) against its `views.json`, using the fenced `json behaviours` block of
+`specs/NNNN-*.md`: at `moment`, one record `in` a collection whose fields match `where` must
+match `expect` as a subset. `capture.sh` puts each result (`shown`, `not_shown`, or `unknown`
+with a reason for a spec or id not found) in the scenario's entry under `behaviours`. A
+`not_shown` or `unknown` result never fails the capture; the order of a block's entries and
+of `shows` changes nothing.
+
 Until spec 0137 fills the perceived view, screens show only the clock and why each advance
 stopped, and `key` is the script's last command (for two-wolves it equals `first`).
 

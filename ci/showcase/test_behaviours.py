@@ -1,0 +1,83 @@
+import json
+import os
+import unittest
+
+from behaviours import NOT_SHOWN, SHOWN, UNKNOWN, check_scenario, load_specs, matches
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPECS = os.path.join(HERE, "..", "..", "specs")
+
+
+def percept(**fields):
+    return {"at": {"x": 1, "y": 2}, "tier": "kind", "subject": "rat", "facts": {}, **fields}
+
+
+def view(*percepts):
+    return {"percepts": list(percepts)}
+
+
+def behaviour(identifier, expect, at=None, moment="last"):
+    return {
+        "id": identifier,
+        "check": {
+            "moment": moment,
+            "select": {"in": "percepts", "where": {"at": at or {"x": 1, "y": 2}}},
+            "expect": expect,
+        },
+    }
+
+
+class Matches(unittest.TestCase):
+    def test_objects_match_by_subset_lists_and_scalars_by_equality(self):
+        self.assertTrue(matches({"a": 1, "b": {"c": 2, "d": 3}}, {"b": {"c": 2}}))
+        self.assertTrue(matches({"l": ["x"]}, {"l": ["x"]}))
+        self.assertFalse(matches({"l": ["x", "y"]}, {"l": ["x"]}))
+        self.assertFalse(matches({"a": 1}, {"b": 1}))
+        self.assertTrue(matches({"a": None}, {"a": None}))
+
+
+class Checks(unittest.TestCase):
+    def test_a_record_that_matches_is_shown(self):
+        views = {"last": view(percept(facts={"trait:x": "seen"}))}
+        specs = {"0001": [behaviour("a", {"facts": {"trait:x": "seen"}})]}
+        self.assertEqual(check_scenario(["0001/a"], views, specs)["0001/a"]["status"], SHOWN)
+
+    def test_a_mark_the_record_lacks_is_not_shown(self):
+        views = {"last": view(percept())}
+        specs = {"0001": [behaviour("a", {"facts": {"trait:x": "seen"}})]}
+        self.assertEqual(check_scenario(["0001/a"], views, specs)["0001/a"]["status"], NOT_SHOWN)
+
+    def test_a_missing_moment_or_record_is_not_shown(self):
+        specs = {"0001": [behaviour("a", {}, at={"x": 9, "y": 9}), behaviour("b", {}, moment="key")]}
+        result = check_scenario(["0001/a", "0001/b"], {"last": view(percept()), "key": None}, specs)
+        self.assertEqual([r["status"] for r in result.values()], [NOT_SHOWN, NOT_SHOWN])
+
+    def test_an_unknown_spec_or_id_names_the_spec_and_the_id(self):
+        specs = {"0001": []}
+        result = check_scenario(["0999/none", "0001/gone"], {}, specs)
+        self.assertEqual(result["0999/none"]["status"], UNKNOWN)
+        self.assertIn("0999", result["0999/none"]["reason"])
+        self.assertIn("none", result["0999/none"]["reason"])
+        self.assertIn("0001", result["0001/gone"]["reason"])
+        self.assertIn("gone", result["0001/gone"]["reason"])
+
+    def test_reversed_entries_and_shows_give_the_same_results(self):
+        views = {"last": view(percept(subject="rat"))}
+        entries = [behaviour("a", {"subject": "rat"}), behaviour("b", {"subject": "owl"})]
+        forward = check_scenario(["0001/a", "0001/b"], views, {"0001": entries})
+        backward = check_scenario(["0001/b", "0001/a"], views, {"0001": entries[::-1]})
+        self.assertEqual(forward, backward)
+        self.assertEqual(sorted(forward), list(forward))
+
+
+class Spec0137(unittest.TestCase):
+    def test_the_three_behaviours_of_spec_0137_are_shown_by_its_recorded_view(self):
+        with open(os.path.join(HERE, "fixtures", "views-know-your-enemy-seen.json"), encoding="utf-8") as f:
+            views = json.load(f)
+        shows = ["0137/recognised", "0137/likened", "0137/categorised"]
+        results = check_scenario(shows, views, load_specs(SPECS))
+        self.assertEqual({n: r["status"] for n, r in results.items()}, dict.fromkeys(shows, SHOWN))
+
+
+if __name__ == "__main__":
+    unittest.main()
