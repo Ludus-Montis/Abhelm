@@ -105,8 +105,9 @@ pub struct Recognised {
 }
 
 /// What the character, holding `knowledge`, takes `thing` to be. `subjects` describes each
-/// subject; `registry` says which senses reveal each trait. Bounded by the subjects held
-/// times the elements perceived.
+/// subject; `registry` says which senses reveal each trait. Bounded per sensed thing by
+/// two passes over the facts held plus the kinds held times the elements perceived; it
+/// runs when an advance returns, not each tick.
 pub fn recognise(
     thing: &SensedThing,
     knowledge: &Knowledge,
