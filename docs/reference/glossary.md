@@ -22,7 +22,7 @@ Columns:
 |---|---|---|---|---|---|
 | Truth | The actual state of the world, held only by the sim | `abhelm-sim` types | truth | real, actual, ground state | 01, 08 |
 | Belief | What a character holds to be so; may be wrong, faded or missing | `abhelm-perception` types | belief | knowledge state, view model | 01, 08 |
-| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` in `abhelm-api` (empty until spec 0137 step 8: tiles in sight and percepts) | belief | world view, snapshot, render state | 08 |
+| Perceived view | Everything a frontend may render: the controlled character's beliefs plus what they currently sense | `PerceivedView` in `abhelm-api` (its `tiles` in sight and its `percepts`), built by `abhelm_perception::present::view` | belief | world view, snapshot, render state | 08 |
 | Command | A request from a frontend to the sim (move, attack, craft, ask…), for the controlled character | `abhelm_api::Command` (`Wait`); the sim's twin `abhelm_sim::sim::Command` (`Act(Action)`) | both | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
@@ -103,7 +103,11 @@ Columns:
 | Journal | The character's written record: notes, maps, recipes; restores clarity when read | `Journal` (proposed) | belief | log (the game log is different), notebook | 01, 02 |
 | Game log | The text log of what the character perceives happening | `GameLog` (proposed) | belief | console, event log (that is truth) | 02 |
 | Descriptor | Words shown for a belief at its depth and clarity ("a huge lizard") | `Descriptor` (proposed) | belief | label, name | 01, 04 |
-| Percept | One thing the controlled character perceives, as believed: its believed tile, identification tier, matched subject, size comparison, differing elements and facts; never named by an entity id | `Percept`, `PerceptId` in `abhelm-api` (proposed) | belief | handle (banned), sprite, target | 0137-3 |
+| Percept | One thing the controlled character perceives, as believed: its believed tile, identification tier, matched subject, size comparison, differing elements and facts; never named by an entity id | `Percept` in `abhelm-api` (the port's own `Aspect`, `IdentificationTier`, `Likeness`, `PerceivedElement`, `SizeComparison`, `TrustMark` and key types `SubjectId`, `TraitId`, `PartKindId`, `GroundId` mirror perception's) | belief | handle (banned), sprite, target | 0137-3 |
+| Percept id | Names a percept while it is believed the same from one view to the next; minted by perception in order of believed tile then subject key, never derived from an entity id | `PerceptId` in `abhelm-api`; the identity map `PerceptIds` in `abhelm_perception::present` | belief | handle (banned), entity id, index | 0137-3 |
+| Tile in sight | A tile the controlled character sees, with its ground's key | `TileInSight` (and the port's own `TilePosition`) in `abhelm-api` | belief | visible cell, fov tile | 0137-3 |
+| Presentation | Stage 3 of perception: the tiles in sight and each recognised thing mapped onto the port's types, each percept named by its percept id | `abhelm_perception::present` (`view`) | belief | rendering, view model | 0137-3 |
+| Perception inputs | What perception needs beyond the sim: the trait registry, the subjects and the sight range; the launcher builds them from content and the scenario | `Perception` in `abhelm_perception::sim_port`, the second argument of `SimPort::new` | n/a | config, settings, context | 0137-3 |
 | Identification tier | How specifically a percept is identified: unknown, category (a classification), kind (a held creature kind, exact or as a likeness), later variant and individual | `IdentificationTier::{Unknown, Category, Kind}` in `abhelm_perception::recognise` | belief | level, rank | 01, 0137-2 |
 | Recognition | Matching perceived elements against held subjects to pick a tier and subject: exact, then likeness, then category, then unknown | `recognise` and its result `Recognised` in `abhelm_perception::recognise` (stage 2 of perception; perception-internal) | belief | identify, classify (classification is truth's derived form) | 02, 0137-2 |
 | Perceived element | A trait, a body part or the size of a thing, as a sense reveals it | `PerceivedElement::{Trait, Part, Size}` in `abhelm_perception::recognise` (a part by its kind) | belief | feature, attribute | 0137-2 |
@@ -114,7 +118,7 @@ Columns:
 | Sensed | Stage 1 of perception: the tiles in sight range and each thing on them as the senses reveal it (its tile, size, and the traits and parts a sense reveals), never an entity id; perception-internal, never crosses the port | `Sensed`, `SensedThing` in `abhelm_perception::sense` | belief | observation, scan, detection | 0137-4 |
 | Sense | A way a character perceives; an open set, sight first | `Sense::Sight` in `abhelm-traits` | both | channel | 01, 0137-4 |
 | Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` on `RawTrait`/`CheckedTrait` and `RawPart`/`CheckedPart` | truth | visible flag | 0137-4 |
-| Sight range | How far the controlled character sees; a `Length` | `sight_range`, the argument of `abhelm_perception::sense::by_sight` | truth | view distance, radius | 0137-4 |
+| Sight range | How far the controlled character sees; a `Length` | `sight_range`, the argument of `abhelm_perception::sense::by_sight`, a field of `Perception`; a scenario's `character.sight_range` (metres) | truth | view distance, radius | 0137-4 |
 
 ## Body and physical model
 

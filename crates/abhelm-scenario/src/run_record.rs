@@ -13,6 +13,7 @@ use abhelm_sim::space::PlaceError;
 
 use crate::knowledge::{KnowledgeError, seeded_knowledge};
 use crate::map::check_grounds;
+use crate::perception::perception;
 use crate::scenario::{Scenario, ScenarioError};
 use crate::spawning::resolve_actors;
 
@@ -49,7 +50,7 @@ pub fn run(scenario: &Scenario, content: &CheckedContent) -> Result<RunRecord, S
             _ => None,
         })
         .collect();
-    let mut port = SimPort::new(sim);
+    let mut port = SimPort::new(sim, perception(scenario, content));
     script
         .run(&mut port as &mut dyn Port, Tick(scenario.last_tick))
         .map_err(ScenarioError::Advance)?;
@@ -84,7 +85,7 @@ pub fn start(
     content: &CheckedContent,
 ) -> Result<Box<dyn Port>, ScenarioError> {
     let sim = build(scenario, content)?;
-    Ok(Box::new(SimPort::new(sim)))
+    Ok(Box::new(SimPort::new(sim, perception(scenario, content))))
 }
 
 /// The sim on `scenario`'s map, its actors spawned from `content` with copies of their

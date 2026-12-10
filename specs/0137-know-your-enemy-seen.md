@@ -319,6 +319,15 @@ classification's requirements), and only a launcher can build it from content. T
 passes it to the sim port alongside the trait registry, and builds it from
 `CheckedContent` (creatures with their plans, and classifications).
 
+**Decided at build**, for the owner to confirm on the PR: a percept keeps its id while
+everything believed about it (tile, subject, tier, likeness, size comparison, facts) is the
+same from one view to the next; a thing that moves gets a new id until tracking motion is
+designed (nothing moves yet). The scenario gives the character's sight range as
+`character.sight_range` in metres (left out, 0), so step 10 only writes it. The port has
+its own key and mark types mirroring perception's, since `abhelm-api` depends on no truth
+crate. `SimPort::new` takes the perception inputs (`Perception`), and `SimPort::sim_mut`
+lets a launcher or test change truth between advances.
+
 ### Step 9: Glyph view: map, list and inspect panel
 **Needs:** step 8
 **Touches:** `frontends/abhelm-glyph/src/`
@@ -378,3 +387,4 @@ new Decision.
 - Step 6a: a creature's body as the `Body` component in `abhelm_sim::body` (`Part`: `PartKindId`, `inside`, `revealed_by`; `size`), copied from its plan at spawn by the scenario (`PartKind::key`); `PartKindId` moved from `mind` to `body` (re-exported); the `body` component in the snapshot (save version 5); a scenario's required `character.position`, where the controlled character is placed.
 - Step 6b: sensing by sight as stage 1 of perception (`abhelm_perception::sense::by_sight`, `Sensed`, `SensedThing`): the tiles within the sight range of the controlled character's tile and, for each other entity on them, its tile, size and the expanded traits and body parts that list `sight`; no entity ids; `Sense` and `CheckedTrait` re-exported from `abhelm_sim::traits`.
 - Step 7: recognition as stage 2 of perception (`abhelm_perception::recognise::recognise`, `Recognised`): exact kind, then likeness (most shared visible elements: traits, part counts per kind, size), then a fitting classification, then unknown, ties by subject key; `Likeness` with its differing `PerceivedElement`s, a `SizeComparison` to the nearest held kind, and each aspect of the matched subject with a `TrustMark`; subjects as content describes them come in as `Subjects` (`Subject::{Kind, Classification}`).
+- Step 8: the perceived view (`abhelm_api::PerceivedView`: `tiles` as `TileInSight`, `percepts` as `Percept` with a `PerceptId`, the port's own mirrored keys and marks), built by stage 3 of perception (`abhelm_perception::present::view`) with the `PerceptIds` identity map; `SimPort::new(sim, Perception)` runs sense → recognise → present when an advance returns; the launcher builds `Perception` from content (subjects from creatures and classifications) and the scenario's optional `character.sight_range`.

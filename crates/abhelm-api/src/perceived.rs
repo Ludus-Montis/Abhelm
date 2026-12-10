@@ -1,0 +1,146 @@
+//! What the controlled character perceives, as the port carries it (Decision 0137-3): the
+//! tiles in sight and one percept per perceived thing. Belief only: no entity id, and no
+//! key the character doesn't hold. The port's own types, so a frontend names nothing in a
+//! truth crate; how a percept is drawn is each frontend's own reading of it.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+/// What the controlled character perceived when an advance returned.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct PerceivedView {
+    /// The tiles in sight, row-major.
+    pub tiles: Vec<TileInSight>,
+    /// What is perceived on them, in order of believed tile, then subject key.
+    pub percepts: Vec<Percept>,
+}
+
+/// A tile the character sees, and what it is made of.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct TileInSight {
+    /// Where it is.
+    pub at: TilePosition,
+    /// Its ground's content key.
+    pub ground: GroundId,
+}
+
+/// A tile by integer coordinates: `x` west to east, `y` north to south.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct TilePosition {
+    /// Column, from the west edge.
+    pub x: u32,
+    /// Row, from the north edge.
+    pub y: u32,
+}
+
+/// Names a percept while it stays perceived as the same thing. Opaque: minted by
+/// perception, never derived from anything in truth.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct PerceptId(pub u64);
+
+/// One thing the character perceives, as it believes it to be.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Percept {
+    /// Names it while it stays perceived as the same thing.
+    pub id: PerceptId,
+    /// The tile it is believed to be on.
+    pub at: TilePosition,
+    /// How specifically it is identified.
+    pub tier: IdentificationTier,
+    /// The held subject it is taken to be; none when unknown.
+    pub subject: Option<SubjectId>,
+    /// On a kind match that is not exact, how it differs from its kind.
+    pub likeness: Option<Likeness>,
+    /// Its size, as the held kind whose typical size is nearest.
+    pub size_comparison: Option<SizeComparison>,
+    /// Each trait and part of the matched subject, with how the character holds it.
+    pub facts: BTreeMap<Aspect, TrustMark>,
+}
+
+/// How specifically a percept is identified.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum IdentificationTier {
+    /// Nothing held matches.
+    Unknown,
+    /// A held classification it fits.
+    Category,
+    /// A held creature kind, exact or as a likeness.
+    Kind,
+}
+
+/// A kind-tier match that is not exact ("like a rat").
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct Likeness {
+    /// The perceived elements where it differs from its kind.
+    pub differing: BTreeSet<PerceivedElement>,
+}
+
+/// One perceived element: a trait, a body part kind, or the size.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum PerceivedElement {
+    /// A trait.
+    Trait(TraitId),
+    /// A body part kind (its count, where counts differ).
+    Part(PartKindId),
+    /// The size.
+    Size,
+}
+
+/// A size shown by comparison: "about the size of a dog".
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct SizeComparison {
+    /// The held kind whose typical size is nearest.
+    pub nearest: SubjectId,
+}
+
+/// What a fact is about: one of the subject's traits or part kinds.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Aspect {
+    /// A trait.
+    Trait(TraitId),
+    /// A body part kind.
+    Part(PartKindId),
+}
+
+/// How a fact shows.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum TrustMark {
+    /// Held from seeing.
+    Confirmed,
+    /// Held but untested.
+    Heard,
+    /// Carried over by a likeness or a classification.
+    Assumed,
+    /// The subject has it, and the character holds nothing about it (`?`).
+    Open,
+}
+
+macro_rules! key {
+    ($(#[$doc:meta])* $name:ident) => {
+        $(#[$doc])*
+        #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+        pub struct $name(pub String);
+
+        impl From<&str> for $name {
+            fn from(key: &str) -> Self {
+                Self(key.to_owned())
+            }
+        }
+    };
+}
+
+key!(
+    /// A held subject's content key: a creature kind or a classification.
+    SubjectId
+);
+key!(
+    /// A trait's content key.
+    TraitId
+);
+key!(
+    /// A body part kind's key (`leg`, `head`).
+    PartKindId
+);
+key!(
+    /// A ground's content key.
+    GroundId
+);
