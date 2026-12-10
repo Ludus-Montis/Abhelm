@@ -40,6 +40,7 @@ pub fn truth(
     for (moment, tick) in stops {
         // As the glyph capture gives them: a command before the moment is given from its
         // own tick, and one at the moment from the moment on, so both see the same world.
+        // Keep this in step with `capture` in `frontends/abhelm-glyph/src/capture.rs`.
         while let Some((command_tick, command)) = entries.next_if(|(at, _)| at < tick) {
             advance(&mut port, &mut pending, *command_tick)?;
             pending.push(*command);
