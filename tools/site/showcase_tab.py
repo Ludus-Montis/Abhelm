@@ -73,17 +73,22 @@ def _filters(pages: dict, chosen) -> str:
 
 
 def scenario_capture(made: dict) -> str:
-    """One scenario's capture: its stills, its clip's link, last tick and screens. The
-    Playtests tab shows a replay the same way."""
+    """One scenario's capture: its clip, played on the page, its stills, the clip's link,
+    last tick and screens. The Playtests tab shows a replay the same way. The clip is a
+    release asset served as a download; a <video> plays it all the same, so it is embedded,
+    with the first still as its poster and nothing fetched until it is played."""
     stills = "".join(
         f'<figure><img src="{escape(made["stills"][m])}" alt="{escape(made["name"])}: {m}" '
         f'loading="lazy"><figcaption>{m}</figcaption></figure>'
         for m in MOMENTS if m in made.get("stills", {})
     )
+    first = made.get("stills", {}).get("first")
+    poster = f'poster="{escape(first)}" ' if first else ""
     return (
         f'<div class="scenario"><h4>{escape(made["name"])}</h4>'
+        f'<video controls preload="none" {poster}src="{escape(made["clip"])}"></video>'
         f'<div class="stills">{stills}</div>'
-        f'<p><a href="{escape(made["clip"])}">Clip</a> · last tick {made.get("last_tick", "–")}'
+        f'<p><a href="{escape(made["clip"])}">Download clip</a> · last tick {made.get("last_tick", "–")}'
         f' · {made.get("screens", "–")} screens</p></div>'
     )
 

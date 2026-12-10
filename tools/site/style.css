@@ -28,6 +28,8 @@ h2 { margin-top: 2rem; border-bottom: 1px solid var(--line); }
 .filters a.here { font-weight: 700; }
 .pull { background: var(--card); border: 1px solid var(--line); border-radius: 6px;
   padding: 0.5rem 1rem; margin: 1rem 0; }
+.scenario video { display: block; width: 100%; max-width: 48rem; aspect-ratio: 16 / 9;
+  background: #000; border: 1px solid var(--line); margin-bottom: 0.5rem; }
 .stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem; }
 .stills figure { margin: 0; }
 .stills img { width: 100%; height: auto; border: 1px solid var(--line); }
