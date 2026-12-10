@@ -2,55 +2,57 @@
 //! believed tile, and `@` where the character stands. Two cells a tile, so the map reads
 //! square. A view larger than the panel is cropped around the character.
 
-use abhelm_api::{PerceivedView, TilePosition};
+use abhelm_api::{PerceivedView, PerceptId, TilePosition};
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::Block;
 
-use crate::glyphs::{glyph, ground_glyph};
+use crate::glyphs::{CREATURE_COLOUR, glyph, ground_glyph};
 
-/// Cells a tile takes across.
+/// Cells a tile takes across at scale 1; a tile is one cell down, so the map reads square.
 const CELLS_ACROSS: u16 = 2;
 
-/// Draws `view`'s map into `area` under `title`.
-pub fn draw(canvas: &mut Frame, area: Rect, title: &str, view: &PerceivedView) {
+/// Draws `view`'s map into `area` under `title`, the tile of the `selected` percept in
+/// reverse video. The map is scaled up in whole tiles to fill the panel.
+pub fn draw(
+    canvas: &mut Frame,
+    area: Rect,
+    title: &str,
+    view: &PerceivedView,
+    selected: Option<PerceptId>,
+) {
     let block = Block::bordered().title(format!(" {title} "));
     let inner = block.inner(area);
     canvas.render_widget(block, area);
-    let columns = u32::from(inner.width / CELLS_ACROSS);
-    let rows = u32::from(inner.height);
+    let scale = scale(view, inner);
+    let across = CELLS_ACROSS * scale;
+    let columns = u32::from(inner.width / across);
+    let rows = u32::from(inner.height / scale);
     let Some(origin) = origin(view, columns, rows) else {
         return;
     };
     let buffer = canvas.buffer_mut();
     let ground = Style::new().fg(Color::DarkGray);
     for tile in &view.tiles {
-        put(
-            buffer,
-            inner,
-            origin,
-            tile.at,
-            ground_glyph(&tile.ground),
-            ground,
-        );
+        let at = Cell::new(inner, origin, scale, tile.at);
+        at.put(buffer, ground_glyph(&tile.ground), ground);
     }
     // In reverse, so on a shared tile the first percept in the view's order shows.
     for percept in view.percepts.iter().rev() {
-        let style = Style::new().add_modifier(Modifier::BOLD);
-        put(
-            buffer,
-            inner,
-            origin,
-            percept.at,
-            glyph(percept.subject.as_ref()),
-            style,
-        );
+        let mut style = Style::new()
+            .add_modifier(Modifier::BOLD)
+            .fg(CREATURE_COLOUR);
+        if selected == Some(percept.id) {
+            style = style.add_modifier(Modifier::REVERSED);
+        }
+        let at = Cell::new(inner, origin, scale, percept.at);
+        at.put(buffer, glyph(percept.subject.as_ref()), style);
     }
     if let Some(here) = view.character_at {
         let style = Style::new().add_modifier(Modifier::BOLD).fg(Color::Yellow);
-        put(buffer, inner, origin, here, '@', style);
+        Cell::new(inner, origin, scale, here).put(buffer, '@', style);
     }
 }
 
@@ -77,32 +79,49 @@ fn centred(centre: u32, span: u32, least: u32, most: u32) -> u32 {
     centre.saturating_sub(span / 2).clamp(least, last_start)
 }
 
-/// Draws `symbol` for the tile `at`, if it falls inside `inner`.
-fn put(
-    buffer: &mut Buffer,
+/// The largest whole-tile scale at which every tile in sight fits `inner`; 1 when the view
+/// is larger than the panel.
+fn scale(view: &PerceivedView, inner: Rect) -> u16 {
+    let span = |axis: fn(&TilePosition) -> u32| {
+        let tiles = view.tiles.iter().map(|tile| axis(&tile.at));
+        let (least, most) = (tiles.clone().min()?, tiles.max()?);
+        u16::try_from(most - least + 1).ok()
+    };
+    let (Some(columns), Some(rows)) = (span(|at| at.x), span(|at| at.y)) else {
+        return 1;
+    };
+    (inner.width / (CELLS_ACROSS * columns))
+        .min(inner.height / rows)
+        .max(1)
+}
+
+/// Where a tile's glyph goes on the screen, if it falls inside the panel.
+struct Cell {
+    x: Option<u16>,
+    y: Option<u16>,
     inner: Rect,
-    origin: TilePosition,
-    at: TilePosition,
-    symbol: char,
-    style: Style,
-) {
-    let (Some(across), Some(down)) = (at.x.checked_sub(origin.x), at.y.checked_sub(origin.y))
-    else {
-        return;
-    };
-    let (Ok(across), Ok(down)) = (u16::try_from(across), u16::try_from(down)) else {
-        return;
-    };
-    let Some(x) = across
-        .checked_mul(CELLS_ACROSS)
-        .and_then(|cells| cells.checked_add(inner.x))
-    else {
-        return;
-    };
-    let Some(y) = down.checked_add(inner.y) else {
-        return;
-    };
-    if x < inner.right() && y < inner.bottom() {
-        buffer[(x, y)].set_char(symbol).set_style(style);
+}
+
+impl Cell {
+    fn new(inner: Rect, origin: TilePosition, scale: u16, at: TilePosition) -> Self {
+        let place = |tile: u32, from: u32, cells: u16, start: u16| {
+            let tiles = u16::try_from(tile.checked_sub(from)?).ok()?;
+            tiles.checked_mul(cells)?.checked_add(start)
+        };
+        Self {
+            x: place(at.x, origin.x, CELLS_ACROSS * scale, inner.x),
+            y: place(at.y, origin.y, scale, inner.y),
+            inner,
+        }
+    }
+
+    /// Draws `symbol` in the tile's first cell.
+    fn put(&self, buffer: &mut Buffer, symbol: char, style: Style) {
+        if let (Some(x), Some(y)) = (self.x, self.y)
+            && x < self.inner.right()
+            && y < self.inner.bottom()
+        {
+            buffer[(x, y)].set_char(symbol).set_style(style);
+        }
     }
 }
