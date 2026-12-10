@@ -63,6 +63,13 @@ class PublishedCapture(unittest.TestCase):
             self.assertIn(f'src="https://example.test/pr7-two-wolves-{moment}.webp"', page)
         self.assertGreater(page.index("pr7-two-wolves.webm"), pr)
 
+    def test_clip_plays_on_the_page_with_its_first_still_as_poster(self):
+        page = built([capture(7)])[os.path.join("showcase", "index.html")]
+        self.assertIn(
+            '<video controls preload="none" '
+            'poster="https://example.test/pr7-two-wolves-first.webp" '
+            'src="https://example.test/pr7-two-wolves.webm">', page)
+
     def test_pr_without_milestone_is_unfiled(self):
         groups = milestone_groups([capture(3), capture(4, milestone="Spec 0004: Core tech")])
         self.assertEqual([name for name, _ in groups], ["Spec 0004: Core tech", "Unfiled"])
