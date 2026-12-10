@@ -70,6 +70,22 @@ class Checks(unittest.TestCase):
         self.assertEqual(sorted(forward), list(forward))
 
 
+class Selected(unittest.TestCase):
+    def test_a_shown_result_gives_its_sentence_and_the_selected_percepts_index(self):
+        views = {"last": view(percept(at={"x": 5, "y": 5}), percept(subject="rat"))}
+        entry = behaviour("a", {"subject": "rat"})
+        entry["shows"] = "A rat is seen"
+        result = check_scenario(["0001/a"], views, {"0001": [entry]})["0001/a"]
+        self.assertEqual((result["shows"], result["percept"]), ("A rat is seen", 1))
+
+    def test_a_check_not_shown_or_not_at_the_last_moment_selects_no_percept(self):
+        views = {"last": view(percept()), "key": view(percept())}
+        specs = {"0001": [behaviour("a", {"subject": "owl"}), behaviour("b", {}, moment="key")]}
+        result = check_scenario(["0001/a", "0001/b"], views, specs)
+        self.assertNotIn("percept", result["0001/a"])
+        self.assertNotIn("percept", result["0001/b"])
+
+
 class Spec0137(unittest.TestCase):
     def test_the_three_behaviours_of_spec_0137_are_shown_by_its_recorded_view(self):
         with open(os.path.join(HERE, "fixtures", "views-know-your-enemy-seen.json"), encoding="utf-8") as f:

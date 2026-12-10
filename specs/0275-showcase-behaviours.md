@@ -225,6 +225,8 @@ Scenarios:
 
 Done when: `tools/site/test_showcase_tab.py` is green.
 
+Note (from step 3): behaviours that select the same percept share one still; show every caption of a still, not only the first.
+
 ### Step 7: The visible mark, and `?` narrowed
 **Needs:** none
 **Touches:** `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/src/present/`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/tests/`, `crates/abhelm-scenario/tests/know_your_enemy_seen.rs`, `crates/abhelm-scenario/tests/snapshots/`
@@ -289,5 +291,6 @@ Done when: the PR's capture shows all five behaviours as shown.
 
 ## Built
 - Step 2: `ci/showcase/behaviours.py` checks a scenario's `shows` against `views.json`; `know-your-enemy-seen` shows 0137's three behaviours.
+- Step 3: `entry.py` leaves out a clock still equal to the one before it, names a behaviour's inspect still after it and captions it; `capture.sh` captures only scenarios that `shows`; `core-tech-two-wolves` leaves the showcase.
 - Step 4: `abhelm-truth` (behind `showcase-truth`) writes `truth.json` beside each capture; the PR comment shows belief beside truth; `cargo xtask truth-feature` keeps the feature out of the frontends and the api.
 - Step 5: `manifest.merge` marks each capture `display` `shown` or `folded`; `milestones.json` seeds the four early captures.

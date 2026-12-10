@@ -69,7 +69,7 @@ pub fn capture(
     let entries = &request.script.entries;
     let (mut next_entry, mut pending) = (0, Vec::new());
     let (mut last_text, mut last_view) = (String::new(), None);
-    let mut views = Vec::new();
+    let (mut views, mut digests) = (Vec::new(), Vec::new());
     // Bound: one advance per screen tick and per script entry, in tick order.
     for (index, &screen_tick) in screens.iter().enumerate() {
         while let Some(&(tick, command)) = entries.get(next_entry)
@@ -84,6 +84,7 @@ pub fn capture(
         let picture = out.join(format!("screen{index:08}.ppm"));
         std::fs::write(picture, raster::ppm(&buffer)).map_err(CaptureError::Io)?;
         last_text = screen::text(&buffer);
+        digests.push(screen_digest(&last_text));
         views.push(record::view(&advanced.perceived));
         last_view = Some(advanced);
         while let Some(&(tick, command)) = entries.get(next_entry)
@@ -101,7 +102,7 @@ pub fn capture(
         None => 0,
     };
     write_views(request, &screens, &views, out)?;
-    write_record(request, &screens, inspected, &last_text, out)
+    write_record(request, &screens, inspected, &last_text, &digests, out)
 }
 
 /// `views.json`: the perceived view at each capture moment, `key` null without commands.
@@ -151,6 +152,16 @@ fn write_inspect_screens(
     Ok(percepts.len())
 }
 
+/// A screen's digest (FNV-1a, as the snapshot's) without its status line, the first line,
+/// whose tick changes every screen: two screens with one digest show the same thing.
+fn screen_digest(text: &str) -> String {
+    let body = text.split_once('\n').map_or("", |(_, rest)| rest);
+    let hash = body.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+    });
+    format!("{hash:016x}")
+}
+
 /// Advances to `tick`, giving the pending commands.
 fn advance(
     port: &mut dyn Port,
@@ -177,6 +188,7 @@ fn write_record(
     screens: &[Tick],
     inspect_screens: usize,
     last_text: &str,
+    digests: &[String],
     out: &Path,
 ) -> Result<(), CaptureError> {
     let record = serde_json::json!({
@@ -188,6 +200,7 @@ fn write_record(
         "inspect_screens": inspect_screens,
         "moments": moments(screens, request.script),
         "last_screen": last_text,
+        "screen_digests": digests,
     });
     let json = serde_json::to_string_pretty(&record).map_err(std::io::Error::other);
     std::fs::write(
@@ -206,7 +219,7 @@ mod tests {
         PerceptId, StopReason, Tick, Ticks, TilePosition,
     };
 
-    use super::{moments, screen_ticks, write_inspect_screens};
+    use super::{moments, screen_digest, screen_ticks, write_inspect_screens};
 
     fn script_at(ticks: &[u64]) -> CommandScript {
         CommandScript {
@@ -233,6 +246,17 @@ mod tests {
         assert_eq!(moments(&screens, &script_at(&[0, 40]))["key"], 2);
         assert_eq!(moments(&screens, &script_at(&[66]))["key"], 2);
         assert_eq!(moments(&screens, &script_at(&[100]))["key"], 4);
+    }
+
+    #[test]
+    fn a_screens_digest_ignores_the_status_line() {
+        let a = screen_digest("tick 33 · stopped: tick reached\nmap\nrow");
+        let b = screen_digest("tick 66 · stopped: tick reached\nmap\nrow");
+        assert_eq!(a, b);
+        assert_ne!(
+            a,
+            screen_digest("tick 66 · stopped: tick reached\nmap\nrow2")
+        );
     }
 
     fn unknown_at(id: u64, x: u32) -> Percept {
