@@ -52,15 +52,15 @@ nothing else about reptiles.
 ```
 
 One inspect panel shows the selected percept's elements, not prose: its traits and body
-parts, each confirmed, heard, assumed or `?`. For the wolf that includes the traits the
+parts, each confirmed, heard, visible or `?`. For the wolf that includes the traits the
 character holds even though sight can't reveal them (fears fire). The rat's body is
-assumed from what the character knows of rats. The snake has no reference at all. No
+carried over from what the character knows of rats. The snake has no reference at all. No
 panel says "nothing more".
 
 | On screen | Truth (stays in the sim) | Belief (in `PerceivedView`) |
 |---|---|---|
 | `w` | `grey_wolf` | tier Kind, `grey_wolf`, facts confirmed and heard |
-| `r` | `giant_rat`: bold, doesn't flee | tier Kind as likeness of `rat`, differs in size; rat facts assumed (some wrong in truth) |
+| `r` | `giant_rat`: bold, doesn't flee | tier Kind as likeness of `rat`, differs in size; rat facts carried over, keeping how held (some wrong in truth) |
 | `R` | `giant_snake` | tier Category, `reptile`; parts and traits open |
 
 ### Qualitative questions
@@ -101,7 +101,7 @@ what `know-your-enemy-seen` shows, as checks over its recorded perceived view.
   },
   {
     "id": "likened",
-    "shows": "A creature like one the character knows is likened to it, with how it differs and what is assumed",
+    "shows": "A creature like one the character knows is likened to it, with how it differs and what is carried over",
     "check": {
       "moment": "last",
       "select": { "in": "percepts", "where": { "at": { "x": 18, "y": 3 } } },
@@ -298,7 +298,7 @@ that order decide an outcome.
 **Pattern:** *Pipes and filters*, stage 2; the match is a *rule over all candidates*
 (Decision 0137-2): exact kind, then likeness, then category, then unknown, with ties by
 subject key. It yields the tier, the matched subject, the differing elements, the size
-comparison, and each fact with its trust mark (confirmed, heard, assumed, open).
+comparison, and each fact with its trust mark (confirmed, heard, visible, open).
 Alternatives: an authored taxonomy; exact matches only; a weighted score (all rejected in
 0137-2).
 **Priority:** P1
@@ -308,7 +308,7 @@ Scenarios:
 - Given held `grey_wolf` recognition and a sensed grey wolf, then tier is Kind, subject
   `grey_wolf`, its held trait `fears_fire` confirmed, and its unheld aspects open.
 - Given held `rat` and a sensed giant rat that differs only in size, then tier is Kind as
-  a likeness of `rat`, the difference is size, and rat facts are assumed.
+  a likeness of `rat`, the difference is size, and rat facts keep how they are held (Decision 0297-1).
 - Given held classification `reptile` only and a sensed giant snake, then tier is
   Category, subject `reptile`, and its parts and traits are open.
 - Given nothing held that matches, then tier is Unknown.
@@ -375,7 +375,7 @@ lets a launcher or test change truth between advances.
 **Pattern:** *Passive view* (presentation model): a pure render from `PerceivedView` plus a
 frontend-side selection to a ratatui buffer. Glyphs are the frontend's own table from
 subject key, then classification, then `?`. Trust marks show as styles (confirmed bold,
-heard plain, assumed dim, open `?`). For a replay, the glyph frontend renders the map frame
+heard plain, visible green, open `?`). For a replay, the glyph frontend renders the map frame
 and then one inspect frame per percept in list order. Alternatives: glyphs in content (ties
 content to one frontend); prose descriptions (the owner asked for elements, not prose).
 **Priority:** P1
@@ -385,7 +385,7 @@ Scenarios:
 - Given the slice's view, when rendered at 80×24 on ratatui's test backend, then the
   buffer matches the golden frame, with `w`, `r`, `R`, `@` and the ground.
 - Given the rat's percept selected, then the panel lists rat traits and parts marked
-  assumed and size "about the size of a dog", and has no "nothing more" line.
+  as held (carried over, Decision 0297-1) and size "about the size of a dog", and has no "nothing more" line.
 - Given an unknown subject key, then its glyph is `?`.
 
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
