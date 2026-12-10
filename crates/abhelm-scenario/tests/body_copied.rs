@@ -23,6 +23,7 @@ fn content() -> CheckedContent {
         "creatures/wolves.json",
         "traits/coverings.json",
         "traits/fire.json",
+        "traits/know_your_enemy.json",
         "body_plans/quadruped.json",
         "classifications/forms.json",
         "grounds/near_camp.json",

@@ -53,6 +53,7 @@ fn fiendish_wolf_keeps_only_its_listed_trait_and_expands_to_three() {
         committed("creatures/wolves.json"),
         committed("body_plans/quadruped.json"),
         committed("traits/fire.json"),
+        committed("traits/know_your_enemy.json"),
     ])
     .expect("the committed content loads");
 
@@ -102,6 +103,7 @@ fn unknown_listed_trait_is_a_dangling_reference_at_its_path() {
             r#"{ "creatures": { "typo_wolf": { "description": "x", "wind_up": 0.5, "recovery": 0.5, "traits": { "fendish": 1 } } } }"#,
         ),
         committed("traits/fire.json"),
+        committed("traits/know_your_enemy.json"),
     ];
 
     let errors = load(&files).expect_err("the load fails").errors;
@@ -126,6 +128,7 @@ fn removing_fiendish_keeps_fire_affinity_only_where_listed_directly() {
         committed("creatures/wolves.json"),
         committed("body_plans/quadruped.json"),
         committed("traits/fire.json"),
+        committed("traits/know_your_enemy.json"),
         file("content/creatures/hounds.json", CREATURE_KEYS_ONE_WAY),
     ];
     let content = load(&files).expect("the content loads");

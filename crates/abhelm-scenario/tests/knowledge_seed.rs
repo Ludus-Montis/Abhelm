@@ -12,13 +12,14 @@ use abhelm_content::{CheckedContent, ContentFile, TraitId, load};
 use abhelm_scenario::{KnowledgeError, Scenario, ScenarioError, build};
 use abhelm_sim::mind::{Aspect, Evidence, HeldFact, Knowledge, SubjectId};
 
-/// `content/` plus a `rat` and the trait `carries_sickness`, which no shipped entry has yet.
+/// `content/` plus a fixture `rat`; `carries_sickness` comes from the shipped traits.
 fn content() -> CheckedContent {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let mut files: Vec<ContentFile> = [
         "creatures/wolves.json",
         "traits/coverings.json",
         "traits/fire.json",
+        "traits/know_your_enemy.json",
         "body_plans/quadruped.json",
         "classifications/forms.json",
         "grounds/near_camp.json",
@@ -29,7 +30,6 @@ fn content() -> CheckedContent {
     files.push(ContentFile {
         path: "fixture/rats.json".into(),
         text: r#"{
-          "traits": { "carries_sickness": { "description": "Spreads sickness." } },
           "creatures": { "rat": { "description": "A rat.", "wind_up": 0.2, "recovery": 0.3 } }
         }"#
         .to_owned(),

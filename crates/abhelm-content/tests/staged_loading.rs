@@ -39,13 +39,28 @@ fn fire_traits() -> ContentFile {
     ContentFile::read(PathBuf::from(path)).expect("the committed fire traits file reads")
 }
 
+/// The trait the grey wolf lists, `fears_fire` (spec 0137 step 12).
+fn know_your_enemy_traits() -> ContentFile {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../content/traits/know_your_enemy.json"
+    );
+    ContentFile::read(PathBuf::from(path)).expect("the committed know-your-enemy traits read")
+}
+
 fn errors_of(files: &[ContentFile]) -> Vec<ContentError> {
     load(files).expect_err("the load fails").errors
 }
 
 #[test]
 fn grey_wolf_loads_with_seconds_converted_to_ticks() {
-    let content = load(&[wolves(), fire_traits(), quadruped()]).expect("the wolves load");
+    let content = load(&[
+        wolves(),
+        fire_traits(),
+        know_your_enemy_traits(),
+        quadruped(),
+    ])
+    .expect("the wolves load");
     let grey_wolf = &content.creatures[&CreatureId::from("grey_wolf")];
 
     assert_eq!(grey_wolf.description, "A grey wolf.");
@@ -126,6 +141,7 @@ fn reversed_file_order_gives_equal_checked_content() {
     let files = vec![
         wolves(),
         fire_traits(),
+        know_your_enemy_traits(),
         quadruped(),
         file(
             "content/creatures/more.json",
