@@ -14,6 +14,7 @@ mod metrics;
 mod pr_lint;
 mod schema;
 mod size_check;
+mod truth_feature;
 
 use std::fmt::Display;
 use std::path::{Path, PathBuf};
@@ -35,7 +36,8 @@ Tasks:
   pr-lint <event.json> fail on a PR title, branch or body that breaks the PR rules
   schema [--check] [root]
                        write schema/ from the content types; --check fails if stale or extra
-  size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)";
+  size-check [root]    fail on a file over 300 lines in sim/perception/api (spec 0003 step 2)
+  truth-feature [root] fail if a frontend or the api enables `showcase-truth` (Decision 0275-3)";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -58,6 +60,7 @@ fn main() -> ExitCode {
         Some("pr-lint") => pr_lint::run(&root),
         Some("schema") => schema::run(rest, default_root()),
         Some("size-check") => run_size_check(&root),
+        Some("truth-feature") => run_truth_feature(&root),
         Some(task) => {
             eprintln!("unknown task: {task}\n\n{USAGE}");
             ExitCode::from(2)
@@ -171,5 +174,15 @@ fn run_size_check(root: &Path) -> ExitCode {
             }
         );
         (message, long_file.enforced)
+    })
+}
+
+fn run_truth_feature(root: &Path) -> ExitCode {
+    conclude("truth-feature", truth_feature::check(root), |package| {
+        let message = format!(
+            "{package} enables `{}`: only the truth sidecar's command may (Decision 0275-3)",
+            truth_feature::FEATURE
+        );
+        (message, true)
     })
 }

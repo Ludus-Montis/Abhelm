@@ -40,6 +40,18 @@ with a reason for a spec or id not found) in the scenario's entry under `behavio
 `not_shown` or `unknown` result never fails the capture; the order of a block's entries and
 of `shows` changes nothing.
 
+The truth sidecar (spec 0275 step 4, Decision 0275-3): `abhelm-truth <scenario>
+<capture.json> <truth.json>`, the scenario runner's command, replays the scenario to each
+clock moment of the capture and writes each percept there (its tile, tier and subject)
+beside its `truth`: `kind` (the creature key), `size`, `traits` (expanded), `parts` (count
+per kind) and `seen` (the `trait:`/`part:` keys sight reveals). `capture.sh` merges them,
+keyed by scenario, into `truth.json` beside `capture.json`, and `comment.py` shows each
+scenario's last moment as a collapsed belief-versus-truth table. The command is built only
+with the `showcase-truth` cargo feature (the binary store builds it in its own `cargo build`);
+no frontend and not the api enable it (`cargo xtask truth-feature`, in CI's lint job); CI lints and tests it through the
+`cargo truth-clippy` and `cargo truth-test` aliases (`.cargo/config.toml`).
+Percepts are listed by tile, then content, so spawn order changes nothing.
+
 Until spec 0137 fills the perceived view, screens show only the clock and why each advance
 stopped, and `key` is the script's last command (for two-wolves it equals `first`).
 

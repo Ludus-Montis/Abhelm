@@ -111,6 +111,7 @@ jobs:
           name: showcase-capture
           path: |
             out/capture.json
+            out/truth.json
             out/work/*.log
             out/work/*.capture.json
           retention-days: 14

@@ -6,7 +6,10 @@
 //! and the adapter in `abhelm-perception` maps between them (Decision 0039-1).
 
 use abhelm_quantities::Tick;
-use abhelm_storage::{EntityId, NoSuchEntity, World};
+/// Names an entity; the sim's callers (perception, the launcher) name it from here, since
+/// only the sim may name the storage crate.
+pub use abhelm_storage::EntityId;
+use abhelm_storage::{NoSuchEntity, World};
 
 use crate::action::RepeatAction;
 use crate::event_log::{EventLog, WorldEvent};

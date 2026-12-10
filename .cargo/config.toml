@@ -1,2 +1,6 @@
 [alias]
 xtask = "run --locked --package xtask --"
+# The truth sidecar's code is built only with its feature (spec 0275 step 4, Decision
+# 0275-3); CI lints and tests it through these, so the flag stays in a build input.
+truth-clippy = "clippy --locked -p abhelm-scenario --features showcase-truth --all-targets -- -D warnings"
+truth-test = "nextest run --locked -p abhelm-scenario --features showcase-truth --test truth_sidecar"

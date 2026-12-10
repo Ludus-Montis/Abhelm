@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_quantities::Length;
 use abhelm_sim::body::{Body, PartId, PartKindId};
-use abhelm_sim::sim::Sim;
+use abhelm_sim::sim::{EntityId, Sim};
 use abhelm_sim::space::TilePosition;
 use abhelm_sim::traits::{Sense, TraitId, TraitRegistry, Traits};
 
@@ -44,12 +44,23 @@ pub struct SensedThing {
 /// What the controlled character sees within `sight_range` of its tile; nothing if it is on
 /// no tile. `registry` says which senses reveal each trait. Visits only the tiles in range.
 pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sensed {
+    let (sensed, _) = by_sight_with_entities(sim, registry, sight_range);
+    sensed
+}
+
+/// [`by_sight`], with the entity each sensed thing is, in the same order. The entities stay
+/// inside perception: only the truth sidecar reads them (Decision 0275-3).
+pub(crate) fn by_sight_with_entities(
+    sim: &Sim,
+    registry: &TraitRegistry,
+    sight_range: Length,
+) -> (Sensed, Vec<EntityId>) {
     let character = sim.controlled();
     let Some(from) = sim.position(character) else {
-        return Sensed::default();
+        return (Sensed::default(), Vec::new());
     };
     let tiles = sim.tiles_within(from, sight_range);
-    let mut things: Vec<SensedThing> = tiles
+    let mut things: Vec<(SensedThing, EntityId)> = tiles
         .iter()
         .flat_map(|at| {
             sim.within(*at, Length(0.0))
@@ -57,14 +68,19 @@ pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sen
                 .map(move |entity| (*at, entity))
         })
         .filter(|(_, entity)| *entity != character)
-        .map(|(at, entity)| sensed_thing(at, sim.body(entity), sim.traits(entity), registry))
+        .map(|(at, entity)| {
+            let thing = sensed_thing(at, sim.body(entity), sim.traits(entity), registry);
+            (thing, entity)
+        })
         .collect();
-    things.sort_by(by_content);
-    Sensed {
+    things.sort_by(|(left, _), (right, _)| by_content(left, right));
+    let (things, entities) = things.into_iter().unzip();
+    let sensed = Sensed {
         from: Some(from),
         tiles,
         things,
-    }
+    };
+    (sensed, entities)
 }
 
 /// What sight reveals of a thing on `at` with `body` and `traits`, if it has them.
@@ -86,7 +102,7 @@ fn sensed_thing(
 }
 
 /// The traits among `held` whose registered senses include sight.
-fn seen_traits<'a>(
+pub(crate) fn seen_traits<'a>(
     held: impl Iterator<Item = &'a TraitId>,
     registry: &TraitRegistry,
 ) -> BTreeSet<TraitId> {
@@ -100,7 +116,7 @@ fn seen_traits<'a>(
 }
 
 /// The parts of `body` whose senses include sight, with their kind.
-fn seen_parts(body: Body) -> BTreeMap<PartId, PartKindId> {
+pub(crate) fn seen_parts(body: Body) -> BTreeMap<PartId, PartKindId> {
     body.parts
         .into_iter()
         .filter(|(_, part)| part.revealed_by.contains(&Sense::Sight))

@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# `truth_of`, what a percept is in truth, for the truth sidecar only (Decision 0275-3).
+showcase-truth = []
+
 [dependencies]
 abhelm-api.workspace = true
 abhelm-quantities.workspace = true

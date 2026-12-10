@@ -46,6 +46,8 @@ jobs:
             target
           key: clippy-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The truth sidecar's code is built only with its feature (Decision 0275-3).
+      - run: cargo truth-clippy
       # clippy's disallowed-names covers bindings; items and files are checked here (#15).
       - run: cargo xtask banned-names
       # Architecture gates (spec 0003 step 2): the crate allow-list, file size, api units.
@@ -54,6 +56,8 @@ jobs:
       - run: cargo xtask api-units
       # The committed content schema must match the content types (spec 0004 step 10).
       - run: cargo xtask schema --check
+      # No frontend and not the api enable `showcase-truth` (spec 0275 step 4).
+      - run: cargo xtask truth-feature
 
   test:
     runs-on: ubuntu-latest
@@ -73,6 +77,8 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - run: command -v cargo-nextest || cargo +stable install --locked cargo-nextest --version "$NEXTEST_VERSION"
       - run: cargo nextest run --workspace --locked --no-tests=pass
+      # The truth sidecar, built only with its feature (spec 0275 step 4).
+      - run: cargo truth-test
       - run: cargo test --workspace --doc --locked
 
   doc:

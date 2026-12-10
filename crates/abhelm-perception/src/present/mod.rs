@@ -13,15 +13,17 @@ use crate::recognise::{IdentificationTier, PerceivedElement, Recognised, TrustMa
 use ids::Believed;
 pub use ids::PerceptIds;
 
-/// The view from `character_at` of `tiles` on `map` and of each thing recognised on its tile, its percepts named
-/// by `ids`. Bounded by the tiles in sight plus the perceived things.
-pub fn view(
+/// The view from `character_at` of `tiles` on `map` and of each thing recognised on its
+/// tile, its percepts named by `ids`; beside it, each percept's id with the tag its thing
+/// came with (the sim port's is its entity, read only by the truth sidecar, Decision
+/// 0275-3). Bounded by the tiles in sight plus the perceived things.
+pub fn view<T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,
     tiles: &[TilePosition],
-    recognised: impl IntoIterator<Item = (TilePosition, Recognised)>,
+    recognised: impl IntoIterator<Item = (TilePosition, Recognised, T)>,
     ids: &mut PerceptIds,
-) -> port::PerceivedView {
+) -> (port::PerceivedView, Vec<(port::PerceptId, T)>) {
     let tiles = tiles
         .iter()
         .filter_map(|at| {
@@ -34,13 +36,22 @@ pub fn view(
         .collect();
     let believed = recognised
         .into_iter()
-        .map(|(at, recognised)| believed(at, recognised))
+        .map(|(at, recognised, tag)| (believed(at, recognised), tag))
         .collect();
-    port::PerceivedView {
+    let (percepts, tags) = ids
+        .name_tagged(believed)
+        .into_iter()
+        .map(|(percept, tag)| {
+            let id = percept.id;
+            (percept, (id, tag))
+        })
+        .unzip();
+    let view = port::PerceivedView {
         character_at: character_at.map(position),
         tiles,
-        percepts: ids.name(believed),
-    }
+        percepts,
+    };
+    (view, tags)
 }
 
 fn believed(at: TilePosition, recognised: Recognised) -> Believed {

@@ -10,3 +10,5 @@ pub mod present;
 pub mod recognise;
 pub mod sense;
 pub mod sim_port;
+#[cfg(feature = "showcase-truth")]
+pub mod truth;

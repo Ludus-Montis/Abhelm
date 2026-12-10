@@ -22,7 +22,7 @@ REPO_ROOT = HERE.parents[1]
 WORKFLOW = REPO_ROOT / ".github/workflows/binary-store.yml"
 TARGET = "x86_64-unknown-linux-gnu"
 REPO = "Ludus-Montis/abhelm"
-BINARIES = ["abhelm-glyph", "abhelm-headless"]
+BINARIES = ["abhelm-glyph", "abhelm-headless", "abhelm-truth"]
 
 FAKE_GH = r"""#!/usr/bin/env bash
 # A fake gh: the store is $FAKE_STORE (a directory per release), every call is logged.
@@ -61,6 +61,7 @@ mkdir -p target/release
 for bin in abhelm-headless abhelm-glyph; do
 	cat "frontends/$bin/src/main.rs" > "target/release/$bin"
 done
+case "$*" in *abhelm-truth*) echo truth > target/release/abhelm-truth ;; esac
 """
 
 FAKE_RUSTC = f"""#!/usr/bin/env bash
@@ -186,7 +187,11 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             self.calls("cargo"),
-            ["cargo build --release --locked -p abhelm-headless -p abhelm-glyph 1.97.0"],
+            ["cargo build --release --locked -p abhelm-headless -p abhelm-glyph 1.97.0",
+             # The truth sidecar's command, built on its own so its feature never reaches
+             # the frontends' build (Decision 0275-3).
+             "cargo build --release --locked -p abhelm-scenario --features showcase-truth "
+             "--bin abhelm-truth 1.97.0"],
         )
         self.assertEqual((self.out / "abhelm-headless").read_text(), "abhelm-headless at base\n")
         with zipfile.ZipFile(self.stored()) as archive:
@@ -221,7 +226,7 @@ class StoreTest(unittest.TestCase):
         self.on_pull_request("someone/abhelm")
         result = self.fetch()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(self.calls("cargo")), 1)
+        self.assertEqual(len(self.calls("cargo")), 2)
         self.assertTrue((self.out / "abhelm-glyph").exists())
         self.assertEqual(self.calls("gh release upload"), [])
         self.assertEqual(self.calls("gh release create"), [])
