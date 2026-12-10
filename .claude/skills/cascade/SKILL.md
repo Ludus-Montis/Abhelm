@@ -81,7 +81,7 @@ A step is ready when:
 
 ## Starting the ready steps
 For **every** ready step (no cap):
-1. Comment `Starting step <id>` on the record, then re-read the comments. Only the run whose
+1. Comment `Starting step <id>` on the record, then re-read all its comments (not only those since **Last run:**). Only the run whose
    comment is the earliest `Starting step <id>` goes on; any other run skips the step. This
    makes two runs fired together start each step once.
 2. `create_session` with:
