@@ -255,9 +255,9 @@ Done when: `crates/abhelm-perception/tests/sense_sight.rs` is green.
 
 ### Step 7: Recognition by best overlap
 **Needs:** steps 5, 6b
-**From step 6b:** `Sensed::things` is in canonical order only (things on one tile come in
-entity-id order); recognition treats it as a set and never lets that order decide an
-outcome.
+**From step 6b:** `Sensed::things` is ordered by what is sensed (tile, traits, parts,
+size), never by id or spawn order; recognition still treats it as a set and never lets
+that order decide an outcome.
 **Touches:** `crates/abhelm-perception/src/recognise/`
 **Pattern:** *Pipes and filters*, stage 2; the match is a *rule over all candidates*
 (Decision 0137-2): exact kind, then likeness, then category, then unknown, with ties by

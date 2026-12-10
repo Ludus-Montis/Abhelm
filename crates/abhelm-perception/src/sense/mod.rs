@@ -7,6 +7,7 @@
 //! entity on one, with its tile, its size and only the traits and parts whose content lists
 //! sight among the senses that reveal them.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_quantities::Length;
@@ -20,8 +21,8 @@ use abhelm_sim::traits::{Sense, TraitId, TraitRegistry};
 pub struct Sensed {
     /// The tiles in sight range, row-major.
     pub tiles: Vec<TilePosition>,
-    /// Each entity on those tiles but the character itself: tiles row-major. The order
-    /// only makes the result canonical; treat it as a set.
+    /// Each entity on those tiles but the character itself, ordered by what is sensed of
+    /// it (tile, then traits, parts and size), never by id or spawn order.
     pub things: Vec<SensedThing>,
 }
 
@@ -45,7 +46,7 @@ pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sen
     let Some(from) = sim.position(character) else {
         return Sensed::default();
     };
-    let things = sim
+    let mut things: Vec<SensedThing> = sim
         .within(from, sight_range)
         .into_iter()
         .filter(|entity| *entity != character)
@@ -63,6 +64,7 @@ pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sen
             })
         })
         .collect();
+    things.sort_by(by_content);
     Sensed {
         tiles: sim.tiles_within(from, sight_range),
         things,
@@ -90,4 +92,18 @@ fn seen_parts(body: Body) -> BTreeMap<PartId, PartKindId> {
         .filter(|(_, part)| part.revealed_by.contains(&Sense::Sight))
         .map(|(id, part)| (id, part.kind))
         .collect()
+}
+
+/// The canonical order of sensed things: by what is sensed of them alone, so two worlds that
+/// differ only in spawn order sense the same list.
+fn by_content(left: &SensedThing, right: &SensedThing) -> Ordering {
+    let size = |thing: &SensedThing| thing.size.map(|size| size.0);
+    left.at
+        .cmp(&right.at)
+        .then_with(|| left.traits.cmp(&right.traits))
+        .then_with(|| left.parts.cmp(&right.parts))
+        .then_with(|| match (size(left), size(right)) {
+            (Some(left), Some(right)) => left.total_cmp(&right),
+            (left, right) => left.is_some().cmp(&right.is_some()),
+        })
 }
