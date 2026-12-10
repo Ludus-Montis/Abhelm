@@ -48,6 +48,10 @@ Questions left open go to issues (`/capture`) with a **Raise when** line.
 - The spec: `specs/NNNN-slug.md` in the `specs/README.md` shape. It has the pre-mortem, and
   steps sized to one behaviour and one test file, each with Needs, Touches, Pattern,
   Priority and scenarios. The last step adds the slice's **showcase scenario**.
+- The spec's `json behaviours` block declares what the slice adds, each with a check
+  (Decision 0275-1), and the showcase scenario's `shows` names them. Where the behaviour
+  unfolds, the showcase must show it changing over time, not one still (Decision 0275-2).
+- Read `docs/reviews/` for the last slice's review before the pre-mortem.
 - New concepts the round names go into `docs/reference/glossary.md` (term, meaning,
   proposed identifier form, truth or belief side, source). Use glossary terms in the spec.
 - Update the status lines in `docs/README.md` and the `docs/design/` docs this settles.

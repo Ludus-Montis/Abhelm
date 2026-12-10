@@ -30,6 +30,10 @@ status: draft | ready | building | built
 ## Decisions
 <links to the Decisions this round records>
 
+## Behaviours
+<a fenced `json behaviours` block: a list of { "id", "shows", "check" } (Decision 0275-1);
+scenarios name them as "NNNN/id" in `shows`>
+
 ## Steps
 
 ### Step 1: <behaviour, as a noun phrase>
@@ -61,7 +65,8 @@ Done when: <the test file that goes red to green; the showcase scenario, if any>
   needs the other and their Touches don't overlap (one path equal to or under the other).
   Files every step edits (`README.md`, `docs/index.md`, the spec itself) don't count.
 - **Every slice ends in a showcase scenario** that demonstrates its behaviour (a seed plus a
-  command script), once the runner exists.
+  command script), once the runner exists. It names the spec's declared behaviours in
+  `shows`, and the capture checks them (advisory; Decision 0275-1).
 - **Qualitative questions answered in the spec:** is every new behaviour a general rule,
   not a special case? Would any outcome change if things were created in the opposite
   order? What bounds each per-tick check? Does anything leak truth to a frontend?

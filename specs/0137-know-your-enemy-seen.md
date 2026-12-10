@@ -84,6 +84,42 @@ panel says "nothing more".
 - [0137-4](../docs/decisions/0137-4-detail-map-tile-grid.md): a tile-grid detail map; sight is a range
 - [0137-5](../docs/decisions/0137-5-seeded-knowledge-and-trusts.md): seeded knowledge, four trust marks
 
+## Behaviours
+Added in the design round on #278 and #275 (Decision 0275-1), after the slice was built:
+what `know-your-enemy-seen` shows, as checks over its recorded perceived view.
+
+```json behaviours
+[
+  {
+    "id": "recognised",
+    "shows": "A creature the character knows is recognised as its exact kind, with what is held about it",
+    "check": {
+      "moment": "last",
+      "select": { "in": "percepts", "where": { "at": { "x": 15, "y": 1 } } },
+      "expect": { "tier": "kind", "subject": "grey_wolf", "likeness": null, "facts": { "trait:fears_fire": "confirmed" } }
+    }
+  },
+  {
+    "id": "likened",
+    "shows": "A creature like one the character knows is likened to it, with how it differs and what is assumed",
+    "check": {
+      "moment": "last",
+      "select": { "in": "percepts", "where": { "at": { "x": 18, "y": 3 } } },
+      "expect": { "tier": "kind", "subject": "rat", "likeness": { "differing": ["size"] }, "size_comparison": "dog", "facts": { "trait:carries_sickness": "heard" } }
+    }
+  },
+  {
+    "id": "categorised",
+    "shows": "A creature of a kind the character doesn't know is placed only by a classification it holds",
+    "check": {
+      "moment": "last",
+      "select": { "in": "percepts", "where": { "at": { "x": 16, "y": 5 } } },
+      "expect": { "tier": "category", "subject": "reptile", "size_comparison": "human" }
+    }
+  }
+]
+```
+
 ## Steps
 
 ### Step 1: Ground kinds and senses in content
