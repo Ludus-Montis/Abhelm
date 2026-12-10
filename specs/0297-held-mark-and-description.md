@@ -136,6 +136,11 @@ Scenarios:
 - Given the snake selected, then the header reads "A reptile the size of a man".
 - Given a likeness percept, then the panel never shows `giant_rat`.
 
+Step 2 left the glyph fixtures (`tests/slice_fixtures/mod.rs`, `capture.rs`) with
+`Description::default()`: fill the giant rat's and the snake's with real descriptions
+(rat/dog, reptile/human) before asserting the header. Read only `description`, then remove
+`Percept.size_comparison`, which `description` makes redundant.
+
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green; the showcase scenario
 `know-your-enemy-seen` declares the `0297/carried-keeps-held`, `0297/described` and
 `0297/category-described` behaviours, and its capture's review frames show the new header.
