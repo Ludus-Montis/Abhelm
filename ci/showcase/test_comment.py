@@ -45,6 +45,14 @@ class Comment(unittest.TestCase):
         shown = [row.index(f"![{m}](") for m in stills]
         self.assertEqual(shown, sorted(shown))
 
+    def test_each_captioned_still_shows_its_caption_and_a_shown_or_not_shown_mark(self):
+        seen = made("seen", ("first", "likened"))
+        seen["captions"] = {"likened": {"caption": "A rat is likened", "status": "shown"},
+                            "gone": {"caption": "No owl", "status": "not_shown"}}
+        text = body({**CAPTURE, "scenarios": [seen]}, SITE)
+        self.assertIn("✅ A rat is likened", text)
+        self.assertIn("❌ No owl", text)
+
     def test_the_comment_links_the_run_and_the_showcase_tab_and_ends_with_the_footer(self):
         text = body(CAPTURE, SITE)
         self.assertIn(RUN, text)

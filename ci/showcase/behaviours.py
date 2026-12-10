@@ -46,11 +46,17 @@ def load_specs(specs_dir: str) -> dict:
     return specs
 
 
-def run_check(check: dict, views: dict) -> str:
+def run_check(check: dict, views: dict) -> tuple:
+    """The status, and the index of the first percept of the last moment the check selected
+    and found (the one whose inspect screen shows the behaviour), else None."""
     view = views.get(check["moment"]) or {}
     select = check["select"]
-    chosen = [r for r in view.get(select["in"], []) if matches(r, select.get("where", {}))]
-    return SHOWN if any(matches(r, check["expect"]) for r in chosen) else NOT_SHOWN
+    records = view.get(select["in"], [])
+    for index, record in enumerate(records):
+        if matches(record, select.get("where", {})) and matches(record, check["expect"]):
+            on_inspect = check["moment"] == "last" and select["in"] == "percepts"
+            return SHOWN, index if on_inspect else None
+    return NOT_SHOWN, None
 
 
 def check_scenario(shows: list, views: dict, specs: dict) -> dict:
@@ -63,7 +69,10 @@ def check_scenario(shows: list, views: dict, specs: dict) -> dict:
             reason = f"no behaviour {identifier!r} in spec {number}"
             results[name] = {"status": UNKNOWN, "reason": reason}
         else:
-            results[name] = {"status": run_check(found[0]["check"], views)}
+            status, percept = run_check(found[0]["check"], views)
+            results[name] = {"status": status, "shows": found[0].get("shows", "")}
+            if percept is not None:
+                results[name]["percept"] = percept
     return results
 
 

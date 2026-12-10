@@ -16,16 +16,22 @@ job summary.
 
 `store.sh fetch` (`ci/binaries/`) puts the PR head's `abhelm-headless` and `abhelm-glyph`
 in a folder: from the binary store, or built once and stored. Then `capture.sh`, for each
-`scenarios/*.json` in name order:
+`scenarios/*.json` that lists `shows` (a scenario without it only plays in the golden runs,
+Decision 0275-2; scenarios named on the command line, the playtest's, are captured as given), in name order:
 - `abhelm-glyph capture <scenario> <dir>` (step 7a): a 1280×720 screen every 33 ticks and
   `capture.json` with the capture moments, then one `inspect<NN>.ppm` per percept with its
   inspect panel shown (spec 0137 step 9).
 - `pr<N>-<sha7>-<scenario>.webm` (VP9 at 30 screens a second, about real time; re-encoded
   at a lower rate if over 5 MB): the clock's screens, then each inspect screen held for 3 s
   (`entry.py frames`, spec 0137 step 11). `pr<N>-<sha7>-<scenario>-<moment>.webp` for `first`,
-  `key`, `midpoint` and `last`, each its moment's screen (no `key` still without a command),
-  then one per inspect screen, `inspect00`, `inspect01`, ….
+  `key`, `midpoint` and `last`, each its moment's screen (no `key` still without a command, and
+  none whose screen digest, `capture.json`'s `screen_digests` without the status line, equals
+  the one before it), then one per inspect screen: `inspect00`, `inspect01`, …, or, for the
+  percept a behaviour's check selected, the behaviour's name (`likened`), captioned in the
+  entry's `captions` with its `shows` sentence and result.
   `<sha7>` is the PR's head commit.
+
+A behaviour's percept index is its place in the `last` moment's percepts, which is also its `inspect<NN>` number (one inspect screen per percept, in list order); behaviours that select one percept share its still, named after the first in name order.
 
 `views.json` (spec 0275 step 1) holds the perceived view at each moment (`first`, `key`, `midpoint`, `last`; `key` is `null` without commands): per percept `at`, `tier`, `subject`, `likeness`, `size_comparison` and `facts` (`trait:<key>` / `part:<kind>` to a mark), in snake case. Only keys the character holds appear; the same scenario gives the same bytes.
 
@@ -86,7 +92,7 @@ deleted from their release.
 ## The PR comment
 
 One comment, marked `<!-- showcase-capture -->` and edited in place (`comment.py`,
-`post_comment.sh`): a row per scenario with its stills, the clip's link, its last tick and
+`post_comment.sh`): a row per scenario with its stills and, below, each named still's caption marked ✅ shown or ❌ not shown, the clip's link, its last tick and
 screen count, then the run and a link to the Showcase tab (`tools/site/`, step 8). Once a
 capture is published, or a captured PR closes, the workflow dispatches `site-pages.yml` to
 rebuild the site.
