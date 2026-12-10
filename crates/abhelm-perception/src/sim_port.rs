@@ -32,6 +32,10 @@ pub struct SimPort {
     perception: Perception,
     /// Belief-side: which percept id names what (Decision 0137-3).
     percept_ids: PerceptIds,
+    /// The entity each percept of the last view is, for the truth sidecar only (Decision
+    /// 0275-3); never read by the port.
+    #[cfg(feature = "showcase-truth")]
+    perceived_entities: Vec<(port::PerceptId, sim::EntityId)>,
 }
 
 impl SimPort {
@@ -41,6 +45,8 @@ impl SimPort {
             sim,
             perception,
             percept_ids: PerceptIds::default(),
+            #[cfg(feature = "showcase-truth")]
+            perceived_entities: Vec::new(),
         }
     }
 
@@ -55,6 +61,21 @@ impl SimPort {
         &mut self.sim
     }
 
+    /// What the percept `id` of the last view is in truth: for the truth sidecar only
+    /// (Decision 0275-3), never for a frontend. None for an id not in the last view.
+    #[cfg(feature = "showcase-truth")]
+    pub fn truth_of(&self, id: port::PerceptId) -> Option<crate::truth::Truth> {
+        let (_, entity) = self
+            .perceived_entities
+            .iter()
+            .find(|(named, _)| *named == id)?;
+        Some(crate::truth::of(
+            &self.sim,
+            *entity,
+            &self.perception.registry,
+        ))
+    }
+
     /// What the controlled character perceives now: sensed, recognised against what it
     /// holds, and presented with its percepts named.
     fn perceived_view(&mut self) -> port::PerceivedView {
@@ -63,24 +84,32 @@ impl SimPort {
             subjects,
             sight_range,
         } = &self.perception;
-        let sensed = sense::by_sight(&self.sim, registry, *sight_range);
+        let (sensed, entities) = sense::by_sight_with_entities(&self.sim, registry, *sight_range);
         // No controlled character holds nothing; the advance already says so as
         // `StopReason::NoControlledCharacter`.
         let knowledge = self
             .sim
             .knowledge(self.sim.controlled())
             .unwrap_or_default();
-        let recognised = sensed.things.iter().map(|thing| {
+        let recognised = sensed.things.iter().zip(entities).map(|(thing, entity)| {
             let recognised = recognise::recognise(thing, &knowledge, subjects, registry);
-            (thing.at, recognised)
+            (thing.at, recognised, entity)
         });
-        present::view(
+        let (view, perceived_entities) = present::view_tagged(
             self.sim.detail_map(),
             sensed.from,
             &sensed.tiles,
             recognised,
             &mut self.percept_ids,
-        )
+        );
+        // Kept for `truth_of` only with the truth sidecar's feature; dropped otherwise.
+        #[cfg(feature = "showcase-truth")]
+        {
+            self.perceived_entities = perceived_entities;
+        }
+        #[cfg(not(feature = "showcase-truth"))]
+        drop(perceived_entities);
+        view
     }
 }
 

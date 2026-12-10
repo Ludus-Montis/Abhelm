@@ -15,6 +15,8 @@ mod perception;
 mod run_record;
 mod scenario;
 mod spawning;
+#[cfg(feature = "showcase-truth")]
+mod truth;
 
 pub use knowledge::{KnowledgeError, ScenarioAspect, ScenarioEvidence, ScenarioFact};
 pub use map::{ScenarioMap, ScenarioPosition};
@@ -23,3 +25,5 @@ pub use scenario::{
     Scenario, ScenarioActor, ScenarioCharacter, ScenarioCommand, ScenarioError, ScriptEntry,
 };
 pub use spawning::load_content;
+#[cfg(feature = "showcase-truth")]
+pub use truth::truth;

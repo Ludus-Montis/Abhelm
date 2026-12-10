@@ -32,19 +32,21 @@ pub struct PerceptIds {
 
 impl PerceptIds {
     /// Names `believed`, in reading order (row, then column, then subject key): each keeps
-    /// the id it had in the last view, or gets a new one in that order. Things believed alike are
-    /// indistinguishable, so which of their ids each gets changes nothing in the view.
-    pub(crate) fn name(&mut self, mut believed: Vec<Believed>) -> Vec<Percept> {
-        believed.sort_by(reading_order);
+    /// the id it had in the last view, or gets a new one in that order. Things believed alike
+    /// are indistinguishable, so which of their ids each gets changes nothing in the view.
+    /// Each percept comes back beside the tag its believed thing came with (the sim port's
+    /// is its entity, for the truth sidecar; Decision 0275-3); the sort is stable.
+    pub(crate) fn name_tagged<T>(&mut self, mut believed: Vec<(Believed, T)>) -> Vec<(Percept, T)> {
+        believed.sort_by(|(first, _), (second, _)| reading_order(first, second));
         let mut last = std::mem::take(&mut self.last);
         let mut named = Vec::with_capacity(believed.len());
-        for thing in believed {
+        for (thing, tag) in believed {
             let id = match last.get_mut(&thing).and_then(Vec::pop) {
                 Some(kept) => kept,
                 None => self.mint(),
             };
             self.last.entry(thing.clone()).or_default().push(id);
-            named.push(percept(id, thing));
+            named.push((percept(id, thing), tag));
         }
         named
     }
@@ -98,10 +100,15 @@ mod tests {
 
     #[test]
     fn percepts_are_minted_and_listed_in_reading_order() {
-        let forward = PerceptIds::default().name(three_rows());
+        let name = |believed: Vec<Believed>| -> Vec<Percept> {
+            let tagged = believed.into_iter().map(|thing| (thing, ())).collect();
+            let named = PerceptIds::default().name_tagged(tagged);
+            named.into_iter().map(|(percept, ())| percept).collect()
+        };
+        let forward = name(three_rows());
         let mut reversed = three_rows();
         reversed.reverse();
-        let reversed = PerceptIds::default().name(reversed);
+        let reversed = name(reversed);
 
         let placed: Vec<(u32, u64)> = forward.iter().map(|p| (p.at.y, p.id.0)).collect();
         assert_eq!(

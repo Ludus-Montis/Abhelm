@@ -22,6 +22,19 @@ pub fn view(
     recognised: impl IntoIterator<Item = (TilePosition, Recognised)>,
     ids: &mut PerceptIds,
 ) -> port::PerceivedView {
+    let tagged = recognised.into_iter().map(|(at, thing)| (at, thing, ()));
+    view_tagged(map, character_at, tiles, tagged, ids).0
+}
+
+/// [`view`], with each percept's id beside the tag its recognised thing came with: the
+/// sim port tags each with its entity, for the truth sidecar (Decision 0275-3).
+pub(crate) fn view_tagged<T>(
+    map: &DetailMap,
+    character_at: Option<TilePosition>,
+    tiles: &[TilePosition],
+    recognised: impl IntoIterator<Item = (TilePosition, Recognised, T)>,
+    ids: &mut PerceptIds,
+) -> (port::PerceivedView, Vec<(port::PerceptId, T)>) {
     let tiles = tiles
         .iter()
         .filter_map(|at| {
@@ -34,13 +47,22 @@ pub fn view(
         .collect();
     let believed = recognised
         .into_iter()
-        .map(|(at, recognised)| believed(at, recognised))
+        .map(|(at, recognised, tag)| (believed(at, recognised), tag))
         .collect();
-    port::PerceivedView {
+    let (percepts, tags) = ids
+        .name_tagged(believed)
+        .into_iter()
+        .map(|(percept, tag)| {
+            let id = percept.id;
+            (percept, (id, tag))
+        })
+        .unzip();
+    let view = port::PerceivedView {
         character_at: character_at.map(position),
         tiles,
-        percepts: ids.name(believed),
-    }
+        percepts,
+    };
+    (view, tags)
 }
 
 fn believed(at: TilePosition, recognised: Recognised) -> Believed {

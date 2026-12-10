@@ -7,6 +7,15 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# The truth sidecar (Decision 0275-3): only the `abhelm-truth` command enables it, never a
+# frontend or the api (`cargo xtask truth-feature`).
+showcase-truth = ["abhelm-perception/showcase-truth"]
+
+[[bin]]
+name = "abhelm-truth"
+required-features = ["showcase-truth"]
+
 [dependencies]
 abhelm-api.workspace = true
 abhelm-content.workspace = true
