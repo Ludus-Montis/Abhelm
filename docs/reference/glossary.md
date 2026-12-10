@@ -79,17 +79,17 @@ Columns:
 | Term | Meaning | In code | Side | Avoid | Source |
 |---|---|---|---|---|---|
 | Fact | One unit of belief: a subject, an aspect and a depth, with clarity, evidence and trust | `Fact` (proposed) | belief | memory, info, data | 02 |
-| Subject | What a fact is about; sits in a taxonomy (`Beast → Canine → Wolf → Grey wolf`) | `Subject`, `SubjectId` (proposed) | both | topic, entity type | 02 |
+| Subject | What a fact is about; sits in a taxonomy (`Beast → Canine → Wolf → Grey wolf`) | `Subject` (proposed); `SubjectId` in `abhelm_sim::mind` (a creature or classification key) | both | topic, entity type | 02 |
 | Name | What a subject is called, and by whom (a given name, a nickname, a regional or cultural name); a fact like any other, held apart from recognition and description. A subject can have many | `Name` (proposed) | belief | label, title, alias | 02 |
 | True name | The one hidden name of an instance, generated per world; can be learned and used | `TrueName` (proposed) | both | secret name, real name | 02 |
 | Identity link | A fact that two subjects the character holds are the same thing ("the wolf with the torn ear is Wolvar"); told, inferred, or asserted by the player as a hypothesis | `IdentityLink` (proposed) | belief | merge, alias | 02 |
-| Aspect | One facet of a subject, defined per subject type (Recognition, Behaviour, Anatomy…) | `Aspect` (proposed) | belief | category, field | 02 |
+| Aspect | One facet of a subject, defined per subject type (Recognition, Behaviour, Anatomy…) | `Aspect::{Recognition, Trait, Part}` in `abhelm_sim::mind` (Behaviour, Anatomy… later) | belief | category, field | 02 |
 | Depth | How far into an aspect the character knows (about 0–4) | `Depth` (proposed) | belief | level, rank (rank is a stat term) | 02 |
 | Clarity | How well a fact is still held, 0–1, decaying on a forgetting curve | `Clarity` (proposed) | belief | strength, freshness | 02 |
 | Stability | How resistant a fact is to fading; past a threshold it is retained | `stability` (proposed) | belief | | 02 |
 | End state | Where a fact settles: retained, distorted or forgotten | `EndState::{Retained, Distorted, Forgotten}` (proposed) | belief | | 02 |
 | Trace | What a forgotten fact leaves, making relearning faster | `trace` (proposed) | belief | residue | 02 |
-| Evidence | How the character came by a fact: heard/read → seen → experienced | `Evidence::{Heard, Seen, Experienced}` (proposed) | belief | source (a source is who or what told you) | 02 |
+| Evidence | How the character came by a fact: heard/read → seen → experienced | `Evidence::{Heard, Seen}` in `abhelm_sim::mind` (`Experienced` proposed) | belief | source (a source is who or what told you) | 02 |
 | Source | Who or what a heard or read fact came from; its reliability is itself learned | `Source` (proposed) | belief | origin | 02 |
 | Trust | How far the character relies on a fact; from evidence, source reliability, testing, contradiction, reflection | `Trust` (proposed) | belief | confidence, certainty | 02 |
 | Misbelief | A fact held with trust that is false in truth | (a fact whose content differs from truth) | belief | lie, error | 02 |
@@ -110,7 +110,7 @@ Columns:
 | Likeness | A kind-tier match to a held kind that is not exact; its facts carry over as assumed, and the differing elements are shown | `Likeness` (proposed) | belief | approximation, guess | 0137-2 |
 | Size comparison | A perceived size shown as the nearest held kind's typical size ("about the size of a dog") | `SizeComparison` (proposed) | belief | size class | 0137-2 |
 | Trust mark | How a fact shows on screen: confirmed, heard, assumed (derived, never stored) or open (`?`) | `TrustMark::{Confirmed, Heard, Assumed, Open}` (proposed) | belief | confidence | 0137-5 |
-| Held fact | A fact the character holds about a subject (recognition, a trait, a part), with its evidence; seeded by a scenario for now | `Knowledge` component in `abhelm_sim::mind` (proposed) | truth (of the mind) | memory, lore | 0137-5 |
+| Held fact | A fact the character holds about a subject (recognition, a trait, a part), with its evidence; seeded by a scenario for now | `HeldFact`; the `Knowledge` component in `abhelm_sim::mind`; a scenario's `knowledge` (`ScenarioFact`) | truth (of the mind) | memory, lore | 0137-5 |
 | Sense | A way a character perceives; an open set, sight first | `Sense::Sight` in `abhelm-traits` | both | channel | 01, 0137-4 |
 | Revealed by | The senses that can reveal a trait or part; none means only knowledge can supply it | `revealed_by` on `RawTrait`/`CheckedTrait` and `RawPart`/`CheckedPart` | truth | visible flag | 0137-4 |
 | Sight range | How far the controlled character sees; a `Length` | `sight_range` (proposed) | truth | view distance, radius | 0137-4 |
@@ -122,7 +122,7 @@ Columns:
 | Body plan | A starting graph of parts a creature entry names (Abbrew's creature form); copied into the creature at spawn, then owned and mutable | `RawBodyPlan`, `CheckedBodyPlan`, `BodyPlanId` in `abhelm_content::body_plans`; `CheckedContent::body_plans`, `body_plan` on a creature | truth | skeleton, rig, template, creature form (in code) | 05, 0078-3 |
 | Classification | A form a creature currently fits (quadruped, canine, winged), derived from its body and traits; recognised on the belief side by anatomy knowledge | `RawClassification`, `CheckedClassification`, `ClassificationId` and `fits` in `abhelm_content::classifications`; `CheckedContent::classifications` | both | form tag, type, race | 0078-3 |
 | Part | A node in a body: has tissue layers and functions, connects to other parts | `RawPart`, `CheckedPart`, `PartId` in `abhelm_content::body_plans` (its key in a plan); tissue and functions later (#81) | truth | limb (a limb is a kind of part), bone | 05 |
-| Part kind | What kind of part a part is (head, torso, leg, tail, heart); a closed set that grows with the anatomy slice | `PartKind` in `abhelm_content::body_plans` | truth | part type, slot | 0137-2 |
+| Part kind | What kind of part a part is (head, torso, leg, tail, heart); a closed set that grows with the anatomy slice | `PartKind` in `abhelm_content::body_plans`; `PartKindId` (its key) in `abhelm_sim::mind`, which doesn't depend on content | truth | part type, slot | 0137-2 |
 | Inside | The part of the same body plan a part sits within (a heart inside the torso) | `inside` on `RawPart`/`CheckedPart` | truth | parent (inheritance), container | 0137-2 |
 | Tissue layer | One layer of a part (skin, muscle, bone…), with material properties | `TissueLayer` (proposed) | truth | | 05 |
 | Function | What a part contributes to life or action (circulation, grip…); life fails at thresholds | `BodyFunction` (proposed) | truth | stat, ability | 05 |

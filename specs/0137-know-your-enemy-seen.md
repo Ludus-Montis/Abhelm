@@ -248,6 +248,12 @@ Scenarios:
 
 Done when: `crates/abhelm-perception/tests/recognise.rs` is green.
 
+Note from step 5: held part facts name their kind as `PartKindId`, content's `PartKind`
+key as a string, because the sim doesn't depend on content; the launcher checks it at
+load. Comparing them with perceived parts needs the same key on both sides: either
+perceived parts carry `PartKindId`, or `PartKind` moves to a crate the sim and content
+share (as `Sense` did in step 1). Decide that here.
+
 ### Step 8: Percepts in the perceived view
 **Needs:** step 7
 **Touches:** `crates/abhelm-api/src/`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-perception/src/present/`
@@ -318,3 +324,4 @@ Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the re
 - Step 2: body plans as content entries (`content/body_plans/`, `CheckedContent::body_plans`; parts with `PartKind`, `inside` and `revealed_by`); `body_plan` and `size` (a `Length`) on creatures, both optional for now.
 - Step 3: classifications as content entries (`content/classifications/`, `CheckedContent::classifications`; required `traits` and exact `parts` counts) and `fits(classification, traits, parts)`; the `scaled` trait (`content/traits/coverings.json`).
 - Step 4: a tile-grid detail map behind `abhelm_sim::space` (`DetailMap`, `TilePosition`, an occupancy index; `Sim::place`, `position`, `distance`, `within`), distances as `Length`, the map in the snapshot (save version 3) and a scenario's `map` and actor `position`.
+- Step 5: held facts as the `Knowledge` component in `abhelm_sim::mind` (`HeldFact`: `SubjectId`, `Aspect::{Recognition, Trait, Part}`, `Evidence::{Heard, Seen}`; a fact held twice keeps its stronger evidence), seeded from a scenario's optional `knowledge` and checked against content (`abhelm_scenario::build` exposes the unrun sim); the `knowledge` component in the snapshot (save version 4).

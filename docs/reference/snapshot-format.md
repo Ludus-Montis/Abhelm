@@ -31,13 +31,15 @@ A component is saved only if its kind is registered in the `ComponentRegistry`
 
 | Kind | Component | Value |
 |---|---|---|
+| `knowledge` | `Knowledge` | a list of held facts, by subject then aspect: `{ "subject": "<key>", "aspect": "recognition" \| { "trait": "<id>" } \| { "part": "<kind>" }, "evidence": "heard" \| "seen" }` (Decision 0137-5). A mind holding no facts has no component |
 | `repeat_action` | `RepeatAction` | an action: `{ "wait": { "ticks": n } }` |
 | `tile_position` | `TilePosition` | `{ "x", "y" }`: the tile the entity is on (Decision 0137-4) |
 | `traits` | `Traits` | `{ "listed": { "<trait id>": level }, "expanded": { … } }`: the traits the holder's entry lists, and their cached expansion (Decision 0044-1). Restored as saved, not re-expanded |
 
 A new component kind that must survive a save is registered there, and bumps `SAVE_VERSION`.
 Version 2 (spec 0004 step 11a) added `traits` and the traits on `spawned`. Version 3 (spec
-0137 step 4) added `detail_map` and `tile_position`.
+0137 step 4) added `detail_map` and `tile_position`. Version 4 (spec 0137 step 5) added
+`knowledge`.
 
 ## Digest
 
