@@ -46,7 +46,7 @@ pub fn draw(
         status,
     );
     let view = &advance.perceived;
-    map::draw(canvas, map_area, scenario_name, view);
+    map::draw(canvas, map_area, scenario_name, view, selected);
     percept_list::draw(canvas, list_area, view, selected);
     let inspected = view
         .percepts

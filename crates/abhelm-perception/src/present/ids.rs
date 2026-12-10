@@ -9,7 +9,8 @@ use abhelm_api::{
 };
 
 /// A percept before it is named: everything the character believes about one thing. Its
-/// order is believed tile, then subject key, then the rest.
+/// stored order is believed tile, then subject key, then the rest; a view lists them in
+/// reading order (see [`reading_order`]).
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(crate) struct Believed {
     pub(crate) at: TilePosition,
@@ -30,11 +31,11 @@ pub struct PerceptIds {
 }
 
 impl PerceptIds {
-    /// Names `believed`, in order of believed tile then subject key: each keeps the id it
+    /// Names `believed`, in reading order (row, then column, then subject key): each keeps the id it
     /// had in the last view, or gets a new one in that order. Things believed alike are
     /// indistinguishable, so which of their ids each gets changes nothing in the view.
     pub(crate) fn name(&mut self, mut believed: Vec<Believed>) -> Vec<Percept> {
-        believed.sort();
+        believed.sort_by(reading_order);
         let mut last = std::mem::take(&mut self.last);
         let mut named = Vec::with_capacity(believed.len());
         for thing in believed {
@@ -53,6 +54,14 @@ impl PerceptIds {
         self.next += 1;
         id
     }
+}
+
+/// Row from the north, then column from the west, then subject key, then the rest.
+fn reading_order(first: &Believed, second: &Believed) -> std::cmp::Ordering {
+    let place = |thing: &Believed| (thing.at.y, thing.at.x);
+    place(first)
+        .cmp(&place(second))
+        .then_with(|| first.cmp(second))
 }
 
 fn percept(id: PerceptId, believed: Believed) -> Percept {

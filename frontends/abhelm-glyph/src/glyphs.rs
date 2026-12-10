@@ -3,6 +3,10 @@
 //! frontend draws the same percept its own way (spec 0137 step 9).
 
 use abhelm_api::{GroundId, SubjectId};
+use ratatui::style::Color;
+
+/// The colour creature glyphs are drawn in, apart from the ground's (#279).
+pub const CREATURE_COLOUR: Color = Color::LightRed;
 
 /// The glyph for a held subject: a creature kind or a classification, by its key. A key not
 /// in the table, or no subject at all, is `?`.

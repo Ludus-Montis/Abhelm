@@ -8,7 +8,7 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Paragraph};
 
-use crate::glyphs::{glyph, with_article};
+use crate::glyphs::{CREATURE_COLOUR, glyph, with_article};
 
 /// What `percept` is taken to be, in words: "a grey wolf", "like a rat, about the size of
 /// a dog", "a reptile, about the size of a human", "something".
@@ -51,7 +51,8 @@ fn entry(percept: &Percept, is_selected: bool, width: usize) -> Vec<Line<'static
         Style::new().add_modifier(Modifier::REVERSED)
     } else {
         Style::new().add_modifier(Modifier::BOLD)
-    };
+    }
+    .fg(CREATURE_COLOUR);
     let mut lines = Vec::new();
     for (index, row) in wrap(&description(percept), width.saturating_sub(3))
         .into_iter()
