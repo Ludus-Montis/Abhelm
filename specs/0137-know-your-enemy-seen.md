@@ -288,6 +288,14 @@ load. Comparing them with perceived parts needs the same key on both sides: eith
 perceived parts carry `PartKindId`, or `PartKind` moves to a crate the sim and content
 share (as `Sense` did in step 1). Decide that here.
 
+**Decided at build:** perceived parts carry `PartKindId` (step 6a already put it in `Body`),
+so held part facts, sensed parts and subjects compare by the same key; `PartKind` stays in
+content. Also settled at build, for the owner to confirm on the PR: a subject's elements
+come from content through a `Subjects` input the launcher builds (like the trait
+registry), since open aspects and typical sizes are not held facts; parts compare as a
+count per kind; sizes are equal only when equal (a tolerance waits for playtesting); the
+size comparison is among held Recognition kinds.
+
 ### Step 8: Percepts in the perceived view
 **Needs:** step 7
 **From step 6b:** `sense::by_sight` takes `sight_range` as an argument, and nothing in
@@ -310,6 +318,11 @@ Scenarios:
 - Given the world spawned in reverse order, then the views are equal.
 
 Done when: `crates/abhelm-perception/tests/perceived_view.rs` is green.
+
+Note from step 7: `recognise` takes `Subjects` (each subject's traits and body, or a
+classification's requirements), and only a launcher can build it from content. This step
+passes it to the sim port alongside the trait registry, and builds it from
+`CheckedContent` (creatures with their plans, and classifications).
 
 ### Step 9: Glyph view: map, list and inspect panel
 **Needs:** step 8
@@ -355,6 +368,12 @@ end state and its digest). Alternatives: unit tests only (no showcase for Gate 2
 
 Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the replay.
 
+Note from step 7: best overlap tries every held kind before any classification, so a giant
+snake sharing a visible part kind (a `head`, a `tail`) or a size with `grey_wolf`, `rat` or
+`dog` reads as a likeness of that kind, not as "a reptile". The content here must keep the
+snake's visible elements apart from the held kinds', or the owner settles the order in a
+new Decision.
+
 ## Built
 - Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).
 - Step 2: body plans as content entries (`content/body_plans/`, `CheckedContent::body_plans`; parts with `PartKind`, `inside` and `revealed_by`); `body_plan` and `size` (a `Length`) on creatures, both optional for now.
@@ -363,3 +382,4 @@ Done when: `tests/know_your_enemy_seen.rs` is green and the capture shows the re
 - Step 5: held facts as the `Knowledge` component in `abhelm_sim::mind` (`HeldFact`: `SubjectId`, `Aspect::{Recognition, Trait, Part}`, `Evidence::{Heard, Seen}`; a fact held twice keeps its stronger evidence), seeded from a scenario's optional `knowledge` and checked against content (`abhelm_scenario::build` exposes the unrun sim); the `knowledge` component in the snapshot (save version 4).
 - Step 6a: a creature's body as the `Body` component in `abhelm_sim::body` (`Part`: `PartKindId`, `inside`, `revealed_by`; `size`), copied from its plan at spawn by the scenario (`PartKind::key`); `PartKindId` moved from `mind` to `body` (re-exported); the `body` component in the snapshot (save version 5); a scenario's required `character.position`, where the controlled character is placed.
 - Step 6b: sensing by sight as stage 1 of perception (`abhelm_perception::sense::by_sight`, `Sensed`, `SensedThing`): the tiles within the sight range of the controlled character's tile and, for each other entity on them, its tile, size and the expanded traits and body parts that list `sight`; no entity ids; `Sense` and `CheckedTrait` re-exported from `abhelm_sim::traits`.
+- Step 7: recognition as stage 2 of perception (`abhelm_perception::recognise::recognise`, `Recognised`): exact kind, then likeness (most shared visible elements: traits, part counts per kind, size), then a fitting classification, then unknown, ties by subject key; `Likeness` with its differing `PerceivedElement`s, a `SizeComparison` to the nearest held kind, and each aspect of the matched subject with a `TrustMark`; subjects as content describes them come in as `Subjects` (`Subject::{Kind, Classification}`).
