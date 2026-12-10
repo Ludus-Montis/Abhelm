@@ -9,7 +9,7 @@
 # The scenarios default to scenarios/*.json; the playtest capture (step 12) passes the
 # playtester's recorded scripts, playtests/*.json, with the label `playtest`.
 # Writes into <out-dir>: assets/ (pr<N>-<sha7>-<scenario>.webm or <label>-<sha7>-<scenario>.webm,
-# a -<moment>.webp still per capture moment) and capture.json (the capture's entry in the
+# a -<moment>.webp still per capture moment, the inspect screens' included) and capture.json (the capture's entry in the
 # PR's record, or the runs the playtest record is built from).
 set -euo pipefail
 
@@ -33,18 +33,25 @@ for path in "$@"; do
   echo "== $name: capturing"
   "$bin/abhelm-glyph" capture "$path" "$screens" > "$work/$name.log" 2>&1 \
     || { tail -n 30 "$work/$name.log"; exit 1; }
-  count=$(find "$screens" -name 'screen*.ppm' | wc -l)
-  echo "== $name: $count screens, encoding"
+  # The clip's frames, in order (entry.py frames): the clock's screens, then each inspect
+  # screen held (spec 0137 step 11), linked as a numbered sequence for ffmpeg.
+  mkdir -p "$screens/clip"
+  count=0
+  while read -r file; do
+    ln -s "../$file" "$(printf '%s/clip/frame%08d.ppm' "$screens" "$count")"
+    count=$((count + 1))
+  done < <(python3 "$here/entry.py" frames "$screens/capture.json")
+  echo "== $name: $count frames, encoding"
   clip="$out/assets/$prefix.webm"
-  ffmpeg -nostdin -loglevel error -y -framerate "$RATE" -i "$screens/screen%08d.ppm" \
+  ffmpeg -nostdin -loglevel error -y -framerate "$RATE" -i "$screens/clip/frame%08d.ppm" \
     -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -pix_fmt yuv420p "$clip"
   if [ "$(stat -c %s "$clip")" -gt "$MAX_BYTES" ]; then
     rate=$((MAX_BYTES * 8 * 9 / 10 * RATE / count))
-    ffmpeg -nostdin -loglevel error -y -framerate "$RATE" -i "$screens/screen%08d.ppm" \
+    ffmpeg -nostdin -loglevel error -y -framerate "$RATE" -i "$screens/clip/frame%08d.ppm" \
       -c:v libvpx-vp9 -b:v "$rate" -maxrate "$rate" -row-mt 1 -pix_fmt yuv420p "$clip"
   fi
-  python3 "$here/entry.py" stills "$screens/capture.json" | while read -r moment screen; do
-    ffmpeg -nostdin -loglevel error -y -i "$(printf '%s/screen%08d.ppm' "$screens" "$screen")" \
+  python3 "$here/entry.py" stills "$screens/capture.json" | while read -r moment file; do
+    ffmpeg -nostdin -loglevel error -y -i "$screens/$file" \
       -c:v libwebp -quality 85 "$out/assets/$prefix-$moment.webp"
   done
   cp "$screens/capture.json" "$work/$name.capture.json"

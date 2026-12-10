@@ -2,17 +2,23 @@ import json
 import os
 import unittest
 
-from entry import assets, prefix, scenario_entry, stills
+from entry import HOLD_FRAMES, assets, frames, prefix, scenario_entry, stills
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://github.com/Ludus-Montis/abhelm/releases/download/showcase-2026-12"
 
 
-def capture(**moments):
+def capture(inspect_screens=None, **moments):
     with open(os.path.join(HERE, "fixtures", "capture.json"), encoding="utf-8") as f:
         made = json.load(f)
     made["moments"].update(moments)
+    if inspect_screens is not None:
+        made["inspect_screens"] = inspect_screens
     return made
+
+
+def screen(index):
+    return f"screen{index:08d}.ppm"
 
 
 class Entry(unittest.TestCase):
@@ -22,7 +28,32 @@ class Entry(unittest.TestCase):
     def test_a_still_is_cut_at_each_capture_moments_screen(self):
         self.assertEqual(
             stills(capture()),
-            [("first", 0), ("key", 0), ("midpoint", 5), ("last", 10)],
+            [("first", screen(0)), ("key", screen(0)), ("midpoint", screen(5)), ("last", screen(10))],
+        )
+
+    def test_the_clip_is_the_clock_screens_then_each_inspect_screen_held(self):
+        clock = [screen(i) for i in range(11)]
+        held = [f"inspect{i:02d}.ppm" for i in range(3) for _ in range(HOLD_FRAMES)]
+        self.assertEqual(frames(capture(inspect_screens=3)), clock + held)
+
+    def test_each_inspect_screen_has_a_still_after_the_clock_moments(self):
+        self.assertEqual(
+            stills(capture(inspect_screens=3))[4:],
+            [("inspect00", "inspect00.ppm"), ("inspect01", "inspect01.ppm"),
+             ("inspect02", "inspect02.ppm")],
+        )
+
+    def test_without_inspect_screens_the_clip_and_stills_are_the_clock_screens(self):
+        for made in (capture(), capture(inspect_screens=0)):
+            self.assertEqual(frames(made), [screen(i) for i in range(11)])
+            self.assertEqual([m for m, _ in stills(made)], ["first", "key", "midpoint", "last"])
+
+    def test_the_assets_name_the_inspect_stills_after_the_clock_ones(self):
+        made = scenario_entry(capture(inspect_screens=2, key=None), BASE, "p")
+        self.assertEqual(
+            assets(made),
+            ["p.webm", "p-first.webp", "p-midpoint.webp", "p-last.webp",
+             "p-inspect00.webp", "p-inspect01.webp"],
         )
 
     def test_a_moment_without_a_screen_has_no_still(self):
