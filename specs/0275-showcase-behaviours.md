@@ -289,3 +289,4 @@ Done when: the PR's capture shows all five behaviours as shown.
 
 ## Built
 - Step 2: `ci/showcase/behaviours.py` checks a scenario's `shows` against `views.json`; `know-your-enemy-seen` shows 0137's three behaviours.
+- Step 5: `manifest.merge` marks each capture `display` `shown` or `folded`; `milestones.json` seeds the four early captures.

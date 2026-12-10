@@ -52,12 +52,19 @@ stopped, and `key` is the script's last command (for two-wolves it equals `first
   other.
 - `manifest.json`, beside the records, is rebuilt from every record on every run
   (`manifest.py merge`, `index.sh`): `{"version": 1, "captures": [...]}`, newest first. Each
+  capture is marked `display`: `shown` or `folded` (below). Each
   capture carries its PR's `pr`, `title`, `state` (`open`, `merged` or `closed`), `url`,
   `closed_at` once closed, and its showcase category (Decision 0075-2): `milestone` (its
   title, or `null`: "Unfiled"), `areas` (its `area:*` labels, without the prefix) and `type`
   (from the Conventional Commit title). Then its `commit`, `date`, `release`, `run` and
   `scenarios`. The PR's fields come from the workflow's event, so they are refreshed on
   every capture and when the PR closes.
+
+**Milestones** (spec 0275 step 5, Decision 0275-4): a capture is `shown` when it first shows
+a behaviour, is the latest to show one, or is listed in `milestones.json`
+(`{"add": [<sha7>…], "remove": [<sha7>…]}`; `remove` wins); every other capture is `folded`.
+Folded captures keep their assets. It is a view over the records, so it is recomputed on
+every run and does not depend on the order the records are read in.
 
 **Retention** (as in Breach): an open PR keeps its last two captures, and a new capture of a
 commit already captured replaces it. On close, merged or not, only the last is kept; no

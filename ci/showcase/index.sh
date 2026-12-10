@@ -19,5 +19,5 @@ done < "$removed"
 gh release upload "$INDEX" "$record" --clobber
 all=$(mktemp -d)
 gh release download "$INDEX" -p 'pr-*.json' -D "$all"
-python3 "$here/manifest.py" merge "$all/manifest.json" "$all"/pr-*.json
+python3 "$here/manifest.py" merge "$all/manifest.json" "$here/milestones.json" "$all"/pr-*.json
 gh release upload "$INDEX" "$all/manifest.json" --clobber
