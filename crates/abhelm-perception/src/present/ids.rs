@@ -31,8 +31,8 @@ pub struct PerceptIds {
 }
 
 impl PerceptIds {
-    /// Names `believed`, in reading order (row, then column, then subject key): each keeps the id it
-    /// had in the last view, or gets a new one in that order. Things believed alike are
+    /// Names `believed`, in reading order (row, then column, then subject key): each keeps
+    /// the id it had in the last view, or gets a new one in that order. Things believed alike are
     /// indistinguishable, so which of their ids each gets changes nothing in the view.
     pub(crate) fn name(&mut self, mut believed: Vec<Believed>) -> Vec<Percept> {
         believed.sort_by(reading_order);
