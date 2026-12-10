@@ -95,7 +95,7 @@ impl SimPort {
             let recognised = recognise::recognise(thing, &knowledge, subjects, registry);
             (thing.at, recognised, entity)
         });
-        let (view, perceived_entities) = present::view_tagged(
+        let (view, perceived_entities) = present::view(
             self.sim.detail_map(),
             sensed.from,
             &sensed.tiles,

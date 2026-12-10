@@ -13,22 +13,11 @@ use crate::recognise::{IdentificationTier, PerceivedElement, Recognised, TrustMa
 use ids::Believed;
 pub use ids::PerceptIds;
 
-/// The view from `character_at` of `tiles` on `map` and of each thing recognised on its tile, its percepts named
-/// by `ids`. Bounded by the tiles in sight plus the perceived things.
-pub fn view(
-    map: &DetailMap,
-    character_at: Option<TilePosition>,
-    tiles: &[TilePosition],
-    recognised: impl IntoIterator<Item = (TilePosition, Recognised)>,
-    ids: &mut PerceptIds,
-) -> port::PerceivedView {
-    let tagged = recognised.into_iter().map(|(at, thing)| (at, thing, ()));
-    view_tagged(map, character_at, tiles, tagged, ids).0
-}
-
-/// [`view`], with each percept's id beside the tag its recognised thing came with: the
-/// sim port tags each with its entity, for the truth sidecar (Decision 0275-3).
-pub(crate) fn view_tagged<T>(
+/// The view from `character_at` of `tiles` on `map` and of each thing recognised on its
+/// tile, its percepts named by `ids`; beside it, each percept's id with the tag its thing
+/// came with (the sim port's is its entity, read only by the truth sidecar, Decision
+/// 0275-3). Bounded by the tiles in sight plus the perceived things.
+pub fn view<T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,
     tiles: &[TilePosition],
