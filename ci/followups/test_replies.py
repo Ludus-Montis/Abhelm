@@ -105,7 +105,7 @@ class ReplyTableTests(unittest.TestCase):
         self.assertTrue(open_[0].unreadable)
         self.assertIn("S9.9", open_[0].raw)
 
-    def test_pr247_reply_tables_leave_only_the_later_and_the_unreadable_reply(self):
+    def test_pr247_reply_tables_leave_only_the_later_reply(self):
         comments = [
             comment(fixture(name), n, f"2026-01-0{n}T00:00:00Z")
             for n, name in enumerate(
@@ -114,7 +114,18 @@ class ReplyTableTests(unittest.TestCase):
         ]
         found = findings.parse_findings("", comments, [])
         open_ = replies.open_findings(found, comments)
-        self.assertEqual([(f.finding_id, f.unreadable) for f in open_], [("S2.1", True), ("S2.4", False)])
+        self.assertEqual([(f.finding_id, f.unreadable) for f in open_], [("S2.4", False)])
+
+    def test_a_bare_fixed_closes_a_finding(self):
+        for response in ("Fixed", "Fixed: PR body deduplicated.", "**Fixed** by the rename"):
+            with self.subTest(response=response):
+                table = reply_table(("S1.1", response))
+                self.assertEqual(replies.open_findings([nit("S1.1")], [comment(table, 2)]), [])
+
+    def test_a_word_that_only_starts_with_fixed_is_unreadable(self):
+        table = reply_table(("S1.1", "Fixedness unclear"))
+        open_ = replies.open_findings([nit("S1.1")], [comment(table, 2)])
+        self.assertTrue(open_[0].unreadable)
 
     def test_a_response_with_no_known_word_is_an_unreadable_finding_quoting_it(self):
         table = reply_table(("S1.1", "Done"))

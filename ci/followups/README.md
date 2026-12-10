@@ -48,7 +48,7 @@ the merge job can show both in its run output; a tie files nothing on its own.
 
 | Response starts with | The finding is |
 |---|---|
-| `Fixed in`, `Kept`, `Recorded in` | closed |
+| `Fixed` (with or without `in <sha>`), `Kept`, `Recorded in` | closed |
 | `Later`, or there is no reply | open |
 | anything else | open, as an unreadable finding quoting the reply |
 

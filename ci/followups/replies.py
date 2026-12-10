@@ -1,4 +1,5 @@
-"""Which review findings are still open at merge (spec 0057 step 2, Decision 0057-2).
+"""Which review findings are still open at merge (spec 0057 step 2, Decisions 0057-2
+and 0222-1).
 
 `open_findings(found, comments)` is pure: the findings `parse_findings` gave, and the PR's
 comments, in; the open findings out, sorted. It folds every reply to a finding id in time
@@ -7,8 +8,8 @@ order, and the latest reply decides:
 - a reply is a row of a `### Replies` table (`| Id | Response |`), timed by its comment's
   `created_at`, or a step-review row's own `Response` cell (as on PR #56), timed by that
   comment's `updated_at`;
-- a Response starting `Fixed in`, `Kept` or `Recorded in` closes the finding; one starting
-  `Later`, or no reply at all, leaves it open;
+- a Response starting `Fixed` (with or without `in <sha>`), `Kept` or `Recorded in`
+  closes the finding; one starting `Later`, or no reply at all, leaves it open;
 - a step-review row whose suggested fix is "None needed" starts closed (it counts as
   `Kept`), and a later reply can still reopen it;
 - a Response starting with none of those words is an unreadable finding quoting the reply
@@ -36,8 +37,8 @@ ANY_HEADING = re.compile(r"^#{1,6}\s", re.MULTILINE)
 CLOSED = "closed"
 OPEN = "open"
 UNREADABLE = "unreadable"
-# The first words of a Response and the state they leave the finding in (Decision 0057-2).
-RESPONSE_STATES = (("fixed in", CLOSED), ("kept", CLOSED), ("recorded in", CLOSED), ("later", OPEN))
+# The first words of a Response and the state they leave the finding in (Decision 0222-1).
+RESPONSE_STATES = (("fixed", CLOSED), ("kept", CLOSED), ("recorded in", CLOSED), ("later", OPEN))
 
 
 @dataclass(frozen=True)
