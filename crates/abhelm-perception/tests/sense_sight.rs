@@ -1,0 +1,155 @@
+//! Spec 0137 step 6b: sensing by sight in range (Decision 0137-4). The controlled character
+//! senses every entity within its sight range, and of each only its tile, its size and the
+//! traits and parts that sight reveals.
+
+#![expect(
+    clippy::expect_used,
+    reason = "the helpers panic on a broken fixture: a failed test is the point (Decision 0009-3)"
+)]
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use proptest::prelude::*;
+
+use abhelm_perception::sense::{self, SensedThing};
+use abhelm_quantities::{Length, Ticks};
+use abhelm_sim::action::Action;
+use abhelm_sim::body::{Body, Part, PartId, PartKindId};
+use abhelm_sim::sim::Sim;
+use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
+use abhelm_sim::traits::{CheckedTrait, Sense, TraitId, TraitLevel, TraitRegistry};
+
+const SIGHT_RANGE: Length = Length(10.0);
+const CHARACTER_AT: TilePosition = TilePosition { x: 0, y: 0 };
+const WOLF_AT: TilePosition = TilePosition { x: 4, y: 0 };
+const FAR_AT: TilePosition = TilePosition { x: 12, y: 0 };
+
+/// `furred` shows to sight; `fears_fire` to no sense.
+fn registry() -> TraitRegistry {
+    let checked = |revealed_by: &[Sense]| CheckedTrait {
+        description: String::new(),
+        confers: BTreeMap::new(),
+        revealed_by: revealed_by.iter().copied().collect(),
+    };
+    TraitRegistry::new(BTreeMap::from([
+        (TraitId::from("furred"), checked(&[Sense::Sight])),
+        (TraitId::from("fears_fire"), checked(&[])),
+    ]))
+}
+
+fn part(kind: &str, inside: Option<&str>, revealed_by: &[Sense]) -> Part {
+    Part {
+        kind: PartKindId::from(kind),
+        inside: inside.map(PartId::from),
+        revealed_by: revealed_by.iter().copied().collect(),
+    }
+}
+
+/// A wolf's body: four legs, a head and a tail that sight reveals; a heart in its torso
+/// that nothing reveals.
+fn wolf_body() -> Body {
+    let seen = &[Sense::Sight];
+    let mut parts = BTreeMap::from([
+        (PartId::from("torso"), part("torso", None, seen)),
+        (PartId::from("head"), part("head", Some("torso"), seen)),
+        (PartId::from("tail"), part("tail", Some("torso"), seen)),
+        (PartId::from("heart"), part("heart", Some("torso"), &[])),
+    ]);
+    for leg in [
+        "front_left_leg",
+        "front_right_leg",
+        "hind_left_leg",
+        "hind_right_leg",
+    ] {
+        parts.insert(PartId::from(leg), part("leg", Some("torso"), seen));
+    }
+    Body {
+        parts,
+        size: Some(Length(1.1)),
+    }
+}
+
+fn wolf_traits() -> BTreeMap<TraitId, TraitLevel> {
+    BTreeMap::from([
+        (TraitId::from("furred"), TraitLevel(1)),
+        (TraitId::from("fears_fire"), TraitLevel(1)),
+    ])
+}
+
+/// A row of grass 13 tiles long, the character on its west end, and a wolf on each of
+/// `creatures_at`, spawned in that order.
+fn world(creatures_at: &[TilePosition]) -> Sim {
+    let row = vec![GroundId::from("grass"); 13];
+    let map = DetailMap::from_rows(vec![row], Length(1.0)).expect("a map");
+    let mut sim = Sim::on_map(7, map);
+    sim.place(sim.controlled(), CHARACTER_AT)
+        .expect("on the map");
+    for at in creatures_at {
+        let creature = sim
+            .spawn(wolf_traits(), Action::Wait(Ticks(300)), &registry())
+            .expect("spawns");
+        sim.give_body(creature, wolf_body()).expect("given");
+        sim.place(creature, *at).expect("on the map");
+    }
+    sim
+}
+
+fn sensed_on(sim: &Sim, at: TilePosition) -> Option<SensedThing> {
+    sense::by_sight(sim, &registry(), SIGHT_RANGE)
+        .things
+        .into_iter()
+        .find(|thing| thing.at == at)
+}
+
+#[test]
+fn a_wolf_in_range_shows_only_what_sight_reveals() {
+    let sim = world(&[WOLF_AT]);
+
+    let wolf = sensed_on(&sim, WOLF_AT).expect("the wolf is sensed");
+
+    assert_eq!(wolf.traits, BTreeSet::from([TraitId::from("furred")]));
+    let mut kinds: Vec<&str> = wolf.parts.values().map(|kind| kind.0.as_str()).collect();
+    kinds.sort_unstable();
+    assert_eq!(kinds, ["head", "leg", "leg", "leg", "leg", "tail", "torso"]);
+    assert!(!wolf.parts.contains_key(&PartId::from("heart")));
+    assert_eq!(wolf.size, Some(Length(1.1)));
+}
+
+#[test]
+fn a_creature_out_of_range_is_not_sensed() {
+    let sim = world(&[FAR_AT]);
+
+    assert_eq!(sensed_on(&sim, FAR_AT), None);
+}
+
+#[test]
+fn the_sensed_set_is_the_same_whatever_the_spawn_order() {
+    let forward = world(&[WOLF_AT, FAR_AT, TilePosition { x: 7, y: 0 }]);
+    let reverse = world(&[TilePosition { x: 7, y: 0 }, FAR_AT, WOLF_AT]);
+
+    assert_eq!(by_tile(&forward), by_tile(&reverse));
+}
+
+/// What was sensed, by tile and without entity ids, which differ with spawn order.
+fn by_tile(sim: &Sim) -> BTreeMap<TilePosition, (Option<Length>, String)> {
+    let sensed = sense::by_sight(sim, &registry(), SIGHT_RANGE);
+    assert!(sensed.tiles.contains(&CHARACTER_AT));
+    sensed
+        .things
+        .into_iter()
+        .map(|thing| {
+            let shown = format!("{:?} {:?}", thing.traits, thing.parts);
+            (thing.at, (thing.size, shown))
+        })
+        .collect()
+}
+
+proptest! {
+    /// Any set of creature tiles senses the same, by tile, spawned forwards or backwards.
+    #[test]
+    fn sensing_never_depends_on_spawn_order(columns in proptest::collection::btree_set(1u32..13, 0..8)) {
+        let tiles: Vec<TilePosition> = columns.into_iter().map(|x| TilePosition { x, y: 0 }).collect();
+        let reversed: Vec<TilePosition> = tiles.iter().rev().copied().collect();
+        prop_assert_eq!(by_tile(&world(&tiles)), by_tile(&world(&reversed)));
+    }
+}

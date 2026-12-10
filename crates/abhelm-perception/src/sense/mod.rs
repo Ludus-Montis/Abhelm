@@ -1,0 +1,93 @@
+//! Sensing, stage 1 of perception (sense → recognise → present): what the controlled
+//! character's senses take in from truth, before it is matched against what the character
+//! knows. A pure function of the sim's state; its output stays inside perception and never
+//! crosses the port (Decision 0137-3).
+//!
+//! Sight is the first sense (Decision 0137-4): every tile within the sight range, and every
+//! entity on one, with its tile, its size and only the traits and parts whose content lists
+//! sight among the senses that reveal them.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use abhelm_quantities::Length;
+use abhelm_sim::body::{Body, PartId, PartKindId};
+use abhelm_sim::sim::Sim;
+use abhelm_sim::space::TilePosition;
+use abhelm_sim::traits::{Sense, TraitId, TraitRegistry};
+
+/// What the controlled character senses now.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Sensed {
+    /// The tiles in sight range, row-major.
+    pub tiles: Vec<TilePosition>,
+    /// Each entity on those tiles but the character itself: tiles row-major. The order
+    /// only makes the result canonical; treat it as a set.
+    pub things: Vec<SensedThing>,
+}
+
+/// One entity as the senses reveal it: no entity id, and nothing no sense reveals.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SensedThing {
+    /// The tile it is on.
+    pub at: TilePosition,
+    /// How big it is, if it has a size.
+    pub size: Option<Length>,
+    /// The traits it holds that a sense reveals.
+    pub traits: BTreeSet<TraitId>,
+    /// The parts of its body that a sense reveals, by id, with their kind.
+    pub parts: BTreeMap<PartId, PartKindId>,
+}
+
+/// What the controlled character sees within `sight_range` of its tile; nothing if it is on
+/// no tile. `registry` says which senses reveal each trait. Visits only the tiles in range.
+pub fn by_sight(sim: &Sim, registry: &TraitRegistry, sight_range: Length) -> Sensed {
+    let character = sim.controlled();
+    let Some(from) = sim.position(character) else {
+        return Sensed::default();
+    };
+    let things = sim
+        .within(from, sight_range)
+        .into_iter()
+        .filter(|entity| *entity != character)
+        .filter_map(|entity| {
+            let body = sim.body(entity).unwrap_or_default();
+            let traits = sim
+                .traits(entity)
+                .map(|held| seen_traits(held.expanded.keys(), registry))
+                .unwrap_or_default();
+            Some(SensedThing {
+                at: sim.position(entity)?,
+                size: body.size,
+                traits,
+                parts: seen_parts(body),
+            })
+        })
+        .collect();
+    Sensed {
+        tiles: sim.tiles_within(from, sight_range),
+        things,
+    }
+}
+
+/// The traits among `held` whose registered senses include sight.
+fn seen_traits<'a>(
+    held: impl Iterator<Item = &'a TraitId>,
+    registry: &TraitRegistry,
+) -> BTreeSet<TraitId> {
+    held.filter(|id| {
+        registry
+            .get(id)
+            .is_some_and(|checked| checked.revealed_by.contains(&Sense::Sight))
+    })
+    .cloned()
+    .collect()
+}
+
+/// The parts of `body` whose senses include sight, with their kind.
+fn seen_parts(body: Body) -> BTreeMap<PartId, PartKindId> {
+    body.parts
+        .into_iter()
+        .filter(|(_, part)| part.revealed_by.contains(&Sense::Sight))
+        .map(|(id, part)| (id, part.kind))
+        .collect()
+}
