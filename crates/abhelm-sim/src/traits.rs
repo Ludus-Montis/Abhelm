@@ -5,7 +5,9 @@
 
 use std::collections::BTreeMap;
 
-pub use abhelm_traits::{TraitId, TraitLevel, TraitRegistry, UnregisteredTrait};
+pub use abhelm_traits::{
+    CheckedTrait, Sense, TraitId, TraitLevel, TraitRegistry, UnregisteredTrait,
+};
 
 /// A holder's traits: what it lists, and what that expands to. Expanded when the holder
 /// spawns and again only on a gain or loss, never per query or per tick.
