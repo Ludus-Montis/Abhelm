@@ -231,6 +231,44 @@ fn nothing_held_that_matches_is_unknown() {
 }
 
 #[test]
+fn held_facts_on_a_category_match_are_assumed() {
+    let knowledge = Knowledge::from_facts([
+        recognition("reptile"),
+        fact("reptile", trait_aspect("scaled"), Evidence::Seen),
+    ]);
+    let giant_snake = sensed(&["scaled"], SNAKE, 4.0);
+
+    let recognised = recognise::recognise(&giant_snake, &knowledge, &subjects(), &registry());
+
+    assert_eq!(
+        recognised.facts,
+        BTreeMap::from([(trait_aspect("scaled"), TrustMark::Assumed)])
+    );
+}
+
+#[test]
+fn two_sizeless_things_sharing_nothing_else_are_not_alike() {
+    let sizeless = |subject: Subject| match subject {
+        Subject::Kind { traits, mut body } => {
+            body.size = None;
+            Subject::Kind { traits, body }
+        }
+        classification @ Subject::Classification { .. } => classification,
+    };
+    let subjects: Subjects = subjects()
+        .into_iter()
+        .map(|(id, subject)| (id, sizeless(subject)))
+        .collect();
+    let knowledge = Knowledge::from_facts([recognition("grey_wolf")]);
+    let mut creature = sensed(&["scaled"], &[], 1.0);
+    creature.size = None;
+
+    let recognised = recognise::recognise(&creature, &knowledge, &subjects, &registry());
+
+    assert_eq!(recognised.tier, IdentificationTier::Unknown);
+}
+
+#[test]
 fn two_kinds_sharing_as_many_elements_go_to_the_lower_subject_key() {
     // A furred four-legged creature of 0.9 m: grey_wolf and timber_wolf share all but size.
     let knowledge = Knowledge::from_facts([recognition("timber_wolf"), recognition("grey_wolf")]);
