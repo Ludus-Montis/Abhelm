@@ -397,6 +397,58 @@ snake sharing a visible part kind (a `head`, a `tail`) or a size with `grey_wolf
 snake's visible elements apart from the held kinds', or the owner settles the order in a
 new Decision.
 
+### Step 11: Inspect screens in the showcase clip and stills
+**Raised by:** #249 (triage 2026-12-10). The capture writes `inspect<NN>.ppm` (step 9), but
+`ci/showcase/capture.sh` encodes only `screen*.ppm`, so no clip or still shows the inspect
+panel, and step 10's "the capture shows the replay" is met without the knowledge gap.
+**Needs:** step 10
+**Touches:** `ci/showcase/capture.sh`, `ci/showcase/entry.py`, `ci/showcase/test_entry.py`, `ci/showcase/README.md`, `docs/reference/glossary.md`
+**Pattern:** *Pipes and filters* in the capture pipeline: `entry.py` decides which screens
+the clip holds, and in what order, from `capture.json` (a pure function, tested), and
+`capture.sh` only feeds that list to ffmpeg. The inspect screens follow the clock screens,
+each held for a fixed time, and each gets a capture moment of its own (`inspect01`, …).
+The replay and the glyph frontend are unchanged. Alternatives: the clock screens cycle the
+selection (changes the replay, which the owner turned down at triage); stills of the inspect
+screens only, with no clip time (the clip is what a reviewer watches).
+**Priority:** P2
+**Commit type:** fix
+
+Scenarios:
+- Given a `capture.json` with N clock screens and `inspect_screens` 3, when the clip's
+  frames are listed, then the N clock screens come first, in order, then each inspect screen
+  repeated for its hold time, in percept order.
+- Given `inspect_screens` 3, when the stills are listed, then they are `first`, `key`,
+  `midpoint`, `last`, then `inspect01`, `inspect02`, `inspect03`, each cut at its inspect
+  screen.
+- Given `inspect_screens` 0 or absent, then the clip and the stills are as before.
+
+Done when: `ci/showcase/test_entry.py` is green, and the PR's showcase capture for
+`know-your-enemy-seen` shows the wolf, the rat and the snake each in the inspect panel. The
+glossary's Capture moment names the `inspect<NN>` moments.
+
+### Step 12: The grey wolf fears fire
+**Raised by:** #250 (triage 2026-12-10), step 10's "Not met": the wolf's `fears_fire` is
+seeded as knowledge, but `grey_wolf` has no such trait, so the view doesn't show it. The
+owner decided to add the trait and accept the golden change.
+**Needs:** step 10
+**Touches:** `content/creatures/wolves.json`, `crates/abhelm-scenario/tests/snapshots/`, `crates/abhelm-scenario/tests/know_your_enemy_seen.rs`
+**Pattern:** *Data-driven content* (Decision 0078-3's prototypes): the trait is data on the
+creature, so no code changes. The golden snapshots that change are reviewed and accepted
+in the same PR. Alternatives: drop `fears_fire` from the seeded knowledge (the showcase then
+shows no held trait on the wolf); a showcase-only wolf kind (two wolves to keep in step).
+**Priority:** P2
+**Commit type:** fix
+
+Scenarios:
+- Given the showcase, when the view is built, then the wolf's percept lists `fears_fire`
+  marked confirmed.
+- Given `core-tech-two-wolves`, when it runs, then it matches its updated golden snapshot,
+  and the change is only the wolf's traits (no change in the fight's outcome, or the PR says
+  why).
+
+Done when: `crates/abhelm-scenario/tests/know_your_enemy_seen.rs` and `golden.rs` are green
+with the updated snapshots.
+
 ## Built
 - Step 1: grounds as content entries (`content/grounds/`, `CheckedContent::grounds`) and `revealed_by` senses on traits (`Sense::Sight`).
 - Step 2: body plans as content entries (`content/body_plans/`, `CheckedContent::body_plans`; parts with `PartKind`, `inside` and `revealed_by`); `body_plan` and `size` (a `Length`) on creatures, both optional for now.
