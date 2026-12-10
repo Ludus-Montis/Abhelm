@@ -99,10 +99,8 @@ fn percept_of(view: &PerceivedView, subject: &str) -> Percept {
 }
 
 #[test]
-fn the_view_matches_the_target_view() {
+fn the_wolf_reads_as_its_kind_with_its_held_trait_confirmed() {
     let view = view(&showcase());
-    let marks = |percept: &Percept| -> Vec<TrustMark> { percept.facts.values().copied().collect() };
-
     let wolf = percept_of(&view, "grey_wolf");
     assert_eq!(wolf.likeness, None, "an exact kind");
     assert_eq!(
@@ -113,6 +111,17 @@ fn the_view_matches_the_target_view() {
         wolf.facts.get(&Aspect::Part("heart".into())),
         Some(&TrustMark::Open)
     );
+    assert_eq!(
+        wolf.facts.get(&Aspect::Trait("fears_fire".into())),
+        Some(&TrustMark::Confirmed),
+        "a held trait of the wolf (step 12)"
+    );
+}
+
+#[test]
+fn the_view_matches_the_target_view() {
+    let view = view(&showcase());
+    let marks = |percept: &Percept| -> Vec<TrustMark> { percept.facts.values().copied().collect() };
 
     let rat = percept_of(&view, "rat");
     let likeness = rat.likeness.as_ref().expect("a likeness of a rat");

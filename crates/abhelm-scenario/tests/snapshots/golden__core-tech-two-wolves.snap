@@ -196,8 +196,12 @@ expression: record.snapshot
       {
         "entity": 4294967297,
         "value": {
-          "expanded": {},
-          "listed": {}
+          "expanded": {
+            "fears_fire": 1
+          },
+          "listed": {
+            "fears_fire": 1
+          }
         }
       },
       {
@@ -235,7 +239,9 @@ expression: record.snapshot
       "event": {
         "spawned": {
           "entity": 4294967297,
-          "traits": {}
+          "traits": {
+            "fears_fire": 1
+          }
         }
       }
     },

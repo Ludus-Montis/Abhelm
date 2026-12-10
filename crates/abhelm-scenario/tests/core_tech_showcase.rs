@@ -72,8 +72,8 @@ fn the_showcase_interleaves_both_wolves_on_one_clock() {
             .iter()
             .map(|(_, traits)| traits.clone())
             .collect::<Vec<_>>(),
-        vec![TraitsRecord::new(), expanded],
-        "grey_wolf lists none; fiendish_wolf's expand"
+        vec![TraitsRecord::from([("fears_fire".to_owned(), 1)]), expanded],
+        "grey_wolf lists fears_fire (spec 0137 step 12); fiendish_wolf's expand"
     );
     let ticks = |seconds: &[u64]| seconds.iter().map(|&tick| Tick(tick)).collect::<Vec<_>>();
     assert_eq!(
