@@ -91,6 +91,13 @@ class StepReviewTest(unittest.TestCase):
         self.assertEqual(unreadable[0].raw, bad)
         self.assertEqual(unreadable[0].type, NIT)
 
+    def test_pr247_step_reviews_without_a_table_yield_nothing(self):
+        comments = [
+            {"body": fixture(name), "html_url": f"https://github.com/o/r/pull/1#issuecomment-{n}"}
+            for n, name in enumerate(("pr247-step-review-round1.md", "pr247-step-review-round2.md"))
+        ]
+        self.assertEqual(findings.parse_findings("", comments, []), [])
+
     def test_an_unknown_severity_is_unreadable(self):
         found = findings.parse_findings("", [comment(step_review(["| 1 | major | a | b | c |"]))], [])
         self.assertTrue(found[0].unreadable)
@@ -135,6 +142,20 @@ class RubricJudgeTest(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].unreadable)
         self.assertIn('{"doubts": [', found[0].raw)
+
+    def test_na_or_an_empty_fence_yields_nothing(self):
+        for raw in ("N/A: a design round.", "`", "```\n```", "n/a"):
+            with self.subTest(raw=raw):
+                self.assertEqual(findings.parse_findings(rubric_body(raw), [], []), [])
+
+    def test_pr183_na_block_yields_nothing(self):
+        self.assertEqual(findings.parse_findings(fixture("pr183-rubric-judge.md"), [], []), [])
+
+    def test_pr189_prose_after_the_json_fence_still_yields_its_doubt(self):
+        found = findings.parse_findings(fixture("pr189-rubric-judge.md"), [], [])
+        self.assertEqual(ids(found), ["D1"])
+        self.assertFalse(found[0].unreadable)
+        self.assertIn("body_plan and size are optional", found[0].text)
 
     def test_pr87_body_yields_its_three_doubts(self):
         found = findings.parse_findings(fixture("pr87-body.md"), [], [])

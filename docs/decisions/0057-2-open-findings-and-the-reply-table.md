@@ -1,5 +1,7 @@
 # Decision 0057-2: Which findings are open at merge, recorded by a reply table
 
+> Superseded by Decision 0222-1 on 2026-12-10.
+
 - **Status:** accepted
 - **Date:** 2026-12-08
 - **Issue:** #57 (and #92)

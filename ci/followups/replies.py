@@ -1,4 +1,5 @@
-"""Which review findings are still open at merge (spec 0057 step 2, Decision 0057-2).
+"""Which review findings are still open at merge (spec 0057 step 2, Decisions 0057-2
+and 0222-1).
 
 `open_findings(found, comments)` is pure: the findings `parse_findings` gave, and the PR's
 comments, in; the open findings out, sorted. It folds every reply to a finding id in time
@@ -7,12 +8,15 @@ order, and the latest reply decides:
 - a reply is a row of a `### Replies` table (`| Id | Response |`), timed by its comment's
   `created_at`, or a step-review row's own `Response` cell (as on PR #56), timed by that
   comment's `updated_at`;
-- a Response starting `Fixed in`, `Kept` or `Recorded in` closes the finding; one starting
-  `Later`, or no reply at all, leaves it open;
+- a Response starting `Fixed` (with or without `in <sha>`), `Kept` or `Recorded in`
+  closes the finding; one starting `Later`, or no reply at all, leaves it open;
 - a step-review row whose suggested fix is "None needed" starts closed (it counts as
   `Kept`), and a later reply can still reopen it;
-- a Response starting with none of those words, or a reply to an id no review has, is an
-  unreadable finding quoting the reply row; a later readable reply still settles the id;
+- a Response starting with none of those words is an unreadable finding quoting the reply
+  row; a later readable reply still settles the id;
+- replies to an id no review has (a review posted as prose, not a table) are folded the
+  same way: closed files nothing, `Later` is an open finding quoting the Response (a doubt
+  for a `D<n>` id, else a nit), and anything else is unreadable;
 - threads and unreadable findings are always open.
 
 The result does not depend on the order of `comments`. Replies at the same time are
@@ -33,8 +37,8 @@ ANY_HEADING = re.compile(r"^#{1,6}\s", re.MULTILINE)
 CLOSED = "closed"
 OPEN = "open"
 UNREADABLE = "unreadable"
-# The first words of a Response and the state they leave the finding in (Decision 0057-2).
-RESPONSE_STATES = (("fixed in", CLOSED), ("kept", CLOSED), ("recorded in", CLOSED), ("later", OPEN))
+# The first words of a Response and the state they leave the finding in (Decision 0222-1).
+RESPONSE_STATES = (("fixed", CLOSED), ("kept", CLOSED), ("recorded in", CLOSED), ("later", OPEN))
 
 
 @dataclass(frozen=True)
@@ -137,22 +141,25 @@ def order(finding):
     return findings.order(finding)
 
 
+def unseen(finding_id, replies):
+    """The finding an id no review has stands for, built from its latest reply."""
+    latest = max(replies, key=Reply.key)
+    finding_type = findings.DOUBT if finding_id.startswith("D") else findings.NIT
+    return findings.Finding(REPLY, finding_id, finding_type, latest.response, latest.link, latest.raw)
+
+
 def replies_by_id(found, comments):
-    """Every readable reply grouped by the finding id it answers, and the unreadable
-    findings: reply rows that can't be read, and replies to ids no review has."""
+    """Every readable reply grouped by the finding id it answers, and the reply rows that
+    can't be read."""
     replies, unread = [], []
     for comment in comments:
         for row in reply_rows(comment):
             (replies if isinstance(row, Reply) else unread).append(row)
     replies += response_cells(found, comments)
 
-    known = {f.finding_id for f in found if f.finding_id}
     by_id = {}
     for reply in replies:
-        if reply.finding_id in known:
-            by_id.setdefault(reply.finding_id, []).append(reply)
-        else:
-            unread.append(findings.unreadable(REPLY, reply.raw, reply.link, reply.finding_id))
+        by_id.setdefault(reply.finding_id, []).append(reply)
     return by_id, unread
 
 
@@ -173,6 +180,8 @@ def reply_ties(found, comments):
 def open_findings(found, comments):
     """The findings still open once every reply is folded in, sorted."""
     by_id, result = replies_by_id(found, comments)
+    known = {f.finding_id for f in found if f.finding_id}
+    found = list(found) + [unseen(i, r) for i, r in by_id.items() if i not in known]
     for finding in found:
         if finding.unreadable or finding.finding_id is None:
             result.append(finding)  # threads and unreadable findings stay open

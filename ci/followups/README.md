@@ -17,9 +17,9 @@ functional core.
 
 | Source | Where | Id | Type |
 |---|---|---|---|
-| Step review | each `### Step review (round <n>)` table row | `S<n>.<#>` | `must`, `nit`: nit; `doubt`: doubt |
+| Step review | each row of the table under a `### Step review (round <n>)` heading, before the next heading (a review written as prose has none) | `S<n>.<#>` | `must`, `nit`: nit; `doubt`: doubt |
 | Claude review | the `<!-- claude-review -->` comment's `### Findings` bullets, except "None." | `C<n>` | nit |
-| Rubric-judge | the JSON `doubts` between `<!-- rubric-judge -->` markers in the PR body (a ```` ```json ```` fence is allowed) | `D<n>` | doubt |
+| Rubric-judge | the JSON `doubts` between `<!-- rubric-judge -->` markers in the PR body (a ```` ```json ```` fence is allowed, and prose after it is ignored; an empty block or `N/A: …` holds none) | `D<n>` | doubt |
 | Review thread | each thread passed in with `isResolved` false (`id`, `isResolved`, `body`, `url`) | none: known by its `link` | nit |
 
 A step-review table may end in `Suggested fix` (`Finding.fix`) or, as on PR #56, in the
@@ -48,15 +48,18 @@ the merge job can show both in its run output; a tie files nothing on its own.
 
 | Response starts with | The finding is |
 |---|---|
-| `Fixed in`, `Kept`, `Recorded in` | closed |
+| `Fixed` (with or without `in <sha>`), `Kept`, `Recorded in` | closed |
 | `Later`, or there is no reply | open |
 | anything else | open, as an unreadable finding quoting the reply |
 
 A step-review row whose suggested fix is "None needed" starts closed (as `Kept`); a later
-reply can reopen it. A reply to an id no review has is an unreadable finding. A finding whose
-latest reply is unreadable comes back as an unreadable nit with the same id, whatever its
-type was: an unreadable item is always filed as a nit (`findings.unreadable`). Threads and
-unreadable findings are always open.
+reply can reopen it. Replies to an id no review has (a step review posted as prose, or a
+rubric-judge block that couldn't be read) are folded the same way: a closing reply files
+nothing, `Later` is an open finding quoting its Response (a doubt for `D<n>`, else a nit),
+and anything else is an unreadable finding. A finding whose latest reply is unreadable
+comes back as an unreadable nit with the same id, whatever its type was: an unreadable
+item is always filed as a nit (`findings.unreadable`). Threads and unreadable findings are
+always open.
 
 ## What `plan_follow_ups` files
 

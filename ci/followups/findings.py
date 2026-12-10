@@ -7,7 +7,9 @@ records out, with no I/O. It reads four sources:
   Severity `must` or `nit` and a doubt for `doubt`;
 - the `<!-- claude-review -->` comment's `### Findings` bullets: `C<n>`, nits ("None." is
   no finding);
-- the JSON `doubts` between the `<!-- rubric-judge -->` markers of the PR body: `D<n>`;
+- the JSON `doubts` between the `<!-- rubric-judge -->` markers of the PR body: `D<n>`,
+  read from the first fenced block when prose follows it; an empty block or one that
+  starts `N/A` holds no doubts;
 - the review threads passed in (`id`, `isResolved`, `body`, `url`): each unresolved one is a
   nit, known by its URL rather than an id.
 
@@ -33,7 +35,8 @@ CLAUDE_REVIEW_MARKER = "<!-- claude-review -->"
 RUBRIC_JUDGE_BLOCK = re.compile(r"<!-- rubric-judge -->(.*?)<!-- /rubric-judge -->", re.DOTALL)
 STEP_REVIEW_HEADING = re.compile(r"^#{2,4}\s*Step review \(round (\d+)\)", re.MULTILINE | re.IGNORECASE)
 FINDINGS_HEADING = re.compile(r"^#{2,4}\s*Findings\s*$", re.MULTILINE | re.IGNORECASE)
-JSON_FENCE = re.compile(r"^```(?:json)?\s*\n(.*?)\n?```\s*$", re.DOTALL)
+JSON_FENCE = re.compile(r"^```(?:json)?[ \t]*\n(.*?)\n?```", re.DOTALL | re.MULTILINE)
+ANY_HEADING = re.compile(r"^#{1,6}\s", re.MULTILINE)
 UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
 
 # The step-reviewer's Severity (Decision 0057-2) and the type it gives.
@@ -90,7 +93,9 @@ def step_review_findings(body, link):
     for k, heading in enumerate(headings):
         round_ = int(heading.group(1))
         end = headings[k + 1].start() if k + 1 < len(headings) else len(body)
-        rows = table_after(body[heading.end() : end])
+        section = body[heading.end() : end]
+        following = ANY_HEADING.search(section)  # a table under a later heading is not this one's
+        rows = table_after(section[: following.start()] if following else section)
         if not rows:
             continue
         header = [cell.lower() for cell in table_cells(rows[0])]
@@ -158,12 +163,17 @@ def claude_review_findings(body, link):
             yield unreadable(CLAUDE_REVIEW, line, link)
 
 
+def holds_no_doubts(raw):
+    """A rubric-judge block that is empty, an empty fence, or `N/A: <why no judge ran>`."""
+    return not raw.strip("`\n ") or raw.strip("`*_ ").lower().startswith("n/a")
+
+
 def rubric_judge_findings(pr_body):
     for block in RUBRIC_JUDGE_BLOCK.finditer(pr_body or ""):
         raw = block.group(1).strip()
-        if not raw:
+        if holds_no_doubts(raw):
             continue
-        fenced = JSON_FENCE.match(raw)
+        fenced = JSON_FENCE.search(raw)
         try:
             verdict = json.loads(fenced.group(1) if fenced else raw)
         except json.JSONDecodeError:

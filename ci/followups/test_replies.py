@@ -79,13 +79,53 @@ class ReplyTableTests(unittest.TestCase):
         self.assertEqual(replies.open_findings(found, [later, fixed]), [])
         self.assertEqual(replies.open_findings(found, [fixed, later]), [])
 
-    def test_a_reply_to_an_unknown_id_is_an_unreadable_finding_quoting_it(self):
-        table = reply_table(("S9.9", "Fixed in abc1234"))
+    def test_a_closing_reply_to_an_id_no_review_has_files_nothing(self):
+        for response in ("Fixed in abc1234", "Kept: as the spec says", "Recorded in spec 1 step 2"):
+            with self.subTest(response=response):
+                table = reply_table(("S9.9", response))
+                self.assertEqual(replies.open_findings([], [comment(table, 2)]), [])
+
+    def test_a_later_reply_to_an_id_no_review_has_is_an_open_finding_quoting_it(self):
+        table = reply_table(("S9.9", "Later: no title holds multi-byte text yet."), ("D1", "Later: ask the owner."))
+        open_ = replies.open_findings([], [comment(table, 2)])
+        self.assertEqual(
+            [(f.finding_id, f.type, f.unreadable) for f in open_], [("D1", DOUBT, False), ("S9.9", NIT, False)]
+        )
+        self.assertEqual(open_[1].text, "Later: no title holds multi-byte text yet.")
+
+    def test_the_latest_reply_to_an_id_no_review_has_decides(self):
+        later = comment(reply_table(("S9.9", "Later: not yet")), 2, "2026-01-02T00:00:00Z")
+        fixed = comment(reply_table(("S9.9", "Fixed in abc1234")), 3, "2026-01-03T00:00:00Z")
+        self.assertEqual(replies.open_findings([], [fixed, later]), [])
+
+    def test_a_reply_with_no_known_word_to_an_id_no_review_has_is_unreadable(self):
+        table = reply_table(("S9.9", "Done"))
         open_ = replies.open_findings([], [comment(table, 2)])
         self.assertEqual(len(open_), 1)
         self.assertTrue(open_[0].unreadable)
         self.assertIn("S9.9", open_[0].raw)
-        self.assertIn("Fixed in abc1234", open_[0].raw)
+
+    def test_pr247_reply_tables_leave_only_the_later_reply(self):
+        comments = [
+            comment(fixture(name), n, f"2026-01-0{n}T00:00:00Z")
+            for n, name in enumerate(
+                ("pr247-step-review-round1.md", "pr247-replies-round1.md", "pr247-step-review-round2.md"), start=1
+            )
+        ]
+        found = findings.parse_findings("", comments, [])
+        open_ = replies.open_findings(found, comments)
+        self.assertEqual([(f.finding_id, f.unreadable) for f in open_], [("S2.4", False)])
+
+    def test_a_bare_fixed_closes_a_finding(self):
+        for response in ("Fixed", "Fixed: PR body deduplicated.", "**Fixed** by the rename"):
+            with self.subTest(response=response):
+                table = reply_table(("S1.1", response))
+                self.assertEqual(replies.open_findings([nit("S1.1")], [comment(table, 2)]), [])
+
+    def test_a_word_that_only_starts_with_fixed_is_unreadable(self):
+        table = reply_table(("S1.1", "Fixedness unclear"))
+        open_ = replies.open_findings([nit("S1.1")], [comment(table, 2)])
+        self.assertTrue(open_[0].unreadable)
 
     def test_a_response_with_no_known_word_is_an_unreadable_finding_quoting_it(self):
         table = reply_table(("S1.1", "Done"))

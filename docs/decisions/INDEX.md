@@ -43,7 +43,7 @@ run the task and copy the index it prints.
 | [0039-1](0039-1-hexagonal-port.md) | The api is the port; perception is its adapter | accepted |
 | [0044-1](0044-1-spawning-with-expanded-traits.md) | Trait types live in a shared crate; a spawn caches the expanded set and logs it | accepted |
 | [0057-1](0057-1-review-followups-at-merge.md) | One merge-time job raises nits and doubts as follow-up issues | accepted |
-| [0057-2](0057-2-open-findings-and-the-reply-table.md) | Which findings are open at merge, recorded by a reply table | accepted |
+| [0057-2](0057-2-open-findings-and-the-reply-table.md) | Which findings are open at merge, recorded by a reply table | superseded |
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
 | [0075-1](0075-1-binary-store.md) | Built binaries are reused from a release store, keyed by every build input | accepted |
 | [0075-2](0075-2-showcase-by-spec-milestone.md) | Showcases are grouped by spec milestone and filtered by area and type | accepted |
@@ -72,3 +72,4 @@ run the task and copy the index it prints.
 | [0221-1](0221-1-stateless-cascade-coordinator.md) | A stateless cascade coordinator, run by a fired task | accepted |
 | [0221-2](0221-2-cascade-paces-on-usage-limit.md) | A cascade paces itself on the usage limit instead of a cap | accepted |
 | [0221-3](0221-3-free-stacking-merged-bottom-up.md) | Free stacking, updated by merge and merged bottom-up | accepted |
+| [0222-1](0222-1-bare-fixed-closes-a-finding.md) | A bare `Fixed` reply closes a review finding | accepted |

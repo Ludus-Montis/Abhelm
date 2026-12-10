@@ -105,14 +105,15 @@ The title is a Conventional Commit: it becomes the squash commit and the changel
 
 ### Answering findings
 Every finding gets a reply: step-review rows, Claude review findings and rubric-judge
-doubts, of any severity (Decision 0057-2). Any finding left without a closing reply when the
+doubts, of any severity (Decision 0222-1). Any finding left without a closing reply when the
 PR merges becomes a follow-up issue (`ci/followups/`), so reply to all of them. Post the
 replies as one PR comment headed `### Replies`, a two-column table `| Id | Response |`;
 post a new one for each later round. The ids come from position:
 `S<round>.<#>` for a step-review row, `C<n>` for the n-th Claude review bullet, `D<n>` for
 the n-th rubric-judge doubt. A round-2 finding is `S2.<#>`, even when it repeats a
 round-1 one. A Response starts with one of four words:
-- `Fixed in <sha>`: closed.
+- `Fixed in <sha>`: closed. A bare `Fixed: <what>` also closes it (Decision 0222-1), but
+  give the sha when there is one.
 - `Kept: <reason>`: closed; a decision, not debt (including "kept as the spec says").
 - `Recorded in <spec step or Decision>`: closed; a doubt answered where later work reads it.
 - `Later: <reason>`: open; it becomes a follow-up issue at merge.
