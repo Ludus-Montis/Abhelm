@@ -349,6 +349,13 @@ Scenarios:
 
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 
+**Decided at build**, for the owner to confirm on the PR: the view gained `character_at`
+(the character's own tile, so `@` can be drawn; step 8 left it out). A size comparison shows
+only when the percept is not an exact kind (the wolf's size goes without saying). An open
+fact shows as a bare `?`, not its key; a row with no facts shows one `?`. Facts are named
+by their keys in words (`carries sickness`), since content has no display names yet. The
+inspect screens of a replay come after the clock's screens, as `inspect<NN>.ppm`.
+
 Note from step 8: a percept keeps its id only while everything believed about it is
 unchanged, so a selection drops when a belief about the selected thing changes (a fact
 learned, a move). Percept ids are not in the snapshot: after a load they are minted
@@ -393,3 +400,4 @@ new Decision.
 - Step 6b: sensing by sight as stage 1 of perception (`abhelm_perception::sense::by_sight`, `Sensed`, `SensedThing`): the tiles within the sight range of the controlled character's tile and, for each other entity on them, its tile, size and the expanded traits and body parts that list `sight`; no entity ids; `Sense` and `CheckedTrait` re-exported from `abhelm_sim::traits`.
 - Step 7: recognition as stage 2 of perception (`abhelm_perception::recognise::recognise`, `Recognised`): exact kind, then likeness (most shared visible elements: traits, part counts per kind, size), then a fitting classification, then unknown, ties by subject key; `Likeness` with its differing `PerceivedElement`s, a `SizeComparison` to the nearest held kind, and each aspect of the matched subject with a `TrustMark`; subjects as content describes them come in as `Subjects` (`Subject::{Kind, Classification}`).
 - Step 8: the perceived view (`abhelm_api::PerceivedView`: `tiles` as `TileInSight`, `percepts` as `Percept` with a `PerceptId`, the port's own mirrored keys and marks), built by stage 3 of perception (`abhelm_perception::present::view`) with the `PerceptIds` identity map; `SimPort::new(sim, Perception)` runs sense → recognise → present when an advance returns; the launcher builds `Perception` from content (subjects from creatures and classifications) and the scenario's optional `character.sight_range`.
+- Step 9: the glyph view (`abhelm-glyph`, now a library behind its binary): `screen::draw` lays out a status line, the map of the tiles in sight (`map`, two cells a tile, `@` at the view's new `character_at`, cropped around the character), the list of percepts (`percept_list`) and the inspect panel for a frontend-side selection (`inspect`, trust marks as styles); glyphs from the frontend's own table (`glyphs`); a capture ends with one `inspect<NN>.ppm` per percept, counted as `inspect_screens` in `capture.json`.
