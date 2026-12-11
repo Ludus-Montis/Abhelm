@@ -295,3 +295,4 @@ Done when: the PR's capture shows all five behaviours as shown.
 - Step 4: `abhelm-truth` (behind `showcase-truth`) writes `truth.json` beside each capture; the PR comment shows belief beside truth; `cargo xtask truth-feature` keeps the feature out of the frontends and the api.
 - Step 5: `manifest.merge` marks each capture `display` `shown` or `folded`; `milestones.json` seeds the four early captures.
 - Step 6: the Showcase tab draws every named still (clock moments, then inspect stills) with each caption and result, a shared still showing all its captions, and folds `folded` captures into a `<details>` history under their milestone. The tests are in `tools/site/test_showcase.py`.
+- Step 9: `know-your-enemy-seen` shows 0137's three behaviours and this spec's `seen-not-known` and `category-evidence`.

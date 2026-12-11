@@ -104,5 +104,28 @@ class Spec0297(unittest.TestCase):
         self.assertEqual({n: r["status"] for n, r in results.items()}, dict.fromkeys(shows, SHOWN))
 
 
+class ShowcaseScenario(unittest.TestCase):
+    def test_know_your_enemy_seen_shows_the_five_behaviours_its_recorded_view_proves(self):
+        with open(os.path.join(HERE, "..", "..", "scenarios", "know-your-enemy-seen.json"), encoding="utf-8") as f:
+            shows = json.load(f)["shows"]
+        with open(os.path.join(HERE, "fixtures", "views-know-your-enemy-seen.json"), encoding="utf-8") as f:
+            views = json.load(f)
+        self.assertEqual(
+            shows,
+            [
+                "0137/recognised",
+                "0137/likened",
+                "0137/categorised",
+                "0275/seen-not-known",
+                "0275/category-evidence",
+                "0297/carried-keeps-held",
+                "0297/described",
+                "0297/category-described",
+            ],
+        )
+        results = check_scenario(shows, views, load_specs(SPECS))
+        self.assertEqual({n: r["status"] for n, r in results.items()}, dict.fromkeys(shows, SHOWN))
+
+
 if __name__ == "__main__":
     unittest.main()
