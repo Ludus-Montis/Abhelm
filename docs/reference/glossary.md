@@ -26,8 +26,8 @@ Columns:
 | Command | A request from a frontend to the sim (move, attack, craft, ask…), for the controlled character | `abhelm_api::Command` (`Wait`); the sim's twin `abhelm_sim::sim::Command` (`Act(Action)`) | both | input, action request, message | 08 |
 | Frontend | Anything that turns perceived views into presentation and input into commands: glyph, engine, headless | `abhelm-glyph`, `abhelm-headless` | n/a | client, renderer, UI layer | 08 |
 | Belief-side crate | A crate that depends only on `abhelm-api` (and other belief-side crates), so a frontend may depend on it | `abhelm-play` (proposed); checked by `xtask arch-check` | belief | shared client, frontend core | 0341-1 |
-| Play session | The player's side of a run: the last advance, the look cursor and the target; turns intents into commands and advances the port step by step | `PlaySession` in `abhelm-play` (proposed) | belief | game loop, controller, input manager | 0341-1 |
-| Intent | What the player means by an input, before it is a command: step in a direction, wait, look, cycle, slay, quit | `Intent` in `abhelm-play` (proposed) | belief | input event, key action | 0341-1 |
+| Play session | The player's side of a run: the last advance, the look cursor and the target; turns intents into commands and advances the port step by step | `PlaySession` in `abhelm-play` | belief | game loop, controller, input manager | 0341-1 |
+| Intent | What the player means by an input, before it is a command: step in a direction, wait, look, cycle, slay, quit | `Intent` in `abhelm-play` | belief | input event, key action | 0341-1 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
 | RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
 | Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
