@@ -133,6 +133,10 @@ if [ "$host" != "$target" ]; then
 		exit 1
 	fi
 	export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc
+	# RUSTUP_TOOLCHAIN overrides rust-toolchain.toml, so add the target's std by name.
+	if command -v rustup > /dev/null 2>&1; then
+		rustup target add "$target" --toolchain "$toolchain" > /dev/null 2>&1 || true
+	fi
 fi
 
 tree="$work/tree"

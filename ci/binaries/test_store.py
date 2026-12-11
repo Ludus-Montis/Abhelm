@@ -264,6 +264,13 @@ class StoreTest(unittest.TestCase):
         with zipfile.ZipFile(stored) as archive:
             self.assertEqual(sorted(archive.namelist()), [f"{b}.exe" for b in BINARIES])
         self.assertTrue((self.out / "abhelm-headless.exe").exists())
+        # RUSTUP_TOOLCHAIN overrides rust-toolchain.toml, so the target's std is added by name.
+        self.assertIn(f"rustup target add {WINDOWS} --toolchain 1.97.0", self.calls("rustup"))
+
+    def test_the_host_target_adds_no_rustup_target(self):
+        self.on_push_to_main()
+        self.fetch()
+        self.assertEqual([c for c in self.calls("rustup") if "target add" in c], [])
 
     # Scenario 2: a target that is neither the host's nor a known cross target is refused.
     def test_a_target_that_is_neither_host_nor_cross_is_refused_naming_the_accepted(self):
@@ -302,8 +309,8 @@ class BinaryStoreWorkflowTest(unittest.TestCase):
 
     # Scenario 3: a push to main fills the key for the Linux and the Windows target.
     def test_it_fills_both_the_linux_and_the_windows_target(self):
-        self.assertRegex(self.text, r"x86_64-unknown-linux-gnu")
-        self.assertRegex(self.text, r"x86_64-pc-windows-gnu")
+        self.assertRegex(self.text, r"TARGETS: x86_64-unknown-linux-gnu x86_64-pc-windows-gnu")
+        self.assertIn('store.sh fetch "$commit" release "$target"', self.text)
         self.assertIn("mingw-w64", self.text)
 
     # Scenario 4: the pinned toolchain installs the Windows target.
