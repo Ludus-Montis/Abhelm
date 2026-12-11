@@ -10,7 +10,8 @@ CI packages every frontend from the binary store into a zip the owner downloads 
 on Windows or Linux, with no toolchain or checkout (Decision 0344-1). Each PR that changes
 the game links its packages beside its showcase. Each slice gets a lasting build that its
 playtest issue and the site link (Decision 0344-2). The sim always runs in the player's
-client; a web build waits for #342 (Decision 0344-3, #355).
+client; a web build waits for #342 (Decision 0344-3, #355). Every package and release
+carries a semantic version (Decision 0344-4).
 
 ## Pre-mortem
 - **Regret in a month:** any of four, all named by the owner:
@@ -19,13 +20,15 @@ client; a web build waits for #342 (Decision 0344-3, #355).
     SmartScreen, the terminal);
   - a runner-minute bill for builds nobody plays;
   - playtest notes that can't say what was played.
+- **Versioned from the start (owner):** every package carries a semantic version, so a
+  playtest note names what was played. Versioning is step 1, before the first package.
 - **Riskiest assumption:** a binary downloaded from GitHub runs as-is on the owner's
   Windows machine: no toolchain, no checkout, and nothing worse than SmartScreen's
   "unknown publisher" prompt.
-- **Cheapest test:** steps 1 and 2. Step 1 is the Windows key in the store, a small
-  change. Step 2 makes a package on demand. The owner downloads it, runs a scenario
-  through `abhelm-headless` on Windows, and records the result on the step's PR. Steps 4
-  to 7 need step 2, so nothing links a build before the owner has run one.
+- **Cheapest test:** steps 2 and 3. Step 2 is the Windows key in the store, a small
+  change. Step 3 makes a package on demand. The owner downloads it, runs a scenario
+  through `abhelm-headless` on Windows, and records the result on the step's PR. Steps 5
+  to 8 need step 3, so nothing links a build before the owner has run one.
 
 ## Context
 **The player can now:** download a zip from a PR's showcase comment, a playtest issue or
@@ -41,7 +44,7 @@ the site, unzip it, and run any scenario on Windows or Linux without building fr
   (`pr-<N>.json`) per PR, and prunes the `showcase-YYYY-MM` pre-releases by a retention
   rule. The site's Showcase tab (`tools/site/showcase_tab.py`) reads its manifest.
 - This spec is infrastructure, not a slice: it ends in no showcase scenario and declares
-  no behaviours. What it delivers is checked by the owner running a package (step 2) and
+  no behaviours. What it delivers is checked by the owner running a package (step 3) and
   by the tests named in each step.
 - No interactive frontend exists until #341's loop. Until then a package runs scenarios
   headless and records captures. Showing the build stamp on screen is #356, for the #341
@@ -51,6 +54,7 @@ the site, unzip it, and run any scenario on Windows or Linux without building fr
 - [0344-1](../docs/decisions/0344-1-playable-package.md): a playable package is built from the binary store for Windows and Linux
 - [0344-2](../docs/decisions/0344-2-where-playable-builds-are-published.md): PR builds go beside the showcase; each slice gets a lasting build (supersedes 0076-1)
 - [0344-3](../docs/decisions/0344-3-sim-runs-in-the-client.md): the sim runs in the player's client, never on a game server
+- [0344-4](../docs/decisions/0344-4-semantic-versions.md): builds carry a semantic version; a release tags it and carries its builds (supersedes 0076-2)
 
 ## Qualitative questions
 - **General rule:** every frontend binary is packaged, for every target in one list.
@@ -66,7 +70,34 @@ the site, unzip it, and run any scenario on Windows or Linux without building fr
 
 ## Steps
 
-### Step 1: The Windows target in the binary store
+### Step 1: The next version, from the commits
+**Needs:** none
+**Touches:** `cliff.toml`, `ci/test_cliff_config.py`, `ci/release/version.py`, `ci/release/test_version.py`, `ci/release/README.md`, `.github/workflows/release.yml`
+**Pattern:** *Derived value* from one source: the next version is computed from the
+Conventional Commits since the last `v*` tag by git-cliff's bump rules (`[bump]` in
+`cliff.toml`), never typed into two places. `version.py` wraps it: `next_version()` and
+`build_version(kind, short_sha)`. `release.yml` uses `next_version()` when no version is
+given, and its changelog PR also sets the workspace version in `Cargo.toml` (and
+`Cargo.lock`). Alternatives: a version typed by hand each time (the old way; drifts from
+the commits); `cargo-release` or `release-please` (third-party, outside the Actions policy,
+and a second changelog tool beside git-cliff, Decision 0002-8).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given the last tag `v0.2.0` and only `fix:` commits since, then the next version is
+  `0.2.1`.
+- Given a `feat:` commit since `v0.2.0`, then the next version is `0.3.0`; given a breaking
+  change (`!` or `BREAKING CHANGE`) before 1.0, then also `0.3.0`, never `1.0.0`.
+- Given no `v*` tag yet, then the next version is the workspace version, `0.1.0`.
+- Given a build between releases at commit `abc1234` with next version `0.3.0`, then its
+  version is `0.3.0-dev+abc1234`; for a release it is `0.3.0`.
+- Given `release.yml` run with no version, then its PR's `CHANGELOG.md` heading and the
+  workspace version in `Cargo.toml` are both the next version.
+
+Done when: `ci/release/test_version.py` and `ci/test_cliff_config.py` are green.
+
+### Step 2: The Windows target in the binary store
 **Needs:** none
 **Touches:** `ci/binaries/store.sh`, `ci/binaries/test_store.py`, `ci/binaries/README.md`, `.github/workflows/binary-store.yml`, `rust-toolchain.toml`
 **Pattern:** *Strategy per target* inside the existing *content-addressed store*. A host
@@ -92,8 +123,8 @@ Scenarios:
 Done when: `ci/binaries/test_store.py` is green and the Windows key appears in the
 `binary-store` pre-release after the merge.
 
-### Step 2: A playable package, built on demand
-**Needs:** step 1
+### Step 3: A playable package, built on demand
+**Needs:** step 1, step 2
 **Touches:** `ci/builds/package.py`, `ci/builds/test_package.py`, `ci/builds/README.md`, `.github/workflows/playable-build.yml`
 **Pattern:** *Assembler* as a pure function: `package(store_zip, tree, stamp) -> zip`,
 deterministic (sorted entries, fixed timestamps). A thin workflow shell fetches inputs,
@@ -108,13 +139,14 @@ Scenarios:
 - Given a store zip with any set of binaries, when packaged, then the package holds every
   one of them: the package assumes no particular frontend.
 - Given a commit, then the package holds its `content/` and `scenarios/`, a `build.json`
-  (commit, store key, target, and the PR or spec, or `dispatch`) and a `README.txt` with
+  (version, commit, store key, target, and the PR or spec, or `dispatch`) and a `README.txt` with
   one run line per scenario for the target's shell (`.\abhelm-headless.exe
   scenarios\<name>.json` on Windows), plus a note on SmartScreen's "Run anyway".
 - Given the same inputs listed in a different order, when packaged twice, then the two
   zips are byte-identical.
 - Given packages for both targets, then `SHA256SUMS` lists each, and the name is
-  `abhelm-<short-sha>-<target>.zip`.
+  `abhelm-<version>-<target>.zip`, the version's `+` written as `_` in the file name
+  (`abhelm-0.3.0-dev_abc1234-x86_64-pc-windows-gnu.zip`).
 - Given a dispatch with a commit, when `playable-build.yml` runs, then it fetches both
   targets from the store, packages them, attests each with
   `actions/attest-build-provenance` (pinned by SHA), and uploads them with `SHA256SUMS`
@@ -122,9 +154,9 @@ Scenarios:
 
 Done when: `ci/builds/test_package.py` is green, and the owner has dispatched a build,
 run a scenario from the Windows package (from the unzipped folder), and said so on the
-PR. That is the pre-mortem's cheapest test. If it fails, steps 4 to 7 wait for the fix.
+PR. That is the pre-mortem's cheapest test. If it fails, steps 5 to 8 wait for the fix.
 
-### Step 3: Frontends find content beside their executable
+### Step 4: Frontends find content beside their executable
 **Needs:** none
 **Touches:** `crates/abhelm-scenario/src/content_root.rs`, `crates/abhelm-scenario/src/lib.rs`, `crates/abhelm-scenario/tests/content_root.rs`, `frontends/abhelm-headless/src/main.rs`, `frontends/abhelm-glyph/src/main.rs`
 **Pattern:** *Ordered search path*: `content_root(exe_dir, working_dir)` returns the
@@ -147,8 +179,8 @@ Scenarios:
 Done when: `crates/abhelm-scenario/tests/content_root.rs` is green and both frontends
 call `content_root`.
 
-### Step 4: PR builds beside the showcase
-**Needs:** step 2
+### Step 5: PR builds beside the showcase
+**Needs:** step 3
 **Touches:** `.github/workflows/showcase-capture.yml`, `ci/showcase/entry.py`, `ci/showcase/test_entry.py`, `ci/showcase/index.sh`, `ci/showcase/README.md`
 **Pattern:** *Pipeline stage*: packaging joins the showcase job after its binaries are
 fetched. It reuses the job's game-change test, its release and its retention, which now
@@ -171,8 +203,8 @@ Scenarios:
 
 Done when: `ci/showcase/test_entry.py` is green.
 
-### Step 5: The showcase comment links the PR's builds
-**Needs:** step 4
+### Step 6: The showcase comment links the PR's builds
+**Needs:** step 5
 **Touches:** `ci/showcase/comment.py`, `ci/showcase/test_comment.py`
 **Pattern:** *Presenter* over the record: the comment renders a "Play this PR" line per
 target from the record's `builds`, linking the release page and the asset. It is the same
@@ -189,10 +221,10 @@ Scenarios:
 
 Done when: `ci/showcase/test_comment.py` is green.
 
-### Step 6: A slice build when a spec's milestone closes
-**Needs:** step 2
+### Step 7: A slice build when a spec's milestone closes
+**Needs:** step 3
 **Touches:** `ci/github/milestones.py`, `ci/github/test_milestones.py`, `.github/workflows/milestones.yml`
-**Pattern:** *Event-driven job* on the milestone's close. It runs the step 2 assembler on
+**Pattern:** *Event-driven job* on the milestone's close. It runs the step 3 assembler on
 `main`'s head and creates the lasting pre-release `build-spec-NNNN`. The playtest issue's
 body (Decision 0344-2, superseding 0076-1) links that release and gives the package's run
 line per scenario instead of a `cargo run` line. The release holds its own zips, so it
@@ -214,8 +246,8 @@ Scenarios:
 
 Done when: `ci/github/test_milestones.py` is green.
 
-### Step 7: The site links each showcase to its build
-**Needs:** step 4, step 6
+### Step 8: The site links each showcase to its build
+**Needs:** step 5, step 7
 **Touches:** `tools/site/showcase_tab.py`, `tools/site/test_showcase.py`, `.github/workflows/site-pages.yml`
 **Pattern:** *Presenter* over the existing manifest. Each PR entry with `builds` gets a
 "Download" link to its GitHub release page, and each spec milestone group with a
@@ -232,5 +264,26 @@ Scenarios:
 - Given an entry without builds, then no link and no empty placeholder.
 
 Done when: `tools/site/test_showcase.py` is green.
+
+### Step 9: A release tags its version and carries its builds
+**Needs:** step 1, step 3
+**Touches:** `.github/workflows/release-tag.yml`, `ci/release/tag.py`, `ci/release/test_tag.py`, `ci/release/README.md`
+**Pattern:** *Event-driven job* on the release PR's merge: it reads the version from the
+merged `Cargo.toml`, tags the merge commit `v<version>`, creates the GitHub Release with
+that version's changelog section, and attaches a package per target from the step 3
+assembler with `SHA256SUMS`. A release is never pruned. Alternatives: tagging when the
+release is dispatched (before the owner has reviewed the changelog PR); tagging by hand
+(a step the owner would have to remember).
+**Priority:** P2
+**Commit type:** feat
+
+Scenarios:
+- Given the release PR for `0.3.0` merges, then tag `v0.3.0` points at its merge commit
+  and Release `v0.3.0` holds a package per target named `abhelm-0.3.0-<target>.zip`, whose
+  `build.json` version is `0.3.0`.
+- Given a merged PR that isn't a release PR, then no tag and no Release.
+- Given tag `v0.3.0` already exists, then the job fails, naming it, and moves nothing.
+
+Done when: `ci/release/test_tag.py` is green.
 
 ## Built

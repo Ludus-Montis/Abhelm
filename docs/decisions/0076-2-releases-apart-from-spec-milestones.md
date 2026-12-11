@@ -1,5 +1,7 @@
 # Decision 0076-2: Releases are cut by version, never by a spec's milestone
 
+> Superseded by Decision 0344-4 on 2026-12-11.
+
 - **Status:** accepted
 - **Date:** 2026-12-07
 - **Issue:** #76

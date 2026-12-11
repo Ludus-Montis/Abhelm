@@ -51,7 +51,6 @@ playtest no longer needs.
 |---|---|
 | PR builds as Actions artifacts | Need sign-in, expire, can't be linked reliably from the site |
 | Slice builds only | A reviewer can't play a PR |
-| Builds on version releases too | Versions aren't slices (Decision 0076-2); can be added when a release needs one |
 | One `builds` pre-release for every slice | A pre-release per slice gives each playtest one page to link, and is simpler to keep forever |
 | A separate build workflow per PR | Duplicates the showcase's game-change test, comment, record and retention |
 

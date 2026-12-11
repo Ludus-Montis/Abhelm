@@ -15,9 +15,9 @@ package it.
    `x86_64-unknown-linux-gnu`. The Windows build is one more store key: the key already
    names its target. No macOS target until the owner asks for one.
 2. **Contents.** Every binary in the store's zip (every frontend: a rule, not a list),
-   plus `content/`, `scenarios/`, a **build stamp** (`build.json`: commit, store key,
-   target, and the PR or spec it was made for) and a `README.txt` with the run line for
-   each scenario. The name is `abhelm-<short-sha>-<target>.zip`.
+   plus `content/`, `scenarios/`, a **build stamp** (`build.json`: version (Decision
+   0344-4), commit, store key, target, and the PR or spec it was made for) and a
+   `README.txt` with the run line for each scenario. The name is `abhelm-<version>-<target>.zip`.
 3. **Content beside the binary.** Content is shipped, not embedded, so it stays outside
    the store key and a content-only PR still reuses `main`'s binaries. A frontend looks
    for `content/` beside its own executable first, then in the working directory.
