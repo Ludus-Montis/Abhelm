@@ -139,6 +139,26 @@ fn no_still_holds_a_key_absent_from_the_fixture() {
 fn tier_draws_as_form_distinctness_as_opacity_and_spread_as_an_area() {
     let view = view();
     for (look, svg) in stills("mock_stills_tier_distinctness_spread") {
+        let tile_opacities: BTreeSet<(String, String)> = svg
+            .lines()
+            .filter(|line| line.contains("class=\"tile\""))
+            .filter_map(|line| {
+                attribute_value(line, "data-at").zip(attribute_value(line, "opacity"))
+            })
+            .collect();
+        for tile in view["tiles"].as_array().expect("tiles") {
+            let expected = (
+                position(&tile["at"]),
+                tile["distinctness"]
+                    .as_f64()
+                    .expect("a distinctness")
+                    .to_string(),
+            );
+            assert!(
+                tile_opacities.contains(&expected),
+                "{look} tile {expected:?}"
+            );
+        }
         for percept in view["percepts"].as_array().expect("percepts") {
             let id = percept["id"].as_u64().expect("an id");
             let line = percept_line(&svg, id);
