@@ -1,5 +1,7 @@
 # Decision 0002-4: Upcoming work and open questions are GitHub issues
 
+> Superseded by Decision 0266-1 on 2026-12-11.
+
 - **Status:** accepted
 - **Date:** 2026-12-05
 - **Issue:** #2

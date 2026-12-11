@@ -9,7 +9,7 @@ run the task and copy the index it prints.
 | [0002-1](0002-1-engine-deferred.md) | Engine choice deferred; glyph frontend first | accepted |
 | [0002-2](0002-2-kit-as-reference.md) | The AI-First Development Kit is a reference, not vendored | accepted |
 | [0002-3](0002-3-merge-policy.md) | Agents open PRs; the owner merges | accepted |
-| [0002-4](0002-4-issues-for-work.md) | Upcoming work and open questions are GitHub issues | accepted |
+| [0002-4](0002-4-issues-for-work.md) | Upcoming work and open questions are GitHub issues | superseded |
 | [0002-5](0002-5-decisions-as-files.md) | Decisions are append-only files linked to issues | accepted |
 | [0002-6](0002-6-issue-numbering.md) | Decisions and specs take their issue's number | accepted |
 | [0002-7](0002-7-specs-synced-to-issues.md) | Specs are files; their steps are synced to issues | accepted |
@@ -73,6 +73,7 @@ run the task and copy the index it prints.
 | [0221-2](0221-2-cascade-paces-on-usage-limit.md) | A cascade paces itself on the usage limit instead of a cap | accepted |
 | [0221-3](0221-3-free-stacking-merged-bottom-up.md) | Free stacking, updated by merge and merged bottom-up | accepted |
 | [0222-1](0222-1-bare-fixed-closes-a-finding.md) | A bare `Fixed` reply closes a review finding | accepted |
+| [0266-1](0266-1-agents-close-confirmed-nits.md) | Agents close owner-confirmed nit follow-ups; the owner closes every other issue | accepted |
 | [0275-1](0275-1-behaviours-declared-and-checked.md) | A spec declares the behaviours it adds; the capture checks and names them | accepted |
 | [0275-2](0275-2-what-a-showcase-captures.md) | The showcase captures scenarios that show behaviours, with named stills | accepted |
 | [0275-3](0275-3-truth-sidecar.md) | Truth is captured beside the showcase, never in a frontend | accepted |
