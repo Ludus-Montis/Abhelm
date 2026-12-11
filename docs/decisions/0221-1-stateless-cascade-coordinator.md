@@ -1,5 +1,7 @@
 # Decision 0221-1: A stateless cascade coordinator, run by a fired task
 
+> Superseded by Decision 0313-1 on 2026-12-10.
+
 - **Status:** accepted
 - **Date:** 2026-12-10
 - **Issue:** #221
