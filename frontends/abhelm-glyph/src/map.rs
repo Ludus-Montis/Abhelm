@@ -40,7 +40,9 @@ pub fn draw(
         at.put(buffer, ground_glyph(&tile.ground), ground);
     }
     // In reverse, so on a shared tile the first percept in the view's order shows.
-    for percept in view.percepts.iter().rev() {
+    // The character last, so `@` shows over anything sharing its tile.
+    let (own, others): (Vec<_>, Vec<_>) = view.percepts.iter().partition(|percept| percept.is_self);
+    for percept in others.into_iter().rev().chain(own) {
         let colour = if percept.is_self {
             Color::Yellow
         } else {

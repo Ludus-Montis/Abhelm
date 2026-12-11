@@ -14,9 +14,9 @@ use ids::Believed;
 pub use ids::PerceptIds;
 
 /// The view from `character_at` of `tiles` on `map` and of each thing recognised on its
-/// tile (flagged when it is the character themself), its percepts named by `ids`; beside it, each percept's id with the tag its thing
-/// came with (the sim port's is its entity, read only by the truth sidecar, Decision
-/// 0275-3). Bounded by the tiles in sight plus the perceived things.
+/// tile (flagged when it is the character themself), its percepts named by `ids`; beside
+/// it, each percept's id with the tag its thing came with (the sim port's is its entity,
+/// read only by the truth sidecar, Decision 0275-3). Bounded by the tiles in sight plus the perceived things.
 pub fn view<T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,

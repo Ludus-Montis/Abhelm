@@ -23,7 +23,8 @@ pub struct Sensed {
     pub from: Option<TilePosition>,
     /// The tiles in sight range, row-major.
     pub tiles: Vec<TilePosition>,
-    /// The character itself, sensed on its own tile as any body is (Decision 0341-3).
+    /// The character itself, sensed on its own tile as any body is (Decision 0341-3);
+    /// none exactly when `from` is none.
     pub own: Option<SensedThing>,
     /// Each entity on those tiles but the character itself, ordered by what is sensed of
     /// it (tile, then traits, parts and size), never by id or spawn order.
