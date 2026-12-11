@@ -26,6 +26,8 @@ too.
   build the belief-versus-truth table yourself from `content/` and the scenario: per
   percept, what it is, its traits and parts, and which sight reveals.
 - The slice's playtest notes (`docs/playtests/`) and its open issues, if any.
+- The spec's **The player can now:** line. Once a frontend is playable, play the slice with
+  the owner and check that line holds, not only the capture (`specs/README.md`).
 
 ## 1. Walk, then tell the owner
 One message, short:
