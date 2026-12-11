@@ -15,6 +15,8 @@
 3. Until then, **anything new in `abhelm-api` must not assume 2D**. A distance or an
    uncertainty is a `Length`, not a count of tiles or an `(x, y)` pair. The spread on a
    percept (Decision 0342-3) is the first case.
+   The tile grid's own types are the exception: `TilePosition` and the step `Direction`
+   (Decision 0341-2) are places and moves on the grid, and gain height with it in #213.
 
 ## Rationale
 The owner wants a 3D sim and is content with a 2D look. Saying so now stops the view work in

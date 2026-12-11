@@ -51,8 +51,8 @@ Qud does.
 
 ### 1. Identification tiers with a sprite fallback chain
 > Every frontend draws tier as form, and how distinctly a thing is sensed as how clearly it
-> is drawn (Decision 0342-3). Ground is recognised like creatures, and a view draws only
-> what the perceived view carries (Decision 0342-2). A frontend's look is a theme keyed by
+> is drawn (Decision 0342-3). Ground is recognised like creatures (Decision 0341-4), and a
+> view draws only what the perceived view carries (Decision 0342-2). A frontend's look is a theme keyed by
 > belief (Decision 0342-4).
 > The first slice sets the tier by recognition over held subjects, not by distance
 > (Decision 0137-2), and names each perceived thing by a percept id (Decision 0137-3).

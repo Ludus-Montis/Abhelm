@@ -17,7 +17,8 @@ glyph frontend's look becomes a theme. Raised by #342; takes in #279 and the loo
   before the API could carry them; the glyph look set hard by #341's playable loop; and a
   round too wide to build. This spec answers them in order: mock stills before an engine
   (step 1); the view carries distinctness, spread and perceived ground before any frontend
-  draws them (steps 2–3); a theme keyed by belief, not glyph tables in code (step 5); and
+  draws them (step 2, and spec 0341 step 5 for ground); a theme keyed by belief, not glyph
+  tables in code (step 4); and
   3D, travel at scale, fog and light, and the engine spike are all left to their own rounds.
 - **Riskiest assumption:** that uncertainty can be drawn on the map itself (tier, how
   distinctly a thing is sensed, an uncertain place), without the player opening the Inspect
@@ -34,7 +35,7 @@ the character doesn't recognise no longer reads as its true kind. A player can a
 the whole look with a theme file.
 
 - Issue #342 and its triage note. Decisions 0342-1 to 0342-4. Builds on 0137-2
-  (recognition), 0137-3 (percepts; its ground clause superseded by 0342-2), 0275-5 and
+  (recognition), 0137-3 (percepts; its ground clause superseded by 0342-2), 0341-4 (ground perceived, built by spec 0341 step 5), 0275-5 and
   0297-1 (trust marks), 0078-2 (traits on any holder), and design 01 (techniques 1 and 3).
 - The audit on #342: the view handed over every tile's true `GroundId`; positions are exact
   and nothing could carry uncertainty; the map showed nothing of tier or distinctness.
@@ -54,10 +55,10 @@ the whole look with a theme file.
   thing. Ground recognition depends only on the ground's traits and what the character
   holds. A theme is a lookup. Nothing depends on creation order.
 - **Bounded work:** distinctness is one division per percept and tile in sight, already
-  bounded by sight range. Ground recognition runs once per distinct ground in sight per view,
-  over the character's held ground subjects, then is reused for each tile.
-- **Truth/belief:** this slice exists to close the leaks. After step 3 no ground key passes
-  through unless held. Step 4's test proves two truths with one belief draw alike. The mock
+  bounded by sight range. Ground recognition, once per distinct ground in sight per view, is
+  spec 0341 step 5's.
+- **Truth/belief:** this slice exists to close the leaks. After spec 0341 step 5 no ground key
+  passes through. Step 3's test proves two truths with one belief draw alike. The mock
   renderer reads only a perceived-view fixture.
 - **Pillars:** "Everything speaks through the character" now reaches the map, not only the
   Inspect panel. Pillar 1 (knowledge is earned) shows as forms that sharpen as the
@@ -67,7 +68,7 @@ the whole look with a theme file.
 - [0342-1](../docs/decisions/0342-1-space-3d-view-2d.md): the sim's space is headed for
   3D; the view is a 2D projection; new API fields don't assume 2D.
 - [0342-2](../docs/decisions/0342-2-a-view-draws-only-belief.md): a view draws only what
-  the perceived view carries; ground is perceived.
+  the perceived view carries, ground included (ground is perceived by Decision 0341-4).
 - [0342-3](../docs/decisions/0342-3-tier-as-form-distinctness-as-clarity.md): tier as
   form, distinctness as clarity, a spread on each percept; the look is judged before an
   engine.
@@ -106,7 +107,7 @@ of 15 m on 1 m tiles. A grey wolf stands at (7, 3), 3 m away, and a giant rat at
     "check": {
       "moment": "last",
       "select": { "in": "tiles", "where": { "at": { "x": 4, "y": 2 } } },
-      "expect": { "ground": { "tier": "kind", "subject": "grass" } }
+      "expect": { "ground": { "description": { "identified_as": "grass" } } }
     }
   },
   {
@@ -115,7 +116,7 @@ of 15 m on 1 m tiles. A grey wolf stands at (7, 3), 3 m away, and a giant rat at
     "check": {
       "moment": "last",
       "select": { "in": "tiles", "where": { "at": { "x": 5, "y": 4 } } },
-      "expect": { "ground": { "tier": "unknown", "subject": null } }
+      "expect": { "ground": { "description": { "identified_as": null } } }
     }
   }
 ]
@@ -174,33 +175,8 @@ Scenarios:
 Done when: `crates/abhelm-perception/tests/distinctness.rs` goes red to green; goldens that
 gain the fields are updated.
 
-### Step 3: Ground is perceived
-**Needs:** none
-**Touches:** `content/grounds/near_camp.json`, `content/traits/`, `schema/`, `crates/abhelm-content/src/`, `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/src/present/`, `crates/abhelm-perception/tests/perceived_ground.rs`, `scenarios/know-your-enemy-seen.json`, `crates/abhelm-scenario/tests/snapshots/`, `frontends/abhelm-glyph/src/glyphs.rs`, `frontends/abhelm-glyph/src/map.rs`, `frontends/abhelm-glyph/tests/golden/`, `docs/reference/glossary.md`, `docs/reference/scenario-format.md`
-**Pattern:** *Reuse of an existing rule* (Decisions 0342-2, 0137-2, 0078-2): grounds carry
-traits; recognition by best overlap runs over held ground subjects, once per distinct ground
-per view (*memoised per view*), and a tile carries a `PerceivedGround` (tier and subject),
-never the `GroundId`. Alternatives: pass the ground key through when held (still a special
-case, and an unheld key leaks); ground by appearance only (a second recognition mechanism
-later).
-**Priority:** P1
-**Commit type:** feat
-
-Scenarios:
-- Given a character who holds `grass` (seen) and a grass tile in sight, When the view is
-  presented, Then the tile's ground is `{ tier: kind, subject: grass }`.
-- Given a `camp` tile the character holds nothing about, Then its ground is
-  `{ tier: unknown, subject: none }`, and `camp` appears nowhere in the view.
-- Given a view with many tiles of two ground kinds, Then recognition runs twice, not once per
-  tile (counted by a test probe).
-- Given `know-your-enemy-seen`, which seeds grass, brush and tree, Then its existing
-  behaviours still show.
-
-Done when: `crates/abhelm-perception/tests/perceived_ground.rs` goes red to green; the
-glyph map draws a ground by its recognised subject, `?` when unknown, with goldens updated.
-
-### Step 4: Two truths with one belief draw alike
-**Needs:** step 2, step 3
+### Step 3: Two truths with one belief draw alike
+**Needs:** step 2, spec 0341 step 5
 **Touches:** `crates/abhelm-scenario/tests/no_leak.rs`, `crates/abhelm-scenario/tests/fixtures/no_leak/`, `frontends/abhelm-glyph/Cargo.toml` (dev-dependency only, if needed)
 **Pattern:** *Metamorphic test* (Decision 0342-2): it varies truth while keeping belief fixed
 and asserts the output doesn't change, which checks the no-leak rule over every field
@@ -219,8 +195,8 @@ Scenarios:
 
 Done when: `crates/abhelm-scenario/tests/no_leak.rs` goes red to green.
 
-### Step 5: The glyph frontend's look is a theme
-**Needs:** step 3
+### Step 4: The glyph frontend's look is a theme
+**Needs:** spec 0341 step 5
 **Touches:** `frontends/abhelm-glyph/src/glyphs.rs`, `frontends/abhelm-glyph/src/theme.rs`, `frontends/abhelm-glyph/src/inspect.rs`, `frontends/abhelm-glyph/src/main.rs`, `frontends/abhelm-glyph/themes/default.json`, `frontends/abhelm-glyph/tests/theme.rs`, `frontends/abhelm-glyph/tests/golden/`, `docs/reference/glossary.md`
 **Pattern:** *Data-driven configuration* (Decision 0342-4): a theme maps belief keys (subject,
 ground subject, tier, trust mark, distinctness band) to glyphs and styles. The default is
@@ -241,8 +217,8 @@ Scenarios:
 
 Done when: `frontends/abhelm-glyph/tests/theme.rs` goes red to green. Closes #333.
 
-### Step 6: The glyph map draws tier as form and distinctness as clarity
-**Needs:** step 2, step 5
+### Step 5: The glyph map draws tier as form and distinctness as clarity
+**Needs:** step 2, step 4
 **Touches:** `frontends/abhelm-glyph/src/map.rs`, `frontends/abhelm-glyph/src/theme.rs`, `frontends/abhelm-glyph/themes/default.json`, `frontends/abhelm-glyph/tests/form_and_clarity.rs`, `frontends/abhelm-glyph/tests/golden/`
 **Pattern:** *Passive view* (spec 0137 step 9): the map maps tier to the theme's form and
 distinctness to the theme's band (bright, dim, faint), and draws nothing the view doesn't
@@ -262,8 +238,8 @@ Scenarios:
 
 Done when: `frontends/abhelm-glyph/tests/form_and_clarity.rs` goes red to green.
 
-### Step 7: Showcase: the world shown as believed
-**Needs:** step 3, step 6
+### Step 6: Showcase: the world shown as believed
+**Needs:** step 5, spec 0341 step 5
 **Touches:** `scenarios/shown-as-believed.json`, `crates/abhelm-scenario/tests/shown_as_believed.rs`, `crates/abhelm-scenario/tests/snapshots/`, `ci/showcase/`
 **Pattern:** *Showcase scenario* (Decisions 0275-1, 0275-2): a seed and a command script
 whose capture checks this spec's declared behaviours. The scenario is static: nothing in it

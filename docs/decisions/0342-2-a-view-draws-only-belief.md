@@ -1,11 +1,11 @@
-# Decision 0342-2: A view draws only what the perceived view carries; ground is perceived too
+# Decision 0342-2: A view draws only what the perceived view carries
 
 - **Status:** accepted
 - **Date:** 2026-12-11
 - **Issue:** #342
 - **Authorised by:** owner (@SSidey), design round on #342; merging this PR authorises it
 - **Supersedes:** Decision 0137-3, its "tiles in sight, each with its position and ground
-  kind" (a tile now carries a perceived ground; the rest of 0137-3 stands)
+  kind" (a tile now carries a perceived ground, Decision 0341-4; the rest of 0137-3 stands)
 
 ## Decision
 1. **The no-leak rule.** Everything a frontend draws has a belief source in
@@ -17,28 +17,23 @@
    of another kind with the same perceived elements and size; a ground with the same
    traits under another key) produce an **identical view and an identical screen**. A test
    holds every frontend to it.
-3. **Ground is perceived.** A tile in sight carries a **perceived ground**: an
-   identification tier and the held subject it is recognised as, or none, by the same
-   best-overlap recognition as creatures (Decision 0137-2). The ground's truth key never
-   passes through. Grounds carry traits in content (Decision 0078-2) so there is something
-   to recognise.
+3. **Ground falls under the rule.** Ground is perceived and recognised like creatures, as
+   Decision 0341-4 decides: a tile in sight carries a perceived ground, never the ground's
+   truth key. This Decision adds only that the check in point 2 covers ground, and that a
+   frontend draws a ground from its perceived ground alone.
 
 ## Rationale
 The audit on #342 found the view handing over truth: every tile's true `GroundId`, so a
 tree is always a tree. The owner chose a general rule with a check over a list of fixes,
-and the same recognition for ground as for creatures over a special case for ground.
+and holding ground to the same rule as creatures (Decision 0341-4) over a special case for ground.
 
 ## Alternatives
 | Option | Reason rejected |
 |---|---|
 | The rule covers percepts only | Ground keeps reading as truth |
 | Fix the leaks found, no rule | The next frontend leaks again, with nothing to catch it |
-| Ground by appearance only (colour, density), no kind | Recognising ground then needs a second mechanism later |
 
 ## Consequences
-- `TileInSight.ground` becomes a perceived ground. The glyph table keys it by the
-  recognised subject, with a theme entry for an unrecognised ground.
-- `content/grounds` entries gain traits. The camp scenarios seed what the character holds
-  about them.
-- Recognising ground per tile is bounded by the tiles in sight; it is worked out once per
-  distinct ground per view, since it depends only on the ground and what the character holds.
+- The perceived ground, ground traits in content and memoised recognition are built by
+  spec 0341 step 5 (Decision 0341-4); this spec builds on it. The theme keys a ground by
+  its identification, with an entry for an unidentified ground.
