@@ -1,7 +1,7 @@
 # 08 — Architecture Implications
 
 **Status:** Core tech decided in design round 1 (Decisions 0004-1 to 0004-8; options in
-`09`). This is the bridge to the infrastructure planning session.
+`09`). The sim runs in the player's client: Decision 0344-3. This is the bridge to the infrastructure planning session.
 
 These are the technical consequences of `01`–`07`. None of it fixes an engine
 choice.
@@ -77,6 +77,10 @@ the first save.
 Bevy as the full engine is still viable (all Rust, no FFI boundary), but its UI
 story and API churn count against it for a UI-heavy game. Decide in the planning
 session. The core doesn't care.
+
+Every frontend runs the sim in its own process: natively, or as WASM in a browser for a
+web build. There is no game server (Decision 0344-3). CI packages every frontend for
+Windows and Linux as a playable package (Decisions 0344-1, 0344-2).
 
 ## 10. Testing strategy
 - Unit and property tests for rules (wound resolution, decay curves).

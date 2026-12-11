@@ -1,5 +1,7 @@
 # Decision 0076-1: A spec's milestone closes with its last issue and opens its playtest
 
+> Superseded by Decision 0344-2 on 2026-12-11.
+
 - **Status:** accepted
 - **Date:** 2026-12-07
 - **Issue:** #76
