@@ -48,6 +48,15 @@ class NextVersionTests(unittest.TestCase):
         self.assertEqual(self.next_for(None, "feat: a"), "0.1.0")
 
 
+class WorkspaceVersionTests(unittest.TestCase):
+    def test_the_first_version_line_is_the_workspace_package_version(self):
+        text = (version.ROOT / "Cargo.toml").read_text()
+        first = next(line for line in text.splitlines() if line.startswith("version ="))
+        self.assertTrue(first.endswith(f'"{version.workspace_version(version.ROOT)}"'))
+        self.assertLess(text.index("[workspace.package]"), text.index(first))
+        self.assertNotIn("\n[", text[text.index("[workspace.package]") + 1 : text.index(first)])
+
+
 class BuildVersionTests(unittest.TestCase):
     def test_a_dev_build_carries_the_short_sha(self):
         self.assertEqual(version.build_version("dev", "abc1234", "0.3.0"), "0.3.0-dev+abc1234")

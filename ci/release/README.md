@@ -10,4 +10,7 @@ using git-cliff's `[bump]` rules in `cliff.toml` (Decision 0344-4).
 `release.yml` calls it when dispatched with no version, then writes that version into the
 changelog heading and the workspace version in `Cargo.toml` and `Cargo.lock`.
 
-Test: `python -m unittest ci.release.test_version` (needs `git-cliff`).
+Test: `python -m unittest discover -s ci/release -p 'test_*.py'` (needs `git-cliff`).
+
+`release.yml` rewrites the first `version =` line of `Cargo.toml` (the `[workspace.package]`
+one); `workspace_version()` reads the same line, and a test keeps them in step.

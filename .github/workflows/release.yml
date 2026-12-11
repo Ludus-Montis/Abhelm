@@ -1,7 +1,8 @@
 # Regenerates CHANGELOG.md from Conventional Commits with git-cliff (Decision 0002-8) and
 # proposes it through a PR for the owner to merge. Never edit CHANGELOG.md by hand.
 #
-# A release is cut by hand (workflow_dispatch; no version means the next one from the commits) or by closing a
+# A release is cut by hand (workflow_dispatch; no version means the next one from the
+# commits) or by closing a
 # milestone titled as a version (`v0.1.0` or `0.1.0`). A spec's milestone (`Spec NNNN: ...`)
 # closing is not a release (Decision 0076-2). GitHub-owned actions only, pinned to a full
 # commit SHA; git-cliff comes from PyPI at a pinned version. A PR opened with GITHUB_TOKEN
@@ -39,6 +40,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Install git-cliff
+        run: pip install "git-cliff==$GIT_CLIFF_VERSION"
+
       - name: Choose the version
         id: version
         env:
@@ -53,7 +57,6 @@ jobs:
             exit 0
           fi
           if [ -z "$version" ]; then
-            pip install "git-cliff==$GIT_CLIFF_VERSION"
             version="$(python ci/release/version.py)"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -65,7 +68,6 @@ jobs:
         env:
           ARGS: ${{ steps.version.outputs.args }}
         run: |
-          pip install "git-cliff==$GIT_CLIFF_VERSION"
           # shellcheck disable=SC2086 # ARGS is `--tag vX.Y.Z`
           git-cliff --config cliff.toml --verbose $ARGS --output CHANGELOG.md
 
