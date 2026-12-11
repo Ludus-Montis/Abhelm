@@ -33,7 +33,7 @@ fn a_step_intent_gives_the_port_a_move_and_holds_the_advance() {
         .intend(Intent::Step(Direction::East))
         .expect("a step");
     assert!(!ended);
-    let held = session.advance().clone();
+    let held = session.advance().tick;
     assert_eq!(
         session.port().calls.last(),
         Some(&(
@@ -41,7 +41,7 @@ fn a_step_intent_gives_the_port_a_move_and_holds_the_advance() {
             StopCondition::NeedsDecision
         ))
     );
-    assert_eq!(held.tick, Tick(2));
+    assert_eq!(held, Tick(2));
 }
 
 #[test]
