@@ -25,6 +25,8 @@ status: draft | ready | building | built
 - **Cheapest test:** … (scheduled as step 1, or already answered by …)
 
 ## Context
+**The player can now:** <what the player can newly do or see when the slice is built>
+
 <why; links to Decisions and docs/design/ sections it builds on>
 
 ## Decisions
@@ -67,6 +69,11 @@ Done when: <the test file that goes red to green; the showcase scenario, if any>
 - **Needs and Touches decide parallelism.** Two steps can run side by side when neither
   needs the other and their Touches don't overlap (one path equal to or under the other).
   Files every step edits (`README.md`, `docs/index.md`, the spec itself) don't count.
+- **Every slice gives the player something new to do or see,** named in its Context's
+  **The player can now:** line: a new action, a new thing to target or inspect, or a new
+  thing the view shows. Refining how an existing view reads is a step inside such a slice,
+  or a fix, not a slice of its own. The slice review plays the slice, once a frontend is
+  playable, as well as walking its capture (#341).
 - **Every slice ends in a showcase scenario** that demonstrates its behaviour (a seed plus a
   command script), once the runner exists. It names the spec's declared behaviours in
   `shows`, and the capture checks them (advisory; Decision 0275-1).
