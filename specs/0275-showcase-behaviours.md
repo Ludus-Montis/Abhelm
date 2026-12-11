@@ -289,6 +289,45 @@ Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 
 Done when: the PR's capture shows all five behaviours as shown.
 
+### Step 10: One still lists every behaviour it shows
+**Raised by:** #324, #306 (triage 2026-12-11). Step 3 gives each inspect still to the first
+behaviour in name order (`_behaviour_stills`, `setdefault`), so `0275/seen-not-known` and
+`0275/category-evidence` lose their captions behind `0137/likened` and `0137/categorised`,
+and step 9's "all five behaviours shown" is not met on the PR comment. A malformed behaviour
+block or a missing `views.json` also fails the capture, although checks are advisory
+(Decision 0275-1).
+**Needs:** step 9
+**Touches:** `ci/showcase/entry.py`, `ci/showcase/test_entry.py`, `ci/showcase/behaviours.py`, `ci/showcase/test_behaviours.py`, `ci/showcase/comment.py`, `ci/showcase/test_comment.py`, `tools/site/showcase_tab.py`, `tools/site/test_showcase.py`, `ci/showcase/README.md`, `docs/reference/glossary.md`
+**Pattern:** *Group by key* in the pipes and filters of step 3. A behaviour is not a percept
+(the owner, on #324): behaviours are grouped by the screen their checks evaluated on, and
+each screen that shows any behaviour is one still. The still is named after its one
+behaviour when it shows one, and `screenshot<NN>` (its inspect index) when it shows
+several. Its caption is a list: every behaviour on that screen, in name order, each with
+its `shows` sentence and its shown or not-shown mark. The PR comment and the Showcase tab
+render that list the same way. `behaviours.py` reports `unknown` with a reason for a
+malformed block, a duplicate id or a missing `views.json`, and the capture carries on.
+Alternatives: one still per behaviour (duplicate frames in the clip and on the site); a
+still per percept named by the first behaviour (today's behaviour, which hides the rest).
+**Priority:** P1
+**Commit type:** fix
+
+Scenarios:
+- Given `know-your-enemy-seen`'s five behaviours, when its stills are listed, then the
+  rat's inspect still is `screenshot01` and its caption lists `likened` and
+  `seen-not-known`, the snake's is `screenshot02` and lists `categorised` and
+  `category-evidence`, and the wolf's is `recognised` with one caption line.
+- Given the PR comment and the Showcase tab for that capture, then all five behaviours
+  appear, each with its `shows` sentence and its mark.
+- Given a still showing one behaviour, then it is named after the behaviour, as before.
+- Given a spec whose `json behaviours` block is not valid JSON, or a capture with no
+  `views.json`, then each named behaviour is `unknown` with the reason, and the capture
+  and the comment still succeed.
+- Given the behaviours in reverse order, then the stills, names and captions are the same.
+
+Done when: `ci/showcase/test_entry.py`, `ci/showcase/test_behaviours.py`,
+`ci/showcase/test_comment.py` and `tools/site/test_showcase.py` are green, and the PR's
+capture comment lists all five of `know-your-enemy-seen`'s behaviours as shown.
+
 ## Built
 - Step 2: `ci/showcase/behaviours.py` checks a scenario's `shows` against `views.json`; `know-your-enemy-seen` shows 0137's three behaviours.
 - Step 3: `entry.py` leaves out a clock still equal to the one before it, names a behaviour's inspect still after it and captions it; `capture.sh` captures only scenarios that `shows`; `core-tech-two-wolves` leaves the showcase.
