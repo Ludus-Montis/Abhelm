@@ -43,6 +43,7 @@ fn each_creature_reads_at_the_tier_the_character_knows_it() {
     let mut seen: Vec<(IdentificationTier, Option<SubjectId>)> = view
         .percepts
         .iter()
+        .filter(|percept| !percept.is_self)
         .map(|percept| (percept.tier, percept.subject.clone()))
         .collect();
     seen.sort_by_key(|(_, subject)| subject.clone());
