@@ -50,6 +50,10 @@ Qud does.
 ## Techniques
 
 ### 1. Identification tiers with a sprite fallback chain
+> Every frontend draws tier as form, and how distinctly a thing is sensed as how clearly it
+> is drawn (Decision 0342-3). Ground is recognised like creatures, and a view draws only
+> what the perceived view carries (Decision 0342-2). A frontend's look is a theme keyed by
+> belief (Decision 0342-4).
 > The first slice sets the tier by recognition over held subjects, not by distance
 > (Decision 0137-2), and names each perceived thing by a percept id (Decision 0137-3).
 
@@ -146,8 +150,11 @@ powerful but adds scope, so plan for it in the data model and build it later.
 
 ## Open questions
 - Grid tiles or freeform positions? **Tiles for now**, behind a space module that can
-  change (Decision 0137-4).
-- How does Memory decay show visually: fade, sketch, or blur?
+  change (Decision 0137-4). The space is headed for 3D, shown as a 2D projection
+  (Decision 0342-1; #213).
+- Which look for H1: judged from spec 0342 step 1's mock stills, then the engine spike (#5).
+- How is travel played at world scale, and how does a character get lost and un-lost? (#350)
+- How does Memory decay show visually? Leaning: the same channel as distinctness, fading (Decision 0342-3; #139).
 - What is the memory threshold for placing a note, and how does positional error
   scale with cartography skill?
 - How much flavour in the text voice? Could vocabulary vary with intelligence or
