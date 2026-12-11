@@ -287,3 +287,4 @@ Scenarios:
 Done when: `ci/release/test_tag.py` is green.
 
 ## Built
+- Step 4: `content_root` and `running_content_root` in `abhelm-scenario`; both frontends find `content/` beside the executable, else in the working directory (#379).

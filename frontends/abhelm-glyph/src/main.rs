@@ -2,7 +2,7 @@
 //!
 //! It sees the world only through [`abhelm_api`]. `abhelm-glyph capture <scenario> <out>`
 //! plays a scenario through the glyph renderer into screen pictures and `capture.json`, for
-//! the showcase (spec 0003 step 7). `content/` is read from the working directory.
+//! the showcase (spec 0003 step 7). `content/` is found beside the executable, else in the working directory.
 //!
 //! This file is the binary's root, the one place a frontend may name its launcher,
 //! [`abhelm_scenario`], which builds the sim behind the port (Decision 0026-1). The rest of
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use abhelm_api::Tick;
-use abhelm_scenario::{Scenario, load_content, start};
+use abhelm_scenario::{Scenario, load_content, running_content_root, start};
 
 use abhelm_glyph::capture::{CaptureRequest, capture};
 
@@ -41,7 +41,7 @@ fn run_capture(scenario_path: &Path, out: &Path) -> ExitCode {
         .map_or_else(String::new, |stem| stem.to_string_lossy().into_owned());
     let result = Scenario::load(scenario_path)
         .and_then(|scenario| {
-            let content = load_content(Path::new("content"))?;
+            let content = load_content(&running_content_root()?)?;
             let script = scenario.command_script()?;
             Ok((start(&scenario, &content)?, scenario, script))
         })

@@ -1,7 +1,7 @@
 //! Runs the simulation without a view, for scenarios and replays.
 //!
-//! `abhelm-headless <scenario> [out]` loads `content/` (from the working directory, the
-//! repository root under `cargo run`), runs a scenario to its last tick and writes its run
+//! `abhelm-headless <scenario> [out]` loads `content/` (beside the executable, else in the working
+//! directory: the repository root under `cargo run`), runs a scenario to its last tick and writes its run
 //! record (end snapshot, event log, digest) into `out`, by default
 //! `target/scenarios/<scenario name>/`, then prints the digest.
 //!
@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use abhelm_scenario::{Scenario, load_content, run};
+use abhelm_scenario::{Scenario, load_content, run, running_content_root};
 
 fn main() -> ExitCode {
     let mut arguments = std::env::args_os().skip(1).map(PathBuf::from);
@@ -22,7 +22,7 @@ fn main() -> ExitCode {
     };
     let out = arguments.next().unwrap_or_else(|| default_out(&scenario));
     let record = Scenario::load(&scenario).and_then(|loaded| {
-        let content = load_content(Path::new("content"))?;
+        let content = load_content(&running_content_root()?)?;
         run(&loaded, &content)
     });
     match record.and_then(|record| record.write(&out).map(|()| record)) {
