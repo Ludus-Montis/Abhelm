@@ -261,3 +261,5 @@ Done when: `crates/abhelm-scenario/tests/shown_as_believed.rs` goes red to green
 capture names the four behaviours.
 
 ## Built
+<!-- step, PR, date -->
+- Step 1: `cargo xtask mock-stills` draws a perceived-view fixture as glyph, flat and soft SVG stills (PR pending).
