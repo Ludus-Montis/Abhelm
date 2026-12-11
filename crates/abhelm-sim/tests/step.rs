@@ -9,7 +9,8 @@ use std::collections::BTreeMap;
 
 use abhelm_quantities::{Length, Speed, Tick, Ticks};
 use abhelm_sim::action::Action;
-use abhelm_sim::sim::{Command, Sim, StopCondition, StopReason};
+use abhelm_sim::sim::{AdvanceError, Command, Sim, SpawnError, StopCondition, StopReason};
+use abhelm_sim::snapshot::Snapshot;
 use abhelm_sim::space::{DetailMap, Direction, GroundId, TilePosition};
 use abhelm_sim::traits::TraitRegistry;
 
@@ -145,4 +146,107 @@ fn two_movers_into_one_free_tile_on_one_tick_let_one_enter_and_the_other_stay() 
         character_won > 0 && character_won < 64,
         "creation order doesn't decide: the character won {character_won} of 64"
     );
+}
+
+const EIGHT: [(Direction, (u32, u32)); 8] = [
+    (Direction::North, (7, 2)),
+    (Direction::NorthEast, (8, 2)),
+    (Direction::East, (8, 3)),
+    (Direction::SouthEast, (8, 4)),
+    (Direction::South, (7, 4)),
+    (Direction::SouthWest, (6, 4)),
+    (Direction::West, (6, 3)),
+    (Direction::NorthWest, (6, 2)),
+];
+
+#[test]
+fn every_direction_enters_its_neighbour() {
+    for (direction, (x, y)) in EIGHT {
+        let mut sim = walker_sim(1);
+        step(&mut sim, direction);
+        assert_eq!(
+            sim.position(sim.controlled()),
+            Some(tile(x, y)),
+            "{direction:?}"
+        );
+    }
+}
+
+#[test]
+fn a_step_in_flight_survives_a_snapshot_in_every_direction() {
+    for (direction, (x, y)) in EIGHT {
+        let mut sim = walker_sim(1);
+        sim.advance(
+            vec![Command::Act(Action::Step(direction))],
+            StopCondition::UntilTick(Tick(100)),
+        )
+        .unwrap();
+        let json = sim.snapshot().unwrap().to_json().unwrap();
+
+        let mut resumed = Sim::from_snapshot(Snapshot::from_json(&json).unwrap()).unwrap();
+        resumed
+            .advance(Vec::new(), StopCondition::NeedsDecision)
+            .unwrap();
+
+        assert_eq!(resumed.walking_pace(resumed.controlled()), Some(Speed(1.4)));
+        assert_eq!(
+            resumed.position(resumed.controlled()),
+            Some(tile(x, y)),
+            "{direction:?}"
+        );
+    }
+}
+
+#[test]
+fn a_step_without_a_usable_walking_pace_is_refused_and_changes_nothing() {
+    for pace in [None, Some(Speed(0.0))] {
+        let mut sim = walker_sim(1);
+        let character = sim.controlled();
+        match pace {
+            Some(pace) => sim.give_walking_pace(character, pace).unwrap(),
+            None => sim.give_walking_pace(character, Speed(f64::NAN)).unwrap(),
+        }
+
+        let refused = sim.advance(
+            vec![Command::Act(Action::Step(Direction::East))],
+            StopCondition::NeedsDecision,
+        );
+
+        assert_eq!(refused, Err(AdvanceError::CannotWalk));
+        assert!(!refused.unwrap_err().to_string().is_empty());
+        assert_eq!(sim.position(character), Some(tile(7, 3)));
+    }
+}
+
+#[test]
+fn a_character_that_was_never_given_a_pace_cannot_step() {
+    let mut sim = Sim::new(1);
+
+    let refused = sim.advance(
+        vec![Command::Act(Action::Step(Direction::East))],
+        StopCondition::NeedsDecision,
+    );
+
+    assert_eq!(refused, Err(AdvanceError::CannotWalk));
+}
+
+#[test]
+fn a_walker_that_cannot_walk_is_not_spawned() {
+    let mut sim = walker_sim(1);
+
+    let refused = sim.spawn_walker(
+        BTreeMap::new(),
+        Direction::East,
+        Speed(0.0),
+        &TraitRegistry::default(),
+    );
+    let plain = sim.spawn(
+        BTreeMap::new(),
+        Action::Step(Direction::East),
+        &TraitRegistry::default(),
+    );
+
+    assert!(matches!(refused, Err(SpawnError::CannotWalk(_))));
+    assert!(matches!(plain, Err(SpawnError::CannotWalk(_))));
+    assert!(!plain.unwrap_err().to_string().is_empty());
 }

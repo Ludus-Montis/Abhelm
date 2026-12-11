@@ -55,3 +55,32 @@ fn a_character_without_a_walking_pace_cannot_step() {
 
     assert_eq!(refused.err(), Some(AdvanceError::CannotWalk));
 }
+
+#[test]
+fn a_scripted_move_names_one_of_eight_directions() {
+    let directions = [
+        ("north", Direction::North),
+        ("north_east", Direction::NorthEast),
+        ("east", Direction::East),
+        ("south_east", Direction::SouthEast),
+        ("south", Direction::South),
+        ("south_west", Direction::SouthWest),
+        ("west", Direction::West),
+        ("north_west", Direction::NorthWest),
+    ];
+    for (name, direction) in directions {
+        let json = format!(
+            r#"{{ "seed": 7, "map": {{ "tile_size": 1.0, "rows": [["grass"]] }},
+                 "character": {{ "position": {{ "x": 0, "y": 0 }} }}, "actors": [],
+                 "script": [{{ "tick": 0, "command": {{ "move": "{name}" }} }}],
+                 "last_tick": 100 }}"#
+        );
+
+        let script = Scenario::from_json(&json)
+            .expect("parses")
+            .command_script()
+            .expect("a script");
+
+        assert_eq!(script.entries, vec![(Tick(0), Command::Move(direction))]);
+    }
+}
