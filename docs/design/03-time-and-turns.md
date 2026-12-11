@@ -1,6 +1,8 @@
 # 03 — Time & Turns
 
-**Status:** Leaning. Timed actions with knowledge-gated telegraphs proposed; awaiting your call.
+**Status:** Leaning. Timed actions with knowledge-gated telegraphs proposed. The step driver,
+a timed step (length over walking pace) and a slay stub are decided for the first playable
+loop (Decisions 0341-1, 0341-2, 0341-5); the continuous driver is still open.
 
 ## Your position
 - Every moving element acts on a speed basis, derived from its stats and form, then

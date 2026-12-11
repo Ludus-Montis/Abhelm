@@ -84,6 +84,11 @@ run the task and copy the index it prints.
 | [0297-2](0297-2-percept-description-is-data.md) | A percept carries a description as data; a frontend only phrases it | accepted |
 | [0313-1](0313-1-coordinator-is-the-starting-session.md) | The cascade coordinator is the session that started it, woken by step messages | accepted |
 | [0313-2](0313-2-cascade-plan-and-deviation.md) | A cascade is planned at the start; a report without deviation takes the fast path | accepted |
+| [0341-1](0341-1-belief-side-play-crate.md) | The play loop lives in a belief-side crate, driven step by step | accepted |
+| [0341-2](0341-2-a-step-is-a-timed-move.md) | A step is a timed move in eight directions, never refused | accepted |
+| [0341-3](0341-3-every-perceived-thing-is-a-target.md) | Everything perceived on a tile is a target, cycled as a stack | accepted |
+| [0341-4](0341-4-ground-perceived-by-its-traits.md) | A ground is perceived by its visible traits and recognised like a creature | accepted |
+| [0341-5](0341-5-slay-stub-and-death.md) | A slay stub kills what is in reach; death is a state, seen as lying still | accepted |
 | [0342-1](0342-1-space-3d-view-2d.md) | The sim's space is headed for 3D; the view is a 2D projection of belief | accepted |
 | [0342-2](0342-2-a-view-draws-only-belief.md) | A view draws only what the perceived view carries | accepted |
 | [0342-3](0342-3-tier-as-form-distinctness-as-clarity.md) | Tier shows as form, distinctness as clarity; a percept carries a spread | accepted |
