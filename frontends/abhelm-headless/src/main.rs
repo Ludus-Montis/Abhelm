@@ -1,8 +1,8 @@
 //! Runs the simulation without a view, for scenarios and replays.
 //!
-//! `abhelm-headless <scenario> [out]` loads `content/` (beside the executable, else in the working
-//! directory: the repository root under `cargo run`), runs a scenario to its last tick and writes its run
-//! record (end snapshot, event log, digest) into `out`, by default
+//! `abhelm-headless <scenario> [out]` loads `content/` (beside the executable, else in the
+//! working directory: the repository root under `cargo run`), runs a scenario to its last tick
+//! and writes its run record (end snapshot, event log, digest) into `out`, by default
 //! `target/scenarios/<scenario name>/`, then prints the digest.
 //!
 //! This file is the binary's root, the one place a frontend may name its launcher,

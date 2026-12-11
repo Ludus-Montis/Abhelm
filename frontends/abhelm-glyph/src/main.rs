@@ -2,7 +2,8 @@
 //!
 //! It sees the world only through [`abhelm_api`]. `abhelm-glyph capture <scenario> <out>`
 //! plays a scenario through the glyph renderer into screen pictures and `capture.json`, for
-//! the showcase (spec 0003 step 7). `content/` is found beside the executable, else in the working directory.
+//! the showcase (spec 0003 step 7). `content/` is found beside the executable, else in the
+//! working directory.
 //!
 //! This file is the binary's root, the one place a frontend may name its launcher,
 //! [`abhelm_scenario`], which builds the sim behind the port (Decision 0026-1). The rest of
