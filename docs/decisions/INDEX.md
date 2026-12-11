@@ -69,7 +69,7 @@ run the task and copy the index it prints.
 | [0192-1](0192-1-devlog-entry-a-short-record.md) | A devlog entry is a short record of design thinking, lessons and visible progress | accepted |
 | [0192-2](0192-2-devlog-drafted-in-an-interview.md) | An entry is drafted in an interview with the owner | accepted |
 | [0192-3](0192-3-nightly-devlog-nudge.md) | A nightly nudge when material progress has landed, not a nightly draft | accepted |
-| [0221-1](0221-1-stateless-cascade-coordinator.md) | A stateless cascade coordinator, run by a fired task | accepted |
+| [0221-1](0221-1-stateless-cascade-coordinator.md) | A stateless cascade coordinator, run by a fired task | superseded |
 | [0221-2](0221-2-cascade-paces-on-usage-limit.md) | A cascade paces itself on the usage limit instead of a cap | accepted |
 | [0221-3](0221-3-free-stacking-merged-bottom-up.md) | Free stacking, updated by merge and merged bottom-up | accepted |
 | [0222-1](0222-1-bare-fixed-closes-a-finding.md) | A bare `Fixed` reply closes a review finding | accepted |
@@ -81,3 +81,5 @@ run the task and copy the index it prints.
 | [0278-1](0278-1-slice-review.md) | A finished slice is reviewed with the owner, then its findings are triaged | accepted |
 | [0297-1](0297-1-carried-facts-keep-how-held.md) | A fact keeps how it is held; the identification is shown apart | accepted |
 | [0297-2](0297-2-percept-description-is-data.md) | A percept carries a description as data; a frontend only phrases it | accepted |
+| [0313-1](0313-1-coordinator-is-the-starting-session.md) | The cascade coordinator is the session that started it, woken by step messages | accepted |
+| [0313-2](0313-2-cascade-plan-and-deviation.md) | A cascade is planned at the start; a report without deviation takes the fast path | accepted |
