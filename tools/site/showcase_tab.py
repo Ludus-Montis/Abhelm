@@ -76,17 +76,10 @@ MARKS = {"shown": "shown", "not_shown": "not shown"}
 
 
 def _captions(made: dict, moment: str) -> list:
-    """[(sentence, result)] for a still: its caption, then the sentence of every other
-    behaviour that selected the same percept (a still is shared, Decision 0275-2)."""
-    caption = (made.get("captions") or {}).get(moment)
-    if not caption:
-        return []
-    behaviours = made.get("behaviours") or {}
-    percepts = {b.get("percept") for b in behaviours.values()
-                if b.get("shows") == caption["caption"] and b.get("percept") is not None}
-    shared = [(b.get("shows") or name, b["status"]) for name, b in sorted(behaviours.items())
-              if b.get("percept") in percepts and b.get("shows") != caption["caption"]]
-    return [(caption["caption"], caption["status"])] + shared
+    """[(sentence, result)] for a still: every behaviour on its screen (an older entry's
+    single caption is one)."""
+    listed = (made.get("captions") or {}).get(moment) or []
+    return [(c["caption"], c["status"]) for c in (listed if isinstance(listed, list) else [listed])]
 
 
 def _still(made: dict, moment: str) -> str:

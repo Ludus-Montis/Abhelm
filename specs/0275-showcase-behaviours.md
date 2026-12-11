@@ -335,3 +335,4 @@ capture comment lists all five of `know-your-enemy-seen`'s behaviours as shown.
 - Step 5: `manifest.merge` marks each capture `display` `shown` or `folded`; `milestones.json` seeds the four early captures.
 - Step 6: the Showcase tab draws every named still (clock moments, then inspect stills) with each caption and result, a shared still showing all its captions, and folds `folded` captures into a `<details>` history under their milestone. The tests are in `tools/site/test_showcase.py`.
 - Step 9: `know-your-enemy-seen` shows 0137's three behaviours and this spec's `seen-not-known` and `category-evidence`.
+- Step 10: a still is one screen and lists every behaviour it shows (named after its one behaviour, else `screenshot<NN>`); the comment and the Showcase tab list them all; a bad block, a duplicate id or no `views.json` is `unknown`, not a failed capture.

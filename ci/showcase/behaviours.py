@@ -5,7 +5,9 @@ A spec's fenced `json behaviours` block lists behaviours, each with an `id` and 
 at `moment`, select the records `in` a recorded collection of `views.json` whose fields
 match `where`, and pass when one of them matches `expect` as a subset (objects by subset,
 lists and scalars by equality). A scenario's `shows` lists `NNNN/id` names. A result is
-`shown`, `not_shown`, or `unknown` for a spec or id that isn't found. Checks read the
+`shown`, `not_shown`, or `unknown` (with a reason) for a spec or id that isn't found, a
+block that isn't valid JSON, a duplicate id, or a capture with no `views.json`: checks are
+advisory (Decision 0275-1), so the capture carries on. Checks read the
 recorded perceived view only, and the results don't depend on the order of entries.
 
 Usage:
@@ -32,17 +34,28 @@ def matches(record, expect) -> bool:
 
 
 def spec_block(path: str) -> list:
-    """The behaviours a spec file declares; none if it has no block."""
+    """The behaviours a spec file declares; none if it has no block. Raises ValueError for
+    a block that isn't a JSON list of objects."""
     with open(path, encoding="utf-8") as f:
         found = BLOCK.search(f.read())
-    return json.loads(found.group(1)) if found else []
+    if not found:
+        return []
+    block = json.loads(found.group(1))
+    if not isinstance(block, list) or not all(isinstance(b, dict) and "id" in b for b in block):
+        raise ValueError("not a list of behaviours with ids")
+    return block
 
 
 def load_specs(specs_dir: str) -> dict:
-    """Each spec's behaviours, by its number."""
+    """Each spec's behaviours, by its number; a spec whose block is malformed maps to the
+    reason, a string."""
     specs = {}
     for path in sorted(glob.glob(os.path.join(specs_dir, "[0-9]*-*.md"))):
-        specs[os.path.basename(path).split("-", 1)[0]] = spec_block(path)
+        number = os.path.basename(path).split("-", 1)[0]
+        try:
+            specs[number] = spec_block(path)
+        except ValueError as error:  # json.JSONDecodeError is one
+            specs[number] = f"the `json behaviours` block of spec {number} is not valid JSON: {error}"
     return specs
 
 
@@ -59,15 +72,23 @@ def run_check(check: dict, views: dict) -> tuple:
     return NOT_SHOWN, None
 
 
-def check_scenario(shows: list, views: dict, specs: dict) -> dict:
-    """The result of each name in `shows`, keyed and ordered by name."""
+def check_scenario(shows: list, views, specs: dict) -> dict:
+    """The result of each name in `shows`, keyed and ordered by name. `views` is the
+    recorded view, or a string saying why there is none."""
     results = {}
     for name in sorted(set(shows)):
         number, _, identifier = name.partition("/")
-        found = [b for b in specs.get(number, []) if b["id"] == identifier]
-        if not found:
+        entries = specs.get(number, [])
+        found = [b for b in entries if isinstance(entries, list) and b["id"] == identifier]
+        if isinstance(entries, str):
+            results[name] = {"status": UNKNOWN, "reason": entries}
+        elif isinstance(views, str):
+            results[name] = {"status": UNKNOWN, "reason": views}
+        elif not found:
             reason = f"no behaviour {identifier!r} in spec {number}"
             results[name] = {"status": UNKNOWN, "reason": reason}
+        elif len(found) > 1:
+            results[name] = {"status": UNKNOWN, "reason": f"duplicate id {identifier!r} in spec {number}"}
         else:
             status, percept = run_check(found[0]["check"], views)
             results[name] = {"status": status, "shows": found[0].get("shows", "")}
@@ -84,8 +105,11 @@ def main(arguments: list) -> int:
         shows = json.load(f).get("shows", [])
     views = {}
     if shows:
-        with open(arguments[2], encoding="utf-8") as f:
-            views = json.load(f)
+        try:
+            with open(arguments[2], encoding="utf-8") as f:
+                views = json.load(f)
+        except (OSError, ValueError) as error:
+            views = f"no usable views.json ({arguments[2]}): {error}"
     print(json.dumps(check_scenario(shows, views, load_specs(arguments[3])), indent=1))
     return 0
 

@@ -1,8 +1,11 @@
+import contextlib
+import io
 import json
 import os
+import tempfile
 import unittest
 
-from behaviours import NOT_SHOWN, SHOWN, UNKNOWN, check_scenario, load_specs, matches
+from behaviours import NOT_SHOWN, SHOWN, UNKNOWN, check_scenario, load_specs, main, matches
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = os.path.join(HERE, "..", "..", "specs")
@@ -102,6 +105,47 @@ class Spec0297(unittest.TestCase):
         shows = ["0297/carried-keeps-held", "0297/described", "0297/category-described"]
         results = check_scenario(shows, views, load_specs(SPECS))
         self.assertEqual({n: r["status"] for n, r in results.items()}, dict.fromkeys(shows, SHOWN))
+
+
+class Advisory(unittest.TestCase):
+    """Checks are advisory (Decision 0275-1): a bad block or no view is `unknown`, not a crash."""
+
+    def specs_dir(self, tmp, text):
+        with open(os.path.join(tmp, "0001-x.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+        return load_specs(tmp)
+
+    def test_a_block_that_is_not_valid_json_makes_each_named_behaviour_unknown_with_the_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            specs = self.specs_dir(tmp, "```json behaviours\n[{not json\n```\n")
+        results = check_scenario(["0001/a", "0001/b"], {}, specs)
+        for name in ("0001/a", "0001/b"):
+            self.assertEqual(results[name]["status"], UNKNOWN)
+            self.assertIn("not valid JSON", results[name]["reason"])
+            self.assertIn("0001", results[name]["reason"])
+
+    def test_a_duplicate_id_is_unknown_with_the_reason_and_the_others_still_run(self):
+        views = {"last": view(percept())}
+        specs = {"0001": [behaviour("a", {"subject": "rat"}), behaviour("a", {"subject": "owl"}),
+                          behaviour("b", {"subject": "rat"})]}
+        results = check_scenario(["0001/a", "0001/b"], views, specs)
+        self.assertEqual(results["0001/a"]["status"], UNKNOWN)
+        self.assertIn("duplicate", results["0001/a"]["reason"])
+        self.assertEqual(results["0001/b"]["status"], SHOWN)
+
+    def test_a_missing_views_file_makes_each_behaviour_unknown_and_the_command_succeeds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.specs_dir(tmp, "```json behaviours\n" + json.dumps([behaviour("a", {})]) + "\n```\n")
+            scenario = os.path.join(tmp, "s.json")
+            with open(scenario, "w", encoding="utf-8") as f:
+                json.dump({"shows": ["0001/a"]}, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main(["check", scenario, os.path.join(tmp, "views.json"), tmp])
+        self.assertEqual(code, 0)
+        result = json.loads(out.getvalue())["0001/a"]
+        self.assertEqual(result["status"], UNKNOWN)
+        self.assertIn("views.json", result["reason"])
 
 
 class ShowcaseScenario(unittest.TestCase):

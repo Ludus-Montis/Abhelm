@@ -48,20 +48,29 @@ def prefix(source, sha: str, scenario: str) -> str:
 
 
 def _behaviour_stills(capture: dict, behaviours: dict) -> dict:
-    """The inspect still each behaviour names: its identifier (`0137/likened` is `likened`),
-    by inspect moment. Behaviours that selected one percept share its still, in name order."""
-    named = {}
+    """Group by key: each inspect screen that shows any behaviour, by inspect moment, with
+    its behaviours' names in name order. The key is the screen the checks evaluated on, not
+    the percept's subject (the owner, on #324)."""
+    grouped = {}
     for name in sorted(behaviours):
         percept = behaviours[name].get("percept")
         if percept is not None and 0 <= percept < (capture.get("inspect_screens") or 0):
-            named.setdefault(f"inspect{percept:02d}", (name.partition("/")[2], name))
-    return named
+            grouped.setdefault(f"inspect{percept:02d}", []).append(name)
+    return grouped
+
+
+def _still_name(moment: str, names: list) -> str:
+    """The behaviour's identifier (`0137/likened` is `likened`) when the still shows one,
+    else `screenshot<NN>`, its inspect index."""
+    if len(names) == 1:
+        return names[0].partition("/")[2]
+    return "screenshot" + moment.removeprefix("inspect")
 
 
 def stills(capture: dict, behaviours=None) -> list:
     """Each still's capture moment and the screen file it is cut from, in showing order. A
     clock still whose screen digest equals the one before it is left out (Decision 0275-2);
-    an inspect still a behaviour shows is named after it."""
+    an inspect still is named after its one behaviour, or `screenshot<NN>` for several."""
     moments = capture["moments"]
     digests = capture.get("screen_digests")
     clock, before = [], None
@@ -73,15 +82,19 @@ def stills(capture: dict, behaviours=None) -> list:
             clock.append((m, screen_file(moments[m])))
         before = digest
     named = _behaviour_stills(capture, behaviours or {})
-    return clock + [(named[m][0] if m in named else m, f"{m}.ppm") for m in inspect_moments(capture)]
+    return clock + [(_still_name(m, named[m]) if m in named else m, f"{m}.ppm")
+                    for m in inspect_moments(capture)]
 
 
 def captions(capture: dict, behaviours=None) -> dict:
-    """Each named still's caption: its behaviour's `shows` sentence and result."""
-    named = _behaviour_stills(capture, behaviours or {})
+    """Each named still's caption, a list: every behaviour on its screen in name order, each
+    with its `shows` sentence and result."""
+    behaviours = behaviours or {}
     return {
-        moment: {"caption": behaviours[name].get("shows") or name, "status": behaviours[name]["status"]}
-        for moment, name in named.values()
+        _still_name(moment, names): [
+            {"caption": behaviours[n].get("shows") or n, "status": behaviours[n]["status"]}
+            for n in names]
+        for moment, names in sorted(_behaviour_stills(capture, behaviours).items())
     }
 
 
