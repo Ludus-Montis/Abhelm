@@ -287,3 +287,4 @@ Scenarios:
 Done when: `ci/release/test_tag.py` is green.
 
 ## Built
+- Step 2 (#377): `store.sh` cross-builds `x86_64-pc-windows-gnu` on Linux; `binary-store.yml` fills Linux and Windows keys.

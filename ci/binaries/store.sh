@@ -10,7 +10,8 @@
 # Downloads the key's zip and unzips it into <dir>. On a miss, builds it from <commit>'s
 # own tree (a worktree, so the working tree is never built) with the head's pinned
 # toolchain (the one the key names), puts it in <dir>, and uploads it when the run may
-# write. <profile> is `release`; <target> must be the host's triple.
+# write. <profile> is `release`; <target> is the host's triple or a known cross target
+# (`cross_targets`, built with `--target` and its linker; spec 0344 step 2).
 #
 # May write: a push to main, a same-repository PR, a release, workflow_dispatch; never a
 # fork's PR, and never outside GitHub Actions. An upload's label says where the key was
@@ -22,6 +23,8 @@ set -euo pipefail
 store=binary-store
 binaries=(abhelm-headless abhelm-glyph)
 truth=abhelm-truth
+# Cross targets a Linux host builds, each with its linker (spec 0344 step 2, Decision 0344-1).
+cross_targets=(x86_64-pc-windows-gnu)
 
 usage() {
 	echo "usage: store.sh fetch <commit> <profile> <target> <dir>" >&2
@@ -122,9 +125,14 @@ if command -v rustup > /dev/null 2>&1; then
 	rustup toolchain install "$toolchain" --profile minimal > /dev/null 2>&1 || true
 fi
 host="$(RUSTUP_TOOLCHAIN="$toolchain" rustc -vV | sed -n 's/^host: //p')"
+cross=
 if [ "$host" != "$target" ]; then
-	echo "store.sh: $target isn't this host's target ($host); a key is built on its own OS" >&2
-	exit 1
+	for known in "${cross_targets[@]}"; do [ "$known" = "$target" ] && cross=1; done
+	if [ -z "$cross" ] || [ "$host" != x86_64-unknown-linux-gnu ]; then
+		echo "store.sh: $target is not buildable here; accepted: $host (this host), ${cross_targets[*]} (cross, from x86_64-unknown-linux-gnu)" >&2
+		exit 1
+	fi
+	export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc
 fi
 
 tree="$work/tree"
@@ -135,12 +143,18 @@ exe=
 case "$target" in *windows*) exe=.exe ;; esac
 packages=()
 for bin in "${binaries[@]}"; do packages+=(-p "$bin"); done
+flags=(--release --locked)
+built=target/release
+if [ -n "$cross" ]; then
+	flags+=(--target "$target")
+	built="target/$target/release"
+fi
 export RUSTUP_TOOLCHAIN="$toolchain"
-(cd "$tree" && cargo build --release --locked "${packages[@]}" \
-	&& cargo build --release --locked -p abhelm-scenario --features showcase-truth --bin "$truth") \
+(cd "$tree" && cargo build "${flags[@]}" "${packages[@]}" \
+	&& cargo build "${flags[@]}" -p abhelm-scenario --features showcase-truth --bin "$truth") \
 	> "$work/build.log" 2>&1 || { tail -n 30 "$work/build.log" >&2; exit 1; }
 for bin in "${binaries[@]}" "$truth"; do
-	cp "$tree/target/release/$bin$exe" "$staged/"
+	cp "$tree/$built/$bin$exe" "$staged/"
 done
 zip_dir "$staged" "$work/$zip_name"
 unzip_into "$work/$zip_name" "$dir"

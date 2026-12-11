@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 WORKFLOW = REPO_ROOT / ".github/workflows/binary-store.yml"
 TARGET = "x86_64-unknown-linux-gnu"
+WINDOWS = "x86_64-pc-windows-gnu"
 REPO = "Ludus-Montis/abhelm"
 BINARIES = ["abhelm-glyph", "abhelm-headless", "abhelm-truth"]
 
@@ -57,11 +58,13 @@ esac
 # main.rs, so a test can tell which tree it was built from.
 FAKE_CARGO = """#!/usr/bin/env bash
 echo "cargo $* $RUSTUP_TOOLCHAIN" >> "$FAKE_LOG"
-mkdir -p target/release
+out=target/release exe=
+case "$*" in *"--target x86_64-pc-windows-gnu"*) out=target/x86_64-pc-windows-gnu/release exe=.exe ;; esac
+mkdir -p "$out"
 for bin in abhelm-headless abhelm-glyph; do
-	cat "frontends/$bin/src/main.rs" > "target/release/$bin"
+	cat "frontends/$bin/src/main.rs" > "$out/$bin$exe"
 done
-case "$*" in *abhelm-truth*) echo truth > target/release/abhelm-truth ;; esac
+case "$*" in *abhelm-truth*) echo truth > "$out/abhelm-truth$exe" ;; esac
 """
 
 FAKE_RUSTC = f"""#!/usr/bin/env bash
@@ -126,9 +129,9 @@ class StoreTest(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
 
-    def key(self):
+    def key(self, target=TARGET):
         return subprocess.run(
-            ["bash", "ci/binaries/store_key.sh", self.commit, "release", TARGET],
+            ["bash", "ci/binaries/store_key.sh", self.commit, "release", target],
             check=True,
             capture_output=True,
             text=True,
@@ -246,10 +249,28 @@ class StoreTest(unittest.TestCase):
         self.assertTrue(self.stored().exists())
         self.assertEqual(self.label(), f"main {self.commit}")
 
-    def test_a_target_other_than_the_host_is_refused(self):
+    # Scenario 1 (spec 0344 step 2): the Windows target is cross-built on the Linux host.
+    def test_the_windows_target_is_cross_built_and_stored_as_exe_files(self):
+        self.on_push_to_main()
+        result = self.fetch(target=WINDOWS)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.calls("cargo"),
+            [f"cargo build --release --locked --target {WINDOWS} -p abhelm-headless -p abhelm-glyph 1.97.0",
+             f"cargo build --release --locked --target {WINDOWS} -p abhelm-scenario "
+             "--features showcase-truth --bin abhelm-truth 1.97.0"],
+        )
+        stored = self.store / "binary-store" / f"{self.key(WINDOWS)}.zip"
+        with zipfile.ZipFile(stored) as archive:
+            self.assertEqual(sorted(archive.namelist()), [f"{b}.exe" for b in BINARIES])
+        self.assertTrue((self.out / "abhelm-headless.exe").exists())
+
+    # Scenario 2: a target that is neither the host's nor a known cross target is refused.
+    def test_a_target_that_is_neither_host_nor_cross_is_refused_naming_the_accepted(self):
         result = self.fetch(target="x86_64-pc-windows-msvc")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("host", result.stderr)
+        self.assertIn(TARGET, result.stderr)
+        self.assertIn(WINDOWS, result.stderr)
         self.assertEqual(self.calls("cargo"), [])
 
     def test_an_unknown_profile_is_refused(self):
@@ -278,6 +299,17 @@ class BinaryStoreWorkflowTest(unittest.TestCase):
         paths = self.push_paths()
         missing = [i for i in inputs if i not in paths and f"{i}/**" not in paths]
         self.assertEqual(missing, [], "build inputs that don't trigger binary-store.yml")
+
+    # Scenario 3: a push to main fills the key for the Linux and the Windows target.
+    def test_it_fills_both_the_linux_and_the_windows_target(self):
+        self.assertRegex(self.text, r"x86_64-unknown-linux-gnu")
+        self.assertRegex(self.text, r"x86_64-pc-windows-gnu")
+        self.assertIn("mingw-w64", self.text)
+
+    # Scenario 4: the pinned toolchain installs the Windows target.
+    def test_the_toolchain_lists_the_windows_target(self):
+        text = (REPO_ROOT / "rust-toolchain.toml").read_text(encoding="utf-8")
+        self.assertRegex(text, r'targets\s*=\s*\[[^\]]*"x86_64-pc-windows-gnu"')
 
     def test_it_fills_with_store_sh_for_the_head_commit(self):
         self.assertIn("bash ci/binaries/store.sh fetch", self.text)
