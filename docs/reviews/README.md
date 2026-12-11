@@ -9,3 +9,4 @@ became; those issues are triaged in the same session.
 |---|---|---|
 | [0137](0137-know-your-enemy-seen.md) | Know your enemy, seen | 2026-12-10 |
 | [0297](0297-held-mark-and-description.md) | A fact keeps how it is held; a percept carries its description | 2026-12-11 |
+| [0275](0275-showcase-behaviours-seen.md) | Showcase behaviours, seen | 2026-12-11 |
