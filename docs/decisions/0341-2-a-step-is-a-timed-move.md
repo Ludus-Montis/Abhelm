@@ -19,6 +19,9 @@
    spent and the clock moves on.
 4. Ground kinds don't block movement yet.
 5. Travelling to a chosen tile (pathing) is a later design (#352).
+6. `Direction` is a step on the tile grid, as `TilePosition` is a place on it: both are
+   the grid's types, not a new assumption that space is 2D (Decision 0342-1). When the
+   sim's space gains height (#213), `Direction` gains vertical steps with `TilePosition`.
 
 ## Rationale
 One rule over every step: the diagonal costs more by the same length-over-pace rule, not a

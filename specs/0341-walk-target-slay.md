@@ -230,7 +230,10 @@ Done when: `crates/abhelm-perception/tests/self_percept.rs` is green; goldens up
 **Touches:** `content/grounds/`, `content/traits/`, `crates/abhelm-content/src/grounds.rs`, `schema/`, `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/src/present/`, `crates/abhelm-perception/tests/ground.rs`, `crates/abhelm-scenario/src/knowledge.rs`, `crates/abhelm-scenario/tests/snapshots/`, `scenarios/know-your-enemy-seen.json`, `frontends/abhelm-glyph/src/map.rs`, `frontends/abhelm-glyph/tests/`, `docs/reference/glossary.md`
 **Pattern:** *Reuse of the recognition rule* (Decisions 0341-4, 0137-2, 0297-2): grounds
 list traits; a tile in sight carries a `PerceivedGround` whose description lists the
-visible traits and is identified by best overlap against held ground subjects. The glyph
+visible traits and is identified by best overlap against held ground subjects. Recognition
+runs once per distinct ground per view (*memoised per view*), not once per tile. This is
+the one ground step for H1: spec 0342's ground step was merged into it, so spec 0342
+builds on this one. The glyph
 map draws a held ground by its identification and an unheld one with the seen-not-known
 mark (Decision 0275-5). Alternatives: show the ground's name (a special case of
 knowledge); a feature list apart from traits (a second recognition path).
@@ -244,6 +247,10 @@ Scenarios:
 - Given brush the character doesn't hold, then its ground has no identification and its
   descriptors are what is seen (`foliage_covered`, `low`, `dense`, `green`).
 - Given any tile in sight, then the view holds no `GroundId`.
+- Given a `camp` tile the character holds nothing about, then `camp` appears nowhere in
+  the view: not as an identification, a key or a description word.
+- Given a view with many tiles of two ground kinds, then recognition runs twice, not once
+  per tile (counted by a test probe).
 - Given the map built in the opposite order, then the views are equal.
 
 Done when: `crates/abhelm-perception/tests/ground.rs` is green; the `know-your-enemy-seen`
