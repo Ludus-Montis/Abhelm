@@ -22,7 +22,8 @@ pub use knowledge::{KnowledgeError, ScenarioAspect, ScenarioEvidence, ScenarioFa
 pub use map::{ScenarioMap, ScenarioPosition};
 pub use run_record::{RunRecord, build, run, start};
 pub use scenario::{
-    Scenario, ScenarioActor, ScenarioCharacter, ScenarioCommand, ScenarioError, ScriptEntry,
+    Scenario, ScenarioActor, ScenarioCharacter, ScenarioCommand, ScenarioDirection, ScenarioError,
+    ScriptEntry,
 };
 pub use spawning::load_content;
 #[cfg(feature = "showcase-truth")]

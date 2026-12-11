@@ -5,7 +5,7 @@ use std::path::Path;
 use abhelm_api::Port;
 use abhelm_content::CheckedContent;
 use abhelm_perception::sim_port::SimPort;
-use abhelm_quantities::Tick;
+use abhelm_quantities::{Speed, Tick};
 use abhelm_sim::event_log::WorldEvent;
 use abhelm_sim::sim::Sim;
 use abhelm_sim::snapshot::{Snapshot, digest};
@@ -104,6 +104,10 @@ pub fn build(scenario: &Scenario, content: &CheckedContent) -> Result<Sim, Scena
     let controlled = sim.controlled();
     sim.place(controlled, scenario.character.position.into())
         .map_err(ScenarioError::Place)?;
+    if let Some(pace) = scenario.character.walking_pace {
+        sim.give_walking_pace(controlled, Speed(pace))
+            .map_err(|_| ScenarioError::Place(PlaceError::NoSuchEntity(controlled)))?;
+    }
     sim.seed_knowledge(controlled, knowledge)
         .map_err(|_| ScenarioError::Knowledge(KnowledgeError::NoControlledCharacter))?;
     for actor in resolve_actors(&scenario.actors, content)? {

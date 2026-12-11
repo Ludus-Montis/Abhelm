@@ -5,7 +5,7 @@
 //! they become sim time, so changing [`TICK_LENGTH`] re-tunes nothing (Decision 0004-3).
 
 use std::fmt;
-use std::ops::{Add, Sub};
+use std::ops::{Add, Div, Sub};
 
 /// An instant of sim time: the number of ticks since the world began.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -22,6 +22,10 @@ pub struct Seconds(pub f64);
 /// A distance, in metres: a creature's size, a sight range, a tile's side.
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Default)]
 pub struct Length(pub f64);
+
+/// How fast something moves, in metres per second: a walking pace.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Default)]
+pub struct Speed(pub f64);
 
 /// The length of one tick: 1 ms (Decision 0004-3). The only place the tick length is set.
 pub const TICK_LENGTH: Seconds = Seconds(0.001);
@@ -133,5 +137,15 @@ impl Sub for Tick {
 
     fn sub(self, earlier: Tick) -> Ticks {
         Ticks(self.0 - earlier.0)
+    }
+}
+
+/// The time a length takes at a speed: `Seconds`, not yet whole ticks. Not finite for a
+/// zero speed; [`Ticks::try_from_seconds`] refuses that.
+impl Div<Speed> for Length {
+    type Output = Seconds;
+
+    fn div(self, pace: Speed) -> Seconds {
+        Seconds(self.0 / pace.0)
     }
 }

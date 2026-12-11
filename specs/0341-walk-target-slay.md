@@ -356,3 +356,4 @@ are green; the showcase scenario is captured.
 
 ## Built
 <!-- step, PR, date -->
+- Step 1: a step is a timed move (#360); `Action::Step`, `WalkingPace`, snapshot `save_version` 6 (2026-12-11).
