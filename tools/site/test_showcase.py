@@ -37,10 +37,12 @@ def with_behaviours(made, display="shown"):
     base = "https://example.test/pr-know"
     scenario = dict(made["scenarios"][0], stills={
         "first": f"{base}-first.webp", "recognised": f"{base}-recognised.webp",
-        "inspect02": f"{base}-inspect02.webp"},
+        "screenshot02": f"{base}-screenshot02.webp"},
         captions={
-            "recognised": {"caption": "A wolf is recognised", "status": "shown"},
-            "inspect02": {"caption": "The pup is likened to a wolf", "status": "not_shown"}},
+            "recognised": [{"caption": "A wolf is recognised", "status": "shown"}],
+            "screenshot02": [
+                {"caption": "The pup is likened to a wolf", "status": "not_shown"},
+                {"caption": "It is categorised as a canid", "status": "shown"}]},
         behaviours={
             "0137/recognised": {"shows": "A wolf is recognised", "status": "shown", "percept": 0},
             "0137/likened": {"shows": "The pup is likened to a wolf", "status": "not_shown", "percept": 2},
@@ -153,11 +155,11 @@ class NamedStills(unittest.TestCase):
             self.assertIn(text, page)
         self.assertIn("not shown", page)
 
-    def test_a_still_shared_by_behaviours_shows_every_caption(self):
+    def test_a_still_showing_several_behaviours_lists_each_with_its_mark(self):
         self.assertIn("It is categorised as a canid", self.page(with_behaviours(capture(7))))
 
     def test_inspect_stills_appear_on_the_tab(self):
-        self.assertIn("pr-know-inspect02.webp", self.page(with_behaviours(capture(7))))
+        self.assertIn("pr-know-screenshot02.webp", self.page(with_behaviours(capture(7))))
 
     def test_folded_capture_is_inside_details_and_shown_one_is_not(self):
         shown = with_behaviours(capture(7, date="2026-12-09T10:00:00Z"))

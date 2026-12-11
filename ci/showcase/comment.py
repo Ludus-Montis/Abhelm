@@ -22,9 +22,14 @@ MARKS = {"shown": "✅", "not_shown": "❌"}
 
 
 def _captions(made: dict) -> list:
-    """A line per captioned still: its name, a shown or not-shown mark, its sentence."""
-    return [f"- `{moment}`: {MARKS.get(c['status'], '❔')} {c['caption']}"
-            for moment, c in made.get("captions", {}).items()]
+    """For each captioned still, its name, then a line per behaviour on it: a shown or
+    not-shown mark and its sentence (an older entry's single caption is one line)."""
+    lines = []
+    for moment, listed in made.get("captions", {}).items():
+        lines.append(f"- `{moment}`")
+        lines += [f"  - {MARKS.get(c['status'], '❔')} {c['caption']}"
+                  for c in (listed if isinstance(listed, list) else [listed])]
+    return lines
 
 
 def _row(made: dict) -> str:

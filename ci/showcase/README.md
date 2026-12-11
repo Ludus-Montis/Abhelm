@@ -31,7 +31,7 @@ Decision 0275-2; scenarios named on the command line, the playtest's, are captur
   entry's `captions` with its `shows` sentence and result.
   `<sha7>` is the PR's head commit.
 
-A behaviour's percept index is its place in the `last` moment's percepts, which is also its `inspect<NN>` number (one inspect screen per percept, in list order); behaviours that select one percept share its still, named after the first in name order.
+A behaviour's percept index is its place in the `last` moment's percepts, which is also its `inspect<NN>` number (one inspect screen per percept, in list order); behaviours are grouped by that screen, and each screen that shows any is one still. The still is named after its one behaviour (`likened`), or `screenshot<NN>` (its inspect index) when it shows several; its caption is a list, every behaviour on the screen in name order with its `shows` sentence and result. A malformed `json behaviours` block, a duplicate id or a capture with no `views.json` gives `unknown` with a reason, and the capture carries on.
 
 `views.json` (spec 0275 step 1) holds the perceived view at each moment (`first`, `key`, `midpoint`, `last`; `key` is `null` without commands): per percept `at`, `tier`, `subject`, `likeness`, `description` (`identified_as`, then `descriptors`) and `facts` (`trait:<key>` / `part:<kind>` to a mark), in snake case. Only keys the character holds appear; the same scenario gives the same bytes.
 
@@ -92,7 +92,7 @@ deleted from their release.
 ## The PR comment
 
 One comment, marked `<!-- showcase-capture -->` and edited in place (`comment.py`,
-`post_comment.sh`): a row per scenario with its stills and, below, each named still's caption marked ✅ shown or ❌ not shown, the clip's link, its last tick and
+`post_comment.sh`): a row per scenario with its stills and, below, each named still with a line per behaviour it shows, marked ✅ shown or ❌ not shown, the clip's link, its last tick and
 screen count, then the run and a link to the Showcase tab (`tools/site/`, step 8). Once a
 capture is published, or a captured PR closes, the workflow dispatches `site-pages.yml` to
 rebuild the site.

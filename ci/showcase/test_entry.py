@@ -86,6 +86,28 @@ def results(**by_name):
     return {n: {"status": s, "shows": f"{n} shown", "percept": i} for n, (s, i) in by_name.items()}
 
 
+KNOWN = {"0137/recognised": ("shown", 0), "0137/likened": ("shown", 1),
+         "0275/seen-not-known": ("shown", 1), "0137/categorised": ("shown", 2),
+         "0275/category-evidence": ("not_shown", 2)}
+
+
+class KnowYourEnemy(unittest.TestCase):
+    def test_the_rats_and_snakes_stills_list_every_behaviour_they_show(self):
+        from behaviours import check_scenario, load_specs
+        root = os.path.join(HERE, "..", "..")
+        with open(os.path.join(root, "scenarios", "know-your-enemy-seen.json"), encoding="utf-8") as f:
+            shows = json.load(f)["shows"]
+        with open(os.path.join(HERE, "fixtures", "views-know-your-enemy-seen.json"), encoding="utf-8") as f:
+            views = json.load(f)
+        found = check_scenario(shows, views, load_specs(os.path.join(root, "specs")))
+        made = capture(inspect_screens=3, screen_digests=["a"] * 11)
+        listed = scenario_entry(made, BASE, "p", found)["captions"]
+        self.assertEqual(list(listed), ["recognised", "screenshot01", "screenshot02"])
+        self.assertEqual(sum(len(c) for c in listed.values()), len(shows))
+        self.assertTrue(all(c["status"] == "shown" for lines in listed.values() for c in lines))
+        self.assertEqual(len(listed["recognised"]), 1)
+
+
 class Named(unittest.TestCase):
     def test_a_clock_still_equal_to_the_one_before_it_is_left_out(self):
         made = capture(screen_digests=DIGESTS)
@@ -102,12 +124,44 @@ class Named(unittest.TestCase):
         self.assertEqual(found, [("first", screen(0)), ("inspect00", "inspect00.ppm"),
                                  ("likened", "inspect01.ppm"), ("inspect02", "inspect02.ppm")])
 
-    def test_the_three_behaviours_of_spec_0137_name_its_stills_after_the_first(self):
+    def test_a_still_showing_one_behaviour_is_named_after_it(self):
         made = capture(inspect_screens=3, screen_digests=["a"] * 11)
         found = results(**{"0137/recognised": ("shown", 0), "0137/likened": ("shown", 1),
                            "0137/categorised": ("shown", 2)})
         self.assertEqual([m for m, _ in stills(made, found)],
                          ["first", "recognised", "likened", "categorised"])
+
+    def test_a_still_showing_several_behaviours_is_named_screenshot_and_its_inspect_index(self):
+        made = capture(inspect_screens=3, screen_digests=["a"] * 11)
+        found = results(**KNOWN)
+        self.assertEqual([m for m, _ in stills(made, found)],
+                         ["first", "recognised", "screenshot01", "screenshot02"])
+        self.assertEqual([f for _, f in stills(made, found)][1:],
+                         ["inspect00.ppm", "inspect01.ppm", "inspect02.ppm"])
+
+    def test_a_several_behaviour_still_lists_every_behaviour_in_name_order(self):
+        made = capture(inspect_screens=3, screen_digests=["a"] * 11)
+        found = scenario_entry(made, BASE, "p", results(**KNOWN))
+        self.assertEqual(found["captions"]["screenshot01"], [
+            {"caption": "0137/likened shown", "status": "shown"},
+            {"caption": "0275/seen-not-known shown", "status": "shown"}])
+        self.assertEqual([c["caption"] for c in found["captions"]["screenshot02"]],
+                         ["0137/categorised shown", "0275/category-evidence shown"])
+        self.assertEqual(len(found["captions"]["recognised"]), 1)
+        self.assertIn("screenshot01", found["stills"])
+
+    def test_reversed_behaviours_give_the_same_stills_names_and_captions(self):
+        made = capture(inspect_screens=3, screen_digests=["a"] * 11)
+        forward = results(**KNOWN)
+        backward = dict(reversed(list(forward.items())))
+        self.assertEqual(stills(made, forward), stills(made, backward))
+        self.assertEqual(scenario_entry(made, BASE, "p", forward)["captions"],
+                         scenario_entry(made, BASE, "p", backward)["captions"])
+
+    def test_an_unknown_behaviour_is_not_a_still_and_the_entry_still_builds(self):
+        found = scenario_entry(capture(), BASE, "p", {"0001/x": {"status": "unknown", "reason": "r"}})
+        self.assertEqual(found["captions"], {})
+        self.assertEqual(found["behaviours"]["0001/x"]["status"], "unknown")
 
     def test_the_clip_still_holds_each_inspect_screen_by_its_file(self):
         held = frames(capture(inspect_screens=2))[11:]
@@ -117,7 +171,7 @@ class Named(unittest.TestCase):
     def test_a_named_still_is_captioned_with_its_sentence_and_result(self):
         made = capture(inspect_screens=2, screen_digests=["a"] * 11)
         found = scenario_entry(made, BASE, "p", results(**{"0137/likened": ("shown", 0)}))
-        self.assertEqual(found["captions"], {"likened": {"caption": "0137/likened shown", "status": "shown"}})
+        self.assertEqual(found["captions"], {"likened": [{"caption": "0137/likened shown", "status": "shown"}]})
         self.assertIn("likened", found["stills"])
         self.assertEqual(assets(found)[-1], "p-inspect01.webp")
 
