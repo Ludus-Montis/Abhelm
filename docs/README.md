@@ -7,9 +7,9 @@ short record in [`decisions/`](decisions/INDEX.md). The whole documentation inde
 
 | # | Topic | Status | The key call |
 |---|---|---|---|
-| [01](design/01-perception-and-presentation.md) | Perception & presentation | Leaning (journal map decided; first-slice recognition, percepts, tile grid and sight range: Decisions 0137-2 to 0137-4; marks shown by colour and style: Decision 0275-5; a fact keeps how it is held and a percept's description is data: Decisions 0297-1, 0297-2) | The renderer shows beliefs, never truth. 2D tiles + text log; glyph mode free. Low-fidelity art is on-theme. Map notes only where the character is or still remembers. |
+| [01](design/01-perception-and-presentation.md) | Perception & presentation | Leaning (journal map decided; first-slice recognition, percepts, tile grid and sight range: Decisions 0137-2 to 0137-4; marks shown by colour and style: Decision 0275-5; a fact keeps how it is held and a percept's description is data: Decisions 0297-1, 0297-2; everything perceived on a tile is a target, grounds perceived by their visible traits: Decisions 0341-3, 0341-4) | The renderer shows beliefs, never truth. 2D tiles + text log; glyph mode free. Low-fidelity art is on-theme. Map notes only where the character is or still remembers. |
 | [02](design/02-knowledge-and-learning.md) | Knowledge & learning | Mostly decided (numbers to tune in prototype; seeded knowledge and trust marks for the first slice: Decision 0137-5; the visible mark and `?` narrowed: Decision 0275-5) | Subject/aspect/depth facts with continuous clarity, evidence and trust. You learn what you perceive. Rolling mental fatigue. Memories are retained, distorted or forgotten. Stats grow through use. |
-| [03](design/03-time-and-turns.md) | Time & turns | Leaning (tick decided: 1 ms, Decision 0004-3) | Timed actions (wind-up → resolve → recovery) on one clock. No fixed rounds; an action timeline gated by knowledge. Predictions are telegraphs gated by knowledge; foresight is a rare power. |
+| [03](design/03-time-and-turns.md) | Time & turns | Leaning (tick decided: 1 ms, Decision 0004-3; the step driver, a timed step and a slay stub for the first playable loop: Decisions 0341-1, 0341-2, 0341-5) | Timed actions (wind-up → resolve → recovery) on one clock. No fixed rounds; an action timeline gated by knowledge. Predictions are telegraphs gated by knowledge; foresight is a rare power. |
 | [04](design/04-crafting-quality-and-minigames.md) | Crafting, quality & minigames | Principle decided | Prerequisites feed concrete properties; descriptors are derived. The character bounds the minigame, the player plays within it; auto-resolve is always available. |
 | [05](design/05-anatomy-and-physical-model.md) | Anatomy & physical model | Leaning (body plans as copied starting graphs and derived forms: Decision 0078-3; open in #81) | Body-plan graphs, tissue layers, life as function thresholds. SI units. "Weapon" is a use, not a type. |
 | [06](design/06-world-quests-and-persistence.md) | World, quests & persistence | Principles decided | Hybrid overworld plus detail maps; sim LOD. Quests as world-state goals; critical knowledge has two or more carriers. |
@@ -38,4 +38,6 @@ the character knows. Next, each in its own round: forgetting (#139), learning th
 combat (#140), senses and line of sight (#79), knowledge packs as backgrounds (#142). Its first slice review is
 [`docs/reviews/0137-know-your-enemy-seen.md`](reviews/0137-know-your-enemy-seen.md); spec
 [0275](../specs/0275-showcase-behaviours.md) follows from it (named, checked showcase
-behaviours, truth beside belief, and what the character sees but doesn't know).
+behaviours, truth beside belief, and what the character sees but doesn't know). The first
+playable loop is [spec 0341](../specs/0341-walk-target-slay.md): walk, target anything,
+slay.
