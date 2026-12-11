@@ -40,6 +40,8 @@ pub fn draw(canvas: &mut Frame, area: Rect, view: &PerceivedView, selected: Opti
     let lines: Vec<Line> = view
         .percepts
         .iter()
+        // The character knows themself; the list is what they see around them.
+        .filter(|percept| !percept.is_self)
         .flat_map(|percept| entry(percept, selected == Some(percept.id), width))
         .collect();
     canvas.render_widget(Paragraph::new(lines).block(block), area);

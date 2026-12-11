@@ -19,6 +19,7 @@ pub(crate) struct Believed {
     pub(crate) likeness: Option<Likeness>,
     pub(crate) size_comparison: Option<SizeComparison>,
     pub(crate) facts: BTreeMap<Aspect, TrustMark>,
+    pub(crate) is_self: bool,
 }
 
 /// The percept ids of the last view, by what each named. A percept keeps its id while it is
@@ -76,6 +77,7 @@ fn percept(id: PerceptId, believed: Believed) -> Percept {
         likeness: believed.likeness,
         description,
         facts: believed.facts,
+        is_self: believed.is_self,
     }
 }
 
@@ -105,6 +107,7 @@ mod tests {
             likeness: None,
             size_comparison: None,
             facts: BTreeMap::new(),
+            is_self: false,
         }
     }
 

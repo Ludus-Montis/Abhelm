@@ -56,6 +56,9 @@ pub struct Percept {
     pub description: Description,
     /// Each trait and part of the matched subject, with how the character holds it.
     pub facts: BTreeMap<Aspect, TrustMark>,
+    /// Whether this is the controlled character themself (Decision 0341-3); exactly one
+    /// percept of a view is, when the character is on a tile.
+    pub is_self: bool,
 }
 
 /// What a percept is taken to be, then what is perceived about it, as data a frontend

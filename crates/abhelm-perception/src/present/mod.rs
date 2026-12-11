@@ -14,14 +14,14 @@ use ids::Believed;
 pub use ids::PerceptIds;
 
 /// The view from `character_at` of `tiles` on `map` and of each thing recognised on its
-/// tile, its percepts named by `ids`; beside it, each percept's id with the tag its thing
+/// tile (flagged when it is the character themself), its percepts named by `ids`; beside it, each percept's id with the tag its thing
 /// came with (the sim port's is its entity, read only by the truth sidecar, Decision
 /// 0275-3). Bounded by the tiles in sight plus the perceived things.
 pub fn view<T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,
     tiles: &[TilePosition],
-    recognised: impl IntoIterator<Item = (TilePosition, Recognised, T)>,
+    recognised: impl IntoIterator<Item = (TilePosition, Recognised, bool, T)>,
     ids: &mut PerceptIds,
 ) -> (port::PerceivedView, Vec<(port::PerceptId, T)>) {
     let tiles = tiles
@@ -36,7 +36,7 @@ pub fn view<T>(
         .collect();
     let believed = recognised
         .into_iter()
-        .map(|(at, recognised, tag)| (believed(at, recognised), tag))
+        .map(|(at, recognised, is_self, tag)| (believed(at, recognised, is_self), tag))
         .collect();
     let (percepts, tags) = ids
         .name_tagged(believed)
@@ -54,7 +54,7 @@ pub fn view<T>(
     (view, tags)
 }
 
-fn believed(at: TilePosition, recognised: Recognised) -> Believed {
+fn believed(at: TilePosition, recognised: Recognised, is_self: bool) -> Believed {
     Believed {
         at: position(at),
         subject: recognised.subject.map(subject),
@@ -72,6 +72,7 @@ fn believed(at: TilePosition, recognised: Recognised) -> Believed {
             .into_iter()
             .filter_map(|(aspect, mark)| Some((fact_aspect(aspect)?, trust(mark))))
             .collect(),
+        is_self,
     }
 }
 

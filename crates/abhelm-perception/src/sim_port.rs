@@ -91,9 +91,18 @@ impl SimPort {
             .sim
             .knowledge(self.sim.controlled())
             .unwrap_or_default();
-        let recognised = sensed.things.iter().zip(entities).map(|(thing, entity)| {
+        let own = sensed
+            .own
+            .iter()
+            .map(|thing| (thing, true, self.sim.controlled()));
+        let others = sensed
+            .things
+            .iter()
+            .zip(entities)
+            .map(|(thing, entity)| (thing, false, entity));
+        let recognised = own.chain(others).map(|(thing, is_self, entity)| {
             let recognised = recognise::recognise(thing, &knowledge, subjects, registry);
-            (thing.at, recognised, entity)
+            (thing.at, recognised, is_self, entity)
         });
         let (view, perceived_entities) = present::view(
             self.sim.detail_map(),

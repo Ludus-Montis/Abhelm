@@ -23,6 +23,8 @@ pub struct Sensed {
     pub from: Option<TilePosition>,
     /// The tiles in sight range, row-major.
     pub tiles: Vec<TilePosition>,
+    /// The character itself, sensed on its own tile as any body is (Decision 0341-3).
+    pub own: Option<SensedThing>,
     /// Each entity on those tiles but the character itself, ordered by what is sensed of
     /// it (tile, then traits, parts and size), never by id or spawn order.
     pub things: Vec<SensedThing>,
@@ -75,9 +77,16 @@ pub(crate) fn by_sight_with_entities(
         .collect();
     things.sort_by(|(left, _), (right, _)| by_content(left, right));
     let (things, entities) = things.into_iter().unzip();
+    let own = Some(sensed_thing(
+        from,
+        sim.body(character),
+        sim.traits(character),
+        registry,
+    ));
     let sensed = Sensed {
         from: Some(from),
         tiles,
+        own,
         things,
     };
     (sensed, entities)

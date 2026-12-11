@@ -41,18 +41,22 @@ pub fn draw(
     }
     // In reverse, so on a shared tile the first percept in the view's order shows.
     for percept in view.percepts.iter().rev() {
-        let mut style = Style::new()
-            .add_modifier(Modifier::BOLD)
-            .fg(CREATURE_COLOUR);
+        let colour = if percept.is_self {
+            Color::Yellow
+        } else {
+            CREATURE_COLOUR
+        };
+        let mut style = Style::new().add_modifier(Modifier::BOLD).fg(colour);
         if selected == Some(percept.id) {
             style = style.add_modifier(Modifier::REVERSED);
         }
         let at = Cell::new(inner, origin, scale, percept.at);
-        at.put(buffer, glyph(percept.subject.as_ref()), style);
-    }
-    if let Some(here) = view.character_at {
-        let style = Style::new().add_modifier(Modifier::BOLD).fg(Color::Yellow);
-        Cell::new(inner, origin, scale, here).put(buffer, '@', style);
+        let shown = if percept.is_self {
+            '@'
+        } else {
+            glyph(percept.subject.as_ref())
+        };
+        at.put(buffer, shown, style);
     }
 }
 
