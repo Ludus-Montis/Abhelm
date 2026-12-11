@@ -47,8 +47,8 @@ run the task and copy the index it prints.
 | [0071-1](0071-1-pr-filing.md) | Every PR is filed: labels and a milestone, inherited from its issues | accepted |
 | [0075-1](0075-1-binary-store.md) | Built binaries are reused from a release store, keyed by every build input | accepted |
 | [0075-2](0075-2-showcase-by-spec-milestone.md) | Showcases are grouped by spec milestone and filtered by area and type | accepted |
-| [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | accepted |
-| [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | accepted |
+| [0076-1](0076-1-spec-milestones-close-and-open-a-playtest.md) | A spec's milestone closes with its last issue and opens its playtest | superseded |
+| [0076-2](0076-2-releases-apart-from-spec-milestones.md) | Releases are cut by version, never by a spec's milestone | superseded |
 | [0078-1](0078-1-content-composes-by-reference.md) | Content composes by reference, with no template inheritance | accepted |
 | [0078-2](0078-2-traits-on-any-holder.md) | Traits are listed on any holder, expanded at spawn, and queried both ways | accepted |
 | [0078-3](0078-3-body-plans-copied-forms-derived.md) | A body plan is a starting graph; forms are derived, not stored | accepted |
@@ -93,3 +93,7 @@ run the task and copy the index it prints.
 | [0342-2](0342-2-a-view-draws-only-belief.md) | A view draws only what the perceived view carries | accepted |
 | [0342-3](0342-3-tier-as-form-distinctness-as-clarity.md) | Tier shows as form, distinctness as clarity; a percept carries a spread | accepted |
 | [0342-4](0342-4-frontend-look-as-data.md) | A frontend's look is data: a theme | accepted |
+| [0344-1](0344-1-playable-package.md) | A playable package is built from the binary store for Windows and Linux | accepted |
+| [0344-2](0344-2-where-playable-builds-are-published.md) | PR builds go beside the showcase; each slice gets a lasting build | accepted |
+| [0344-3](0344-3-sim-runs-in-the-client.md) | The sim runs in the player's client, never on a game server | accepted |
+| [0344-4](0344-4-semantic-versions.md) | Builds carry a semantic version; a release tags it and carries its builds | accepted |

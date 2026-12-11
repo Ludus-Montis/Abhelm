@@ -92,8 +92,11 @@ then merges. **The merge is Gate 2.**
   `docs/reviews/NNNN-slug.md`, captures each finding the owner keeps, and triages those
   issues in the same session. It comes before the next design round, which reads it.
 - **End of each slice:** when its last step issue closes, its milestone closes and a
-  `playtest` issue opens with the showcase scenario, the run command and prompts (Decision
-  0076-1). The owner's notes go to `docs/playtests/` and feed the next round.
+  `playtest` issue opens with the showcase scenario, a link to its slice build (a playable
+  package for Windows and Linux), the run lines and prompts (Decisions 0076-1, 0344-2).
+  Every PR that changes the game also links its own playable packages in its showcase
+  comment (Decision 0344-1). The owner's notes name the package and scenario played, go
+  to `docs/playtests/` and feed the next round.
 - **Agent playtester** (once H1 has a loop): plays the slice's scenarios headless through
   the command/perception API. Its runs appear as replay videos on the site's Playtests
   tab, with a report of what it learned and where it got stuck.
