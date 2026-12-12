@@ -277,6 +277,10 @@ Scenarios:
 - Given the targeted percept is no longer perceived after an advance, then the target
   falls back to the cursor tile's first stack entry.
 
+Note (step 4 review): the self percept is a target like any other, so a command on it
+(Slay on yourself) must be handled on purpose. The truth sidecar maps its id to the
+controlled entity.
+
 Done when: `crates/abhelm-play/tests/target.rs` is green.
 
 ### Step 7: Look and inspect in the glyph frontend

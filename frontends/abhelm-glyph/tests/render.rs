@@ -4,7 +4,7 @@
 
 mod slice_fixtures;
 
-use slice_fixtures::{RAT, SIZE, SNAKE, WOLF, rendered, row_after, tile, wolf};
+use slice_fixtures::{RAT, SIZE, SNAKE, WOLF, character, rendered, row_after, tile, wolf};
 
 use abhelm_api::{
     Advance, GroundId, PerceivedView, Percept, StopReason, SubjectId, Tick, TileInSight,
@@ -126,7 +126,7 @@ fn a_view_wider_than_the_map_is_cropped_around_the_character() {
         perceived: PerceivedView {
             character_at: Some(tile(30, 0)),
             tiles,
-            percepts: vec![far_wolf],
+            percepts: vec![far_wolf, character(tile(30, 0))],
         },
     };
     let screen = text(&render_at(SIZE, "wide", &advance, None).expect("renders"));

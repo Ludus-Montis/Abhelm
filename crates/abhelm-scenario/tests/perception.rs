@@ -50,8 +50,9 @@ fn view(character: &str) -> PerceivedView {
 fn a_started_scenario_perceives_the_actors_in_sight_through_content() {
     let view = view(r#"{ "position": { "x": 0, "y": 0 }, "sight_range": 2.0 }"#);
 
-    let [wolf] = view.percepts.as_slice() else {
-        panic!("one percept, not {:?}", view.percepts);
+    let others: Vec<_> = view.percepts.iter().filter(|p| !p.is_self).collect();
+    let [wolf] = others.as_slice() else {
+        panic!("one other percept, not {:?}", view.percepts);
     };
     assert_eq!(wolf.tier, IdentificationTier::Kind);
     assert_eq!(wolf.subject, Some(SubjectId::from("grey_wolf")));
@@ -62,6 +63,6 @@ fn a_started_scenario_perceives_the_actors_in_sight_through_content() {
 fn a_character_without_a_sight_range_sees_only_its_own_tile() {
     let view = view(r#"{ "position": { "x": 0, "y": 0 } }"#);
 
-    assert!(view.percepts.is_empty());
+    assert!(view.percepts.iter().all(|percept| percept.is_self));
     assert_eq!(view.tiles.len(), 1);
 }

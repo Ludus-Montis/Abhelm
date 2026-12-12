@@ -262,6 +262,7 @@ mod tests {
     fn unknown_at(id: u64, x: u32) -> Percept {
         Percept {
             id: PerceptId(id),
+            is_self: false,
             at: TilePosition { x, y: 0 },
             tier: IdentificationTier::Unknown,
             subject: None,
