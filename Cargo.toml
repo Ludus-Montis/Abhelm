@@ -13,6 +13,7 @@ publish = false
 abhelm-api = { path = "crates/abhelm-api" }
 abhelm-content = { path = "crates/abhelm-content" }
 abhelm-perception = { path = "crates/abhelm-perception" }
+abhelm-play = { path = "crates/abhelm-play" }
 abhelm-quantities = { path = "crates/abhelm-quantities" }
 abhelm-scenario = { path = "crates/abhelm-scenario" }
 abhelm-sim = { path = "crates/abhelm-sim" }

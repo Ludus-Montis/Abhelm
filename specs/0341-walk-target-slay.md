@@ -361,3 +361,6 @@ are green; the showcase scenario is captured.
   `Sim::spawn_walker` and `SpawnError::CannotWalk` serve the shared-tile scenario. A step
   checks only its destination tile (corner-cutting is allowed); "holding a body" means any
   placed entity until bodies and items differ.
+- Step 2: the play session (this PR); `abhelm-play` with `PlaySession` and `Intent`
+  (`Step`, `Wait(Ticks)`, `Quit`); `arch-check` learns belief-side crates. `Wait` carries its
+  span because `Command::Wait` needs one. `intend` returns whether the session has ended.

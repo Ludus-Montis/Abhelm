@@ -229,3 +229,28 @@ fn the_launcher_depending_on_a_frontend_fails() {
         "{output:?}"
     );
 }
+
+const PLAY: (&str, &[&str]) = ("crates/abhelm-play", &["abhelm-api"]);
+
+#[test]
+fn a_frontend_depending_on_a_belief_side_crate_passes() {
+    let glyph = ("frontends/abhelm-glyph", &["abhelm-api", "abhelm-play"][..]);
+    let root = workspace("frontend_to_play", &[SIM, PERCEPTION, API, PLAY, glyph]);
+    let output = xtask("arch-check", &root);
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn a_belief_side_crate_depending_on_perception_fails_and_names_the_edge() {
+    let play = (
+        "crates/abhelm-play",
+        &["abhelm-api", "abhelm-perception"][..],
+    );
+    let root = workspace("play_to_perception", &[SIM, PERCEPTION, API, play]);
+    let output = xtask("arch-check", &root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        report(&output).contains("abhelm-play -> abhelm-perception"),
+        "{output:?}"
+    );
+}
