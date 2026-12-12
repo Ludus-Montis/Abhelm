@@ -11,6 +11,7 @@ mod decisions;
 mod docs_check;
 mod glossary;
 mod metrics;
+mod mock_stills;
 mod pr_lint;
 mod schema;
 mod size_check;
@@ -33,6 +34,8 @@ Tasks:
                        Gate 1: compare a run with the main baseline (Decision 0002-9)
   metrics-comment <comments.json>
                        print the id of the PR's Gate 1 comment, if there is one
+  mock-stills [fixture] [out]
+                       draw a perceived-view fixture as SVG stills, one per candidate look
   pr-lint <event.json> fail on a PR title, branch or body that breaks the PR rules
   schema [--check] [root]
                        write schema/ from the content types; --check fails if stale or extra
@@ -57,6 +60,7 @@ fn main() -> ExitCode {
         Some("glossary") => glossary::run(&root),
         Some("metrics") => metrics::run(rest),
         Some("metrics-comment") => metrics::sticky(rest),
+        Some("mock-stills") => mock_stills::run(rest, &default_root()),
         Some("pr-lint") => pr_lint::run(&root),
         Some("schema") => schema::run(rest, default_root()),
         Some("size-check") => run_size_check(&root),
