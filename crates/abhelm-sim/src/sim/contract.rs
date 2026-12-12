@@ -7,7 +7,7 @@ use std::fmt;
 
 use abhelm_quantities::{Tick, Ticks};
 
-use crate::action::Action;
+use crate::action::{Action, CannotWalk};
 use crate::event_log::TickBeforeLast;
 use crate::scheduler::TickOverflow;
 
@@ -57,10 +57,18 @@ pub enum AdvanceError {
     /// An `Act` came while the controlled character was busy, or two came at once. Nothing
     /// changed.
     NotAwaitingDecision,
+    /// A `Step` for a character with no walking pace. Nothing changed.
+    CannotWalk,
     /// A tick limit or an action's end would pass the last tick (Decision 0106-1).
     TickOverflow(TickOverflow),
     /// The event log refused an entry: a batch ran at a tick before the last logged one.
     TickBeforeLast(TickBeforeLast),
+}
+
+impl From<CannotWalk> for AdvanceError {
+    fn from(_: CannotWalk) -> Self {
+        AdvanceError::CannotWalk
+    }
 }
 
 impl From<TickOverflow> for AdvanceError {
@@ -84,6 +92,7 @@ impl fmt::Display for AdvanceError {
                     "the controlled character is not awaiting a decision"
                 )
             }
+            AdvanceError::CannotWalk => write!(formatter, "the character has no walking pace"),
             AdvanceError::TickOverflow(overflow) => overflow.fmt(formatter),
             AdvanceError::TickBeforeLast(refused) => write!(
                 formatter,

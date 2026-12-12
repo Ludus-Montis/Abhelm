@@ -91,8 +91,10 @@ run the task and copy the index it prints.
 | [0341-5](0341-5-slay-stub-and-death.md) | A slay stub kills what is in reach; death is a state, seen as lying still | accepted |
 | [0342-1](0342-1-space-3d-view-2d.md) | The sim's space is headed for 3D; the view is a 2D projection of belief | accepted |
 | [0342-2](0342-2-a-view-draws-only-belief.md) | A view draws only what the perceived view carries | accepted |
-| [0342-3](0342-3-tier-as-form-distinctness-as-clarity.md) | Tier shows as form, distinctness as clarity; a percept carries a spread | accepted |
+| [0342-3](0342-3-tier-as-form-distinctness-as-clarity.md) | Tier shows as form, distinctness as clarity; a percept carries a spread | superseded |
 | [0342-4](0342-4-frontend-look-as-data.md) | A frontend's look is data: a theme | accepted |
+| [0342-5](0342-5-the-h1-look.md) | The H1 look: soft tiles, figures as glyphs, nothing faded | accepted |
+| [0342-6](0342-6-distance-limits-detail.md) | Distinctness limits what is made out, not how clearly it is drawn | accepted |
 | [0344-1](0344-1-playable-package.md) | A playable package is built from the binary store for Windows and Linux | accepted |
 | [0344-2](0344-2-where-playable-builds-are-published.md) | PR builds go beside the showcase; each slice gets a lasting build | accepted |
 | [0344-3](0344-3-sim-runs-in-the-client.md) | The sim runs in the player's client, never on a game server | accepted |

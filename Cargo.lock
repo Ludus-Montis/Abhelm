@@ -51,6 +51,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "abhelm-play"
+version = "0.1.0"
+dependencies = [
+ "abhelm-api",
+]
+
+[[package]]
 name = "abhelm-quantities"
 version = "0.1.0"
 dependencies = [
