@@ -5,7 +5,7 @@
 //! `character.position` (spec 0137 step 6a).
 
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use abhelm_api::{AdvanceError, Command, CommandScript, Direction};
 use abhelm_content::{ContentErrors, CreatureId, GroundId};
@@ -185,6 +185,13 @@ pub(crate) fn ticks(seconds: f64) -> Result<Ticks, ScenarioError> {
 pub enum ScenarioError {
     /// The file can't be read or the record can't be written.
     Io(std::io::Error),
+    /// Neither the executable's folder nor the working directory holds a `content/`.
+    NoContent {
+        /// The folder beside the executable.
+        exe_dir: PathBuf,
+        /// The working directory.
+        working_dir: PathBuf,
+    },
     /// The JSON isn't a scenario.
     Json(serde_json::Error),
     /// A duration that can't become ticks.
@@ -226,6 +233,10 @@ impl fmt::Display for ScenarioError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ScenarioError::Io(error) => error.fmt(formatter),
+            ScenarioError::NoContent {
+                exe_dir,
+                working_dir,
+            } => no_content(formatter, exe_dir, working_dir),
             ScenarioError::Json(error) => write!(formatter, "not a scenario: {error}"),
             ScenarioError::Duration(error) => write!(formatter, "a duration: {error}"),
             ScenarioError::Content(errors) => write!(formatter, "the content: {errors}"),
@@ -260,6 +271,20 @@ impl fmt::Display for ScenarioError {
             ScenarioError::Snapshot(error) => write!(formatter, "the end snapshot: {error}"),
         }
     }
+}
+
+/// The message for a missing `content/`, naming both folders looked in.
+fn no_content(
+    formatter: &mut fmt::Formatter<'_>,
+    exe_dir: &Path,
+    working_dir: &Path,
+) -> fmt::Result {
+    write!(
+        formatter,
+        "no content/ beside the executable ({}) or in the working directory ({})",
+        exe_dir.display(),
+        working_dir.display()
+    )
 }
 
 impl std::error::Error for ScenarioError {}

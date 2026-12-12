@@ -152,6 +152,10 @@ Scenarios:
   `actions/attest-build-provenance` (pinned by SHA), and uploads them with `SHA256SUMS`
   to a pre-release `build-dispatch-<short-sha>`.
 
+Note (step 4): `running_content_root` uses the executable's path as given, not canonicalised,
+so a symlinked executable looks beside the link, then in the working directory. The package
+README states this; canonicalise later if it matters.
+
 Done when: `ci/builds/test_package.py` is green, and the owner has dispatched a build,
 run a scenario from the Windows package (from the unzipped folder), and said so on the
 PR. That is the pre-mortem's cheapest test. If it fails, steps 5 to 8 wait for the fix.
@@ -287,3 +291,4 @@ Scenarios:
 Done when: `ci/release/test_tag.py` is green.
 
 ## Built
+- Step 4: `content_root` and `running_content_root` in `abhelm-scenario`; both frontends find `content/` beside the executable, else in the working directory (#379).
