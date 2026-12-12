@@ -50,8 +50,9 @@ Qud does.
 ## Techniques
 
 ### 1. Identification tiers with a sprite fallback chain
-> Every frontend draws tier as form, and how distinctly a thing is sensed as how clearly it
-> is drawn (Decision 0342-3). Ground is recognised like creatures (Decision 0341-4), and a
+> Every frontend draws a thing's form chain: the most specific form its made-out elements
+> and held knowledge support. Distance limits what is made out, never how clearly it is
+> drawn (Decisions 0342-6 to 0342-8; 0342-3 is superseded). Ground is recognised like creatures (Decision 0341-4), and a
 > view draws only what the perceived view carries (Decision 0342-2). A frontend's look is a theme keyed by
 > belief (Decision 0342-4).
 > The first slice sets the tier by recognition over held subjects, not by distance
@@ -152,9 +153,9 @@ powerful but adds scope, so plan for it in the data model and build it later.
 - Grid tiles or freeform positions? **Tiles for now**, behind a space module that can
   change (Decision 0137-4). The space is headed for 3D, shown as a 2D projection
   (Decision 0342-1; #213).
-- Which look for H1: judged from spec 0342 step 1's mock stills, then the engine spike (#5).
+- Which look for H1: **soft tiles, bare glyph figures, nothing faded** (Decision 0342-5); the engine spike (#5) follows it.
 - How is travel played at world scale, and how does a character get lost and un-lost? (#350)
-- How does Memory decay show visually? Leaning: the same channel as distinctness, fading (Decision 0342-3; #139).
+- How does Memory decay show visually? Not by fading (Decision 0342-5); open in #139.
 - What is the memory threshold for placing a note, and how does positional error
   scale with cartography skill?
 - How much flavour in the text voice? Could vocabulary vary with intelligence or

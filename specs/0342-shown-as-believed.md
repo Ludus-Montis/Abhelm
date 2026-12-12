@@ -8,8 +8,8 @@ status: draft
 
 The map stops handing the player detail the character doesn't know. Everything drawn has a
 belief source in the perceived view: ground is recognised like creatures, a thing's form gets
-more specific as the character identifies it, and how distinctly it is sensed shows as how
-clearly it is drawn. The look is judged from mock stills before an engine is picked, and the
+more specific as the character identifies it, and how distinctly it is sensed limits how much
+of it is made out, never how clearly it is drawn. The look is judged from mock stills before an engine is picked, and the
 glyph frontend's look becomes a theme. Raised by #342; takes in #279 and the look half of #5.
 
 ## Pre-mortem
@@ -27,14 +27,33 @@ glyph frontend's look becomes a theme. Raised by #342; takes in #279 and the loo
   with tier, distinctness and spread, in two or three candidate looks, for the owner to judge
   before any engine work.
 
+### Pre-mortem, second round (distance limits detail, 2026-12-12)
+Decisions 0342-5 and 0342-6 replaced "distinctness as clarity" after the owner judged the
+mock stills. This round settled the detail rule, rewrote steps 5 and 6, and added steps 7
+and 8.
+- **Regret in a month:** the mocks' placeholder bands built as the rule; `creature` made an
+  authored identity or a code case; the map and Inspect disagreeing on what is made out.
+  Answered by Decision 0342-7 (a rule from scale, not bands), 0342-8 (`creature` is a
+  classification with a positive cue, held as common knowledge), and one made-out set read
+  by both (step 7).
+- **Riskiest assumption:** that one scale per element (a power-of-2 class) is enough to say
+  how far each is made out.
+- **Cheapest test:** step 7, a perception test before any frontend work. A grey wolf at 2,
+  8 and 14 m is recognised as its kind, a quadruped and unknown, and a snake held only as a
+  reptile stays a reptile up close. The owner: the details made out through the senses
+  drive what a thing is taken to be, and that one result feeds Inspect and the map, which
+  only points at the glyph, sprite or model it wants.
+
 ## Context
 **The player can now:** see on the map how well their character knows what is around
-them. Near things are drawn crisp and far ones faint. An unidentified creature is drawn as
-a silhouette, a categorised one in its category's form, and a known kind as itself. Ground
-the character doesn't recognise no longer reads as its true kind. A player can also swap
+them. Nothing is faded: a thing far off shows less of what it is. A wolf reads `?` at the
+edge of sight, `q` (something four-legged) nearer, and a wolf close by, and Inspect lists
+only what is made out at that range. A tile far off shows only its colour, and a near one
+its ground. Ground the character doesn't recognise no longer reads as its true kind. A player can also swap
 the whole look with a theme file.
 
-- Issue #342 and its triage note. Decisions 0342-1 to 0342-4. Builds on 0137-2
+- Issue #342 and its triage note. Decisions 0342-1, 0342-2 and 0342-4 to 0342-8 (0342-3
+  is superseded by 0342-6). Builds on 0137-2
   (recognition), 0137-3 (percepts; its ground clause superseded by 0342-2), 0341-4 (ground perceived, built by spec 0341 step 5), 0275-5 and
   0297-1 (trust marks), 0078-2 (traits on any holder), and design 01 (techniques 1 and 3).
 - The audit on #342: the view handed over every tile's true `GroundId`; positions are exact
@@ -48,21 +67,26 @@ the whole look with a theme file.
 
 ### Qualitative questions
 - **General rule:** distinctness is one rule over every percept and tile in sight
-  (1 − distance ÷ sight range). Ground is recognised by the same best-overlap rule as
-  creatures, not by a ground case. Tier as form and distinctness as clarity apply to
-  everything drawn. The no-leak check holds for every frontend.
-- **Order independence:** distinctness and spread depend only on the character and the
-  thing. Ground recognition depends only on the ground's traits and what the character
+  (1 − distance ÷ sight range). What is made out is one rule over every element of every
+  thing and tile: its scale class against the sense's resolution (Decision 0342-7).
+  Recognition runs on that set for creatures and grounds alike. The ladder comes from
+  classification requirements, not from a tree or a case (Decision 0342-8). The no-leak
+  check holds for every frontend.
+- **Order independence:** distinctness, spread and the made-out set depend only on the
+  character and the thing. The form chain is ordered by requirements, then key. Ground recognition depends only on the ground's traits and what the character
   holds. A theme is a lookup. Nothing depends on creation order.
 - **Bounded work:** distinctness is one division per percept and tile in sight, already
-  bounded by sight range. Ground recognition, once per distinct ground in sight per view, is
+  bounded by sight range. The made-out filter is one comparison per element of each thing in
+  sight. Ranking the form chain is over held classifications, sorted once per percept.
+  Ground recognition, once per distinct ground in sight per view, is
   spec 0341 step 5's.
 - **Truth/belief:** this slice exists to close the leaks. After spec 0341 step 5 no ground key
   passes through. Step 3's test proves two truths with one belief draw alike. The mock
   renderer reads only a perceived-view fixture.
 - **Pillars:** "Everything speaks through the character" now reaches the map, not only the
   Inspect panel. Pillar 1 (knowledge is earned) shows as forms that sharpen as the
-  character learns.
+  character learns and as things draw near. Misreading a far wolf as a rat is allowed:
+  belief can be wrong.
 
 ## Decisions
 - [0342-1](../docs/decisions/0342-1-space-3d-view-2d.md): the sim's space is headed for
@@ -71,43 +95,85 @@ the whole look with a theme file.
   the perceived view carries, ground included (ground is perceived by Decision 0341-4).
 - [0342-3](../docs/decisions/0342-3-tier-as-form-distinctness-as-clarity.md): tier as
   form, distinctness as clarity, a spread on each percept; the look is judged before an
-  engine.
+  engine. Superseded by 0342-6.
 - [0342-4](../docs/decisions/0342-4-frontend-look-as-data.md): a frontend's look is a
   theme.
+- [0342-5](../docs/decisions/0342-5-the-h1-look.md): the H1 look: soft tiles, figures as
+  bare glyphs, nothing faded, no captions on the map.
+- [0342-6](../docs/decisions/0342-6-distance-limits-detail.md): distinctness limits what
+  is made out, not how clearly it is drawn.
+- [0342-7](../docs/decisions/0342-7-made-out-by-scale.md): what is made out is set by
+  scale class against the sense's resolution; naming a kind needs a made-out trait.
+- [0342-8](../docs/decisions/0342-8-classification-ladder-and-form-chain.md):
+  classifications form a ladder by their requirements; common knowledge; a percept carries
+  a form chain.
 
 ## Behaviours
 
 The showcase scenario `shown-as-believed` puts the character at (4, 3) with a sight range
-of 15 m on 1 m tiles. A grey wolf stands at (7, 3), 3 m away, and a giant rat at (13, 3),
-9 m away. A camp tile the character holds nothing about lies at (5, 4).
+of 15 m on 1 m tiles. Three grey wolves stand at (6, 3), (12, 3) and (18, 3): 2 m, 8 m and
+14 m away. A giant snake lies at (4, 5), 2 m away. Grass covers the map except a camp tile
+at (5, 4). The character holds grass, grey wolf and reptile, plus common knowledge
+(Decision 0342-8). They hold nothing about camp ground or giant snakes.
+
+With sight's finest class −5 and span 6 (Decision 0342-7), the smallest class made out is
+−5 at 2 m, −2 at 8 m and 0 at 14 m. A grey wolf is class −1: its silhouette is at −1, and
+its fur and breathing at −3.
 
 ```json behaviours
 [
   {
-    "id": "near-distinct",
-    "shows": "A thing close by is sensed distinctly",
+    "id": "near-kind",
+    "shows": "A thing close by is made out as its kind",
     "check": {
       "moment": "last",
-      "select": { "in": "percepts", "where": { "at": { "x": 7, "y": 3 } } },
-      "expect": { "subject": "grey_wolf", "distinctness": 0.8, "spread": 0.0 }
+      "select": { "in": "percepts", "where": { "at": { "x": 6, "y": 3 } } },
+      "expect": { "forms": ["grey_wolf", "quadruped", "creature"], "spread": 0.0 }
     }
   },
   {
-    "id": "far-faint",
-    "shows": "A thing near the edge of sight is sensed faintly, by the same rule",
+    "id": "mid-body-form",
+    "shows": "The same kind further off is made out only by its silhouette",
     "check": {
       "moment": "last",
-      "select": { "in": "percepts", "where": { "at": { "x": 13, "y": 3 } } },
-      "expect": { "distinctness": 0.4 }
+      "select": { "in": "percepts", "where": { "at": { "x": 12, "y": 3 } } },
+      "expect": { "forms": ["quadruped"] }
     }
   },
   {
-    "id": "ground-recognised",
-    "shows": "A ground the character holds is recognised, not passed through",
+    "id": "far-unknown",
+    "shows": "Near the edge of sight, nothing is made out beyond size",
+    "check": {
+      "moment": "last",
+      "select": { "in": "percepts", "where": { "at": { "x": 18, "y": 3 } } },
+      "expect": { "forms": [], "scale_class": -1 }
+    }
+  },
+  {
+    "id": "known-as-category",
+    "shows": "Knowledge sets how a thing is relayed: a snake held only as a reptile is a reptile up close",
+    "check": {
+      "moment": "last",
+      "select": { "in": "percepts", "where": { "at": { "x": 4, "y": 5 } } },
+      "expect": { "forms": ["reptile", "creature"] }
+    }
+  },
+  {
+    "id": "ground-near-made-out",
+    "shows": "A near tile's ground is made out and recognised",
     "check": {
       "moment": "last",
       "select": { "in": "tiles", "where": { "at": { "x": 4, "y": 2 } } },
-      "expect": { "ground": { "description": { "identified_as": "grass" } } }
+      "expect": { "ground": { "forms": ["grass"] } }
+    }
+  },
+  {
+    "id": "ground-far-colour-only",
+    "shows": "A far tile shows only its colour",
+    "check": {
+      "moment": "last",
+      "select": { "in": "tiles", "where": { "at": { "x": 15, "y": 3 } } },
+      "expect": { "ground": { "forms": [], "description": { "descriptors": ["green"] } } }
     }
   },
   {
@@ -116,11 +182,15 @@ of 15 m on 1 m tiles. A grey wolf stands at (7, 3), 3 m away, and a giant rat at
     "check": {
       "moment": "last",
       "select": { "in": "tiles", "where": { "at": { "x": 5, "y": 4 } } },
-      "expect": { "ground": { "description": { "identified_as": null } } }
+      "expect": { "ground": { "forms": [], "description": { "identified_as": null } } }
     }
   }
 ]
 ```
+
+The descriptor and field names follow `abhelm-api` as built by step 2, step 8 and spec
+0341 step 5. Rename them in this block if those steps name them differently, and keep the
+values.
 
 ## Steps
 
@@ -217,52 +287,140 @@ Scenarios:
 
 Done when: `frontends/abhelm-glyph/tests/theme.rs` goes red to green. Closes #333.
 
-### Step 5: The glyph map draws tier as form and distinctness as clarity
-> **Redesign first:** Decision 0342-6 supersedes 0342-3's "distinctness as clarity" (distance limits what is made out; nothing is faded), and 0342-5 sets the look. This step needs a design round before it is built.
-
-**Needs:** step 2, step 4
-**Touches:** `frontends/abhelm-glyph/src/map.rs`, `frontends/abhelm-glyph/src/theme.rs`, `frontends/abhelm-glyph/themes/default.json`, `frontends/abhelm-glyph/tests/form_and_clarity.rs`, `frontends/abhelm-glyph/tests/golden/`
-**Pattern:** *Passive view* (spec 0137 step 9): the map maps tier to the theme's form and
-distinctness to the theme's band (bright, dim, faint), and draws nothing the view doesn't
-carry. Glyph-mode clarity is colour intensity, since a cell has no opacity. Step 1's chosen
-look may refine the bands. Alternatives: hide indistinct things (hides what the character
-does sense); blink or animate (doesn't show in stills).
+### Step 5: The glyph map draws the form chain, made out by distance
+**Needs:** step 4, step 8
+**Touches:** `frontends/abhelm-glyph/src/map.rs`, `frontends/abhelm-glyph/src/theme.rs`, `frontends/abhelm-glyph/src/inspect.rs`, `frontends/abhelm-glyph/themes/default.json`, `frontends/abhelm-glyph/tests/form_chain_drawn.rs`, `frontends/abhelm-glyph/tests/golden/`
+**Pattern:** *Passive view* (spec 0137 step 9) over a *fallback chain* (Decisions 0342-5,
+0342-8). The map draws each percept as the first key in its form chain that the theme has a
+glyph for, else the theme's unknown form for its scale class. It draws each tile in its
+colour descriptor's colour, with its ground's glyph only when the ground's form chain has
+one. Nothing is faded, and there are no captions or discs: figures are bare glyphs in the
+`@`'s style. Inspect lists the percept's description as given, which is already only what
+is made out. Alternatives: the frontend works out tiers from subject and tier (repeats
+recognition in every frontend); fade by distinctness (rejected in 0342-5 and 0342-6).
 **Priority:** P2
 **Commit type:** feat
 
 Scenarios:
-- Given an unknown percept, a category percept and a kind percept, When the map is drawn,
-  Then each uses its tier's form from the theme.
-- Given percepts at distinctness 0.8 and 0.4, Then they draw in the theme's bright and dim
-  bands, and tiles likewise.
+- Given the default theme (`creature` → `c`, `object` → `o`, `plant` → `p`,
+  `quadruped` → `q`, `reptile` → `r`, `grey_wolf` → `w`) and percepts whose forms are
+  `[grey_wolf, quadruped, creature]`, `[quadruped]`, `[]` and `[reptile, creature]`,
+  When the map is drawn, Then they draw `w`, `q`, `?` and `r`, each in the same style and
+  brightness as `@`.
+- Given a theme with no glyph for `grey_wolf`, Then the first percept draws `q`.
+- Given a tile whose ground forms are `[grass]` and one whose forms are `[]` with the
+  descriptor `green`, Then the first draws the grass glyph on green and the second only
+  green, at the same brightness.
 - Given a percept with a non-zero spread (a fixture), Then the tiles within the spread are
-  marked and the percept is not drawn on one exact tile.
+  marked as an area and the percept is not drawn on one exact tile.
+- Given any screen, Then no cell's style depends on distinctness.
 
-Done when: `frontends/abhelm-glyph/tests/form_and_clarity.rs` goes red to green.
+Done when: `frontends/abhelm-glyph/tests/form_chain_drawn.rs` goes red to green.
 
 ### Step 6: Showcase: the world shown as believed
-> **Redesign first:** Decision 0342-6 supersedes 0342-3's "distinctness as clarity" (distance limits what is made out; nothing is faded), and 0342-5 sets the look. This step needs a design round before it is built.
-
 **Needs:** step 5, spec 0341 step 5
 **Touches:** `scenarios/shown-as-believed.json`, `crates/abhelm-scenario/tests/shown_as_believed.rs`, `crates/abhelm-scenario/tests/snapshots/`, `ci/showcase/`
 **Pattern:** *Showcase scenario* (Decisions 0275-1, 0275-2): a seed and a command script
-whose capture checks this spec's declared behaviours. The scenario is static: nothing in it
-moves until #341 adds walking. Decision 0275-2's "changing over time" is met later by #351,
-a walk toward the far creature. Alternatives: extend `know-your-enemy-seen` (its creatures'
-distances give inexact distinctness values, and its stills are already busy).
+whose capture checks this spec's declared behaviours. The scenario is static until #341
+adds walking, so it shows the ladder in space: one kind at three distances in one still.
+Decision 0275-2's "changing over time" comes later with #351, a walk toward the far wolf
+as it reads `?`, `q`, then `w`. Alternatives: extend `know-your-enemy-seen` (its distances
+don't fall on clear classes, and its stills are already busy); wait for #341 (blocks the
+slice on another spec).
 **Priority:** P2
 **Commit type:** feat
 
 Scenarios:
-- Given `shown-as-believed` (character at (4, 3), sight 15 m; a grey wolf at (7, 3); a
-  giant rat at (13, 3); a camp tile at (5, 4); the character holds grass, grey wolf and
-  rat), When it is captured, Then `0342/near-distinct`, `0342/far-faint`,
-  `0342/ground-recognised` and `0342/ground-unknown` report `shown`.
-- Given the capture, Then the `last` still shows the wolf bright, the rat dim, and the camp
-  tile as an unknown ground.
+- Given `shown-as-believed` (see Behaviours: the character at (4, 3) with sight 15 m;
+  grey wolves at (6, 3), (12, 3) and (18, 3); a giant snake at (4, 5); grass with a camp
+  tile at (5, 4); the character holds grass, grey wolf and reptile plus common
+  knowledge), When it is captured, Then `0342/near-kind`, `0342/mid-body-form`,
+  `0342/far-unknown`, `0342/known-as-category`, `0342/ground-near-made-out`,
+  `0342/ground-far-colour-only` and `0342/ground-unknown` report `shown`.
+- Given the capture, Then the `last` still shows `w`, `q` and `?` along row 3, `r` below
+  the character, grass glyphs near the character and only green far off, and nothing
+  faded.
+- Given the inspect still for the wolf at (12, 3), Then it lists the silhouette's parts and
+  no fur.
 
 Done when: `crates/abhelm-scenario/tests/shown_as_believed.rs` goes red to green and the
-capture names the four behaviours.
+capture names the seven behaviours.
+
+### Step 7: What is made out, by scale class
+**Needs:** step 2
+**Touches:** `content/traits/`, `content/body_plans/`, `content/creatures/`, `content/grounds/`, `crates/abhelm-content/src/`, `crates/abhelm-perception/src/sense/`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/tests/made_out.rs`, `crates/abhelm-perception/tests/fixtures/`, `crates/abhelm-scenario/tests/snapshots/`, `docs/reference/glossary.md`
+**Pattern:** *Pipes and filters* (Decision 0342-7): a made-out stage between sensing and
+recognition keeps only the elements whose scale class the sense resolves at the thing's
+distinctness. Recognition and description run unchanged on what passes, so Inspect and the
+map can't disagree. `ScaleClass` is an `i8` newtype in `abhelm-traits`; a holder's class is
+derived from its `Length`; traits and body plans author a `scale` offset. Alternatives: cap
+the tier after recognising everything (the map and Inspect would need two rules, and
+nothing would be misread at range); filter in the frontend (leaks the unfiltered elements
+across the port).
+**Priority:** P1
+**Commit type:** feat
+**Model:** opus
+
+Scenarios:
+- Given sizes 1.1 m, 0.25 m, 0.7 m and 1.8 m, When their scale classes are derived, Then
+  they are −1, −3, −1 and 0.
+- Given sight (finest −5, span 6) and distinctness 0.867, 0.467 and 0.067 (2, 8 and 14 m of
+  15 m), Then the smallest class made out is −5, −2 and 0.
+- Given a grey wolf (class −1; silhouette offset 0; `furred` and `breathing` offset −2)
+  at 2, 8 and 14 m, and a character holding `grey_wolf`, When perceived, Then the made-out
+  elements are the silhouette, `furred` and `breathing`; then the silhouette only; then
+  nothing beyond size. Recognition gives `Kind` `grey_wolf` (exact), then no kind, then
+  `Unknown`.
+- Given the wolf at 8 m and a character holding `rat` (sharing the silhouette), Then no
+  kind is named: a silhouette alone names no kind.
+- Given a wolf whose only made-out trait is `furred` (a fixture with `breathing` at a
+  finer offset) and a character holding only `rat`, Then it is a likeness of `rat`
+  (a misreading at range).
+- Given a giant snake at 2 m and a character holding `reptile` only, Then `scaled` and
+  `breathing` are made out and recognition gives `Category` `reptile`.
+- Given a percept at 8 m, Then its description lists only made-out elements.
+- Given a grass tile 1 m away and one 11 m away, Then the near one's made-out traits
+  include `green` and its finer traits and it is recognised as `grass`. The far one's
+  made-out traits are `green` only (offset 0) and it is not recognised.
+
+Done when: `crates/abhelm-perception/tests/made_out.rs` goes red to green; snapshots that
+lose elements at range are updated.
+
+### Step 8: The classification ladder, common knowledge and the form chain
+**Needs:** step 7
+**Touches:** `content/classifications/forms.json`, `content/knowledge/common.json`, `content/traits/`, `crates/abhelm-content/src/`, `crates/abhelm-scenario/src/`, `crates/abhelm-perception/src/recognise/`, `crates/abhelm-perception/src/present/`, `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/tests/form_chain.rs`, `crates/abhelm-scenario/tests/snapshots/`, `frontends/abhelm-glyph/tests/golden/`, `docs/reference/glossary.md`
+**Pattern:** *Presentation model* with a *total order by specificity* (Decision 0342-8):
+presentation lists the identified kind and every held classification the made-out
+elements fit, ordered by requirement inclusion, then requirement count, then key, as
+`Percept::forms` (and the same on a perceived ground), with the percept's `ScaleClass`.
+Common knowledge is content loaded into every mind before a scenario's knowledge
+(*shared seed data*, not a code case). Alternatives: parent links on classifications (an
+authored taxonomy, against 0137-2); one form key (missing art draws `?`); a `creature`
+case in recognition (the owner's regret).
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
+- Given `creature` (requires `breathing`), `object` (requires `worked`), `plant`
+  (requires `leafed`), `quadruped` (requires head, torso, four legs, tail) and `reptile`
+  (requires `scaled`, `breathing`), When ranked, Then `reptile` is below `creature` (it
+  includes its requirements) and `quadruped` is below `creature` (four entries to one).
+- Given any character in any scenario, When spawned, Then they hold `creature`, `object`,
+  `plant` and `quadruped` from `content/knowledge/common.json`, and a scenario's own
+  knowledge adds to them.
+- Given step 7's grey wolf at 2, 8 and 14 m, Then its forms are
+  `[grey_wolf, quadruped, creature]`, `[quadruped]` and `[]`, and its scale class is −1.
+- Given the giant snake at 2 m held only as a reptile, Then its forms are
+  `[reptile, creature]`.
+- Given made-out elements `worked` and a quadruped silhouette (a statue fixture), Then the
+  forms are `[quadruped, object]`, and never `creature`.
+- Given a thing whose only made-out trait is `leafed`, Then its forms are `[plant]`.
+- Given a grass tile near and far (step 7), Then its ground forms are `[grass]` and `[]`.
+- Given two scenarios that differ only in the order classifications are listed in content,
+  Then the forms are equal.
+
+Done when: `crates/abhelm-perception/tests/form_chain.rs` goes red to green; snapshots and
+goldens that gain `forms` and `scale_class` are updated.
 
 ## Built
 <!-- step, PR, date -->
