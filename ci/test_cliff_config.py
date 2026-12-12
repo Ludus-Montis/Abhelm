@@ -45,6 +45,11 @@ class CliffConfigTests(unittest.TestCase):
         changelog = self.changelog_for("chore!: drop the old save format")
         self.assertIn("**Breaking:** Drop the old save format", changelog)
 
+    def test_bump_rules_keep_a_breaking_change_below_one_point_oh(self):
+        config = CLIFF_CONFIG.read_text()
+        self.assertIn("features_always_bump_minor = true", config)
+        self.assertIn("breaking_always_bump_major = false", config)
+
 
 if __name__ == "__main__":
     unittest.main()
