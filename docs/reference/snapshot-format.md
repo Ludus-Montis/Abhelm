@@ -33,13 +33,16 @@ A component is saved only if its kind is registered in the `ComponentRegistry`
 |---|---|---|
 | `knowledge` | `Knowledge` | a list of held facts, by subject then aspect: `{ "subject": "<key>", "aspect": "recognition" \| { "trait": "<id>" } \| { "part": "<kind>" }, "evidence": "heard" \| "seen" }` (Decision 0137-5). A mind holding no facts has no component |
 | `repeat_action` | `RepeatAction` | an action: `{ "wait": { "ticks": n } }` |
+| `underway` | `Underway` | an action, as `repeat_action`; a step is `{ "step": { "direction": "east" } }` (spec 0341 step 1) |
+| `walking_pace` | `WalkingPace` | metres per second, a number (spec 0341 step 1) |
 | `tile_position` | `TilePosition` | `{ "x", "y" }`: the tile the entity is on (Decision 0137-4) |
 | `traits` | `Traits` | `{ "listed": { "<trait id>": level }, "expanded": { … } }`: the traits the holder's entry lists, and their cached expansion (Decision 0044-1). Restored as saved, not re-expanded |
 
 A new component kind that must survive a save is registered there, and bumps `SAVE_VERSION`.
 Version 2 (spec 0004 step 11a) added `traits` and the traits on `spawned`. Version 3 (spec
 0137 step 4) added `detail_map` and `tile_position`. Version 4 (spec 0137 step 5) added
-`knowledge`.
+`knowledge`. Version 5 added `body`. Version 6 (spec 0341 step 1) added `underway`, `walking_pace`
+and the `step` action.
 
 ## Digest
 

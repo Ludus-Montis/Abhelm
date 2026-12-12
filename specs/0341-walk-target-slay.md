@@ -299,6 +299,7 @@ Scenarios:
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 
 ### Step 8: Slay, death as a state, and posture and motion seen
+**Ordering:** slay and death go through the same keyed apply order as steps (`Sim::apply_steps`, step 1).
 **Needs:** step 1
 **Touches:** `crates/abhelm-api/src/command.rs`, `crates/abhelm-api/src/advance.rs`, `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-sim/src/action/`, `crates/abhelm-sim/src/resolution/`, `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-sim/tests/slay.rs`, `crates/abhelm-perception/src/`, `crates/abhelm-perception/tests/posture.rs`, `crates/abhelm-scenario/tests/snapshots/`, `docs/reference/glossary.md`
 **Pattern:** *State kind as a component* (Decision 0341-5, design 09): `Action::Slay`
@@ -356,3 +357,7 @@ are green; the showcase scenario is captured.
 
 ## Built
 <!-- step, PR, date -->
+- Step 1: a step is a timed move (#360); `Action::Step`, `WalkingPace`, snapshot `save_version` 6 (2026-12-11).
+  `Sim::spawn_walker` and `SpawnError::CannotWalk` serve the shared-tile scenario. A step
+  checks only its destination tile (corner-cutting is allowed); "holding a body" means any
+  placed entity until bodies and items differ.

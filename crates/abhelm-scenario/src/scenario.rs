@@ -7,7 +7,7 @@
 use std::fmt;
 use std::path::Path;
 
-use abhelm_api::{AdvanceError, Command, CommandScript};
+use abhelm_api::{AdvanceError, Command, CommandScript, Direction};
 use abhelm_content::{ContentErrors, CreatureId, GroundId};
 use abhelm_quantities::{Seconds, Tick, TickConversionError, Ticks};
 use abhelm_sim::sim::SpawnError;
@@ -63,6 +63,9 @@ pub struct ScenarioCharacter {
     /// How far it sees, in metres (spec 0137 step 8); 0, its own tile only, if left out.
     #[serde(default)]
     pub sight_range: f64,
+    /// How fast it walks, in metres per second (spec 0341 step 1); without one it cannot step.
+    #[serde(default)]
+    pub walking_pace: Option<f64>,
 }
 
 /// One command of a scenario's script and the tick it is given at.
@@ -81,6 +84,45 @@ pub struct ScriptEntry {
 pub enum ScenarioCommand {
     /// Wait this many seconds.
     Wait(f64),
+    /// Step one tile in this direction.
+    Move(ScenarioDirection),
+}
+
+/// A direction a scenario's character steps, as the scenario writes it.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum ScenarioDirection {
+    /// Toward row 0.
+    North,
+    /// Up and to the right.
+    NorthEast,
+    /// To the right.
+    East,
+    /// Down and to the right.
+    SouthEast,
+    /// Down.
+    South,
+    /// Down and to the left.
+    SouthWest,
+    /// To the left.
+    West,
+    /// Up and to the left.
+    NorthWest,
+}
+
+impl From<ScenarioDirection> for Direction {
+    fn from(direction: ScenarioDirection) -> Self {
+        match direction {
+            ScenarioDirection::North => Direction::North,
+            ScenarioDirection::NorthEast => Direction::NorthEast,
+            ScenarioDirection::East => Direction::East,
+            ScenarioDirection::SouthEast => Direction::SouthEast,
+            ScenarioDirection::South => Direction::South,
+            ScenarioDirection::SouthWest => Direction::SouthWest,
+            ScenarioDirection::West => Direction::West,
+            ScenarioDirection::NorthWest => Direction::NorthWest,
+        }
+    }
 }
 
 impl Scenario {
@@ -124,6 +166,7 @@ impl Scenario {
             .map(|entry| {
                 let command = match entry.command {
                     ScenarioCommand::Wait(seconds) => Command::Wait(ticks(seconds)?),
+                    ScenarioCommand::Move(direction) => Command::Move(direction.into()),
                 };
                 Ok((Tick(entry.tick), command))
             })

@@ -93,3 +93,11 @@ fn every_port_error_says_what_went_wrong() {
     assert_ne!(messages[1], messages[2]);
     assert_ne!(messages[0], messages[2]);
 }
+
+#[test]
+fn a_step_without_a_walking_pace_says_so() {
+    let message = AdvanceError::CannotWalk.to_string();
+
+    assert!(!message.is_empty());
+    assert_ne!(message, AdvanceError::SimFault.to_string());
+}

@@ -7,6 +7,7 @@ use abhelm_api as port;
 use abhelm_quantities::Length;
 use abhelm_sim::action::Action;
 use abhelm_sim::sim::{self, Sim};
+use abhelm_sim::space::Direction;
 use abhelm_sim::traits::TraitRegistry;
 
 use crate::present::{self, PerceptIds};
@@ -135,6 +136,22 @@ impl port::Port for SimPort {
 fn to_sim_command(command: port::Command) -> sim::Command {
     match command {
         port::Command::Wait(span) => sim::Command::Act(Action::Wait(span)),
+        port::Command::Move(direction) => {
+            sim::Command::Act(Action::Step(to_sim_direction(direction)))
+        }
+    }
+}
+
+fn to_sim_direction(direction: port::Direction) -> Direction {
+    match direction {
+        port::Direction::North => Direction::North,
+        port::Direction::NorthEast => Direction::NorthEast,
+        port::Direction::East => Direction::East,
+        port::Direction::SouthEast => Direction::SouthEast,
+        port::Direction::South => Direction::South,
+        port::Direction::SouthWest => Direction::SouthWest,
+        port::Direction::West => Direction::West,
+        port::Direction::NorthWest => Direction::NorthWest,
     }
 }
 
@@ -158,6 +175,7 @@ fn to_port_stop_reason(reason: sim::StopReason) -> port::StopReason {
 fn to_port_error(error: sim::AdvanceError) -> port::AdvanceError {
     match error {
         sim::AdvanceError::NotAwaitingDecision => port::AdvanceError::NotAwaitingDecision,
+        sim::AdvanceError::CannotWalk => port::AdvanceError::CannotWalk,
         sim::AdvanceError::TickOverflow(_) => port::AdvanceError::PastLastTick,
         sim::AdvanceError::TickBeforeLast(_) => port::AdvanceError::SimFault,
     }
