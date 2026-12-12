@@ -295,7 +295,7 @@ fn draw_tile(tile: &Tile, look: Look) -> String {
         // A tile's glyph only where it is made out; colour alone beyond.
         Look::Detail if tile.distinctness >= KIND_MADE_OUT => format!(
             "{}<text x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" font-size=\"18\" \
-             fill=\"#e8e4d0\" fill-opacity=\"0.55\">{}</text>",
+             fill=\"#a8b898\">{}</text>",
             soft_tile(left, top, &tile.ground),
             cy + 6.0,
             escape(&ground_glyph(&tile.ground))
@@ -399,8 +399,8 @@ fn draw_percept(percept: &Percept, look: Look) -> String {
 }
 
 /// A percept in the detail look: one bare glyph in the character's style, at full
-/// strength, with nothing under it. `?` for something, `c` for a creature not made out further, a category's small initial, a
-/// kind's capital.
+/// strength, with nothing under it. `?` for something, `c` for a creature not made out
+/// further, a category's small initial, a kind's capital.
 fn draw_detail_percept(
     percept: &Percept,
     tier: Tier,

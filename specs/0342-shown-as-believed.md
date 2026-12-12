@@ -218,6 +218,8 @@ Scenarios:
 Done when: `frontends/abhelm-glyph/tests/theme.rs` goes red to green. Closes #333.
 
 ### Step 5: The glyph map draws tier as form and distinctness as clarity
+> **Redesign first:** Decision 0342-6 supersedes 0342-3's "distinctness as clarity" (distance limits what is made out; nothing is faded), and 0342-5 sets the look. This step needs a design round before it is built.
+
 **Needs:** step 2, step 4
 **Touches:** `frontends/abhelm-glyph/src/map.rs`, `frontends/abhelm-glyph/src/theme.rs`, `frontends/abhelm-glyph/themes/default.json`, `frontends/abhelm-glyph/tests/form_and_clarity.rs`, `frontends/abhelm-glyph/tests/golden/`
 **Pattern:** *Passive view* (spec 0137 step 9): the map maps tier to the theme's form and
@@ -239,6 +241,8 @@ Scenarios:
 Done when: `frontends/abhelm-glyph/tests/form_and_clarity.rs` goes red to green.
 
 ### Step 6: Showcase: the world shown as believed
+> **Redesign first:** Decision 0342-6 supersedes 0342-3's "distinctness as clarity" (distance limits what is made out; nothing is faded), and 0342-5 sets the look. This step needs a design round before it is built.
+
 **Needs:** step 5, spec 0341 step 5
 **Touches:** `scenarios/shown-as-believed.json`, `crates/abhelm-scenario/tests/shown_as_believed.rs`, `crates/abhelm-scenario/tests/snapshots/`, `ci/showcase/`
 **Pattern:** *Showcase scenario* (Decisions 0275-1, 0275-2): a seed and a command script
@@ -262,4 +266,4 @@ capture names the four behaviours.
 
 ## Built
 <!-- step, PR, date -->
-- Step 1: `cargo xtask mock-stills` draws a perceived-view fixture as glyph, flat and soft SVG stills (PR pending).
+- Step 1: `cargo xtask mock-stills` draws a perceived-view fixture as glyph, flat, soft and detail SVG stills; the owner picked `detail` (Decisions 0342-5, 0342-6) (PR #395, 2026-12-12).
