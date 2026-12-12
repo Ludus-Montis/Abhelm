@@ -203,12 +203,7 @@ fn draw(view: &View, look: Look) -> String {
     }
     if let Some((x, y)) = view.character_at {
         let (cx, cy) = centre(x, y);
-        let _ = writeln!(
-            svg,
-            "<text class=\"character\" x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" \
-             font-size=\"22\" fill=\"#ffffff\">@</text>",
-            cy + 8.0
-        );
+        let _ = writeln!(svg, "{}", figure(cx, cy, "@", " class=\"character\""));
     }
     for percept in &view.percepts {
         svg.push_str(&draw_percept(percept, look));
@@ -403,8 +398,8 @@ fn draw_percept(percept: &Percept, look: Look) -> String {
     )
 }
 
-/// A percept in the detail look: one bare glyph, like the character's `@`, at full strength. `?` for
-/// something, `c` for a creature not made out further, a category's small initial, a
+/// A percept in the detail look: one bare glyph in the character's style, at full
+/// strength, with nothing under it. `?` for something, `c` for a creature not made out further, a category's small initial, a
 /// kind's capital.
 fn draw_detail_percept(
     percept: &Percept,
@@ -414,41 +409,38 @@ fn draw_detail_percept(
     cy: f64,
 ) -> String {
     let size_class = percept.size_class.as_deref().unwrap_or_default();
-    let (form, attribute, glyph, label) = match (tier, subject) {
+    let (form, attribute, glyph) = match (tier, subject) {
         (Tier::Unknown, _) => (
             "silhouette",
             format!(" data-size-class=\"{size_class}\""),
             "?".to_owned(),
-            format!("≈{size_class}"),
         ),
         (Tier::Category | Tier::Kind, None) => (
             "generic",
             format!(" data-size-class=\"{size_class}\""),
             "c".to_owned(),
-            format!("≈{size_class}"),
         ),
         (Tier::Category, Some(key)) => (
             "generic",
             format!(" data-key=\"{key}\""),
             initial(key, false),
-            key.to_owned(),
         ),
-        (Tier::Kind, Some(key)) => (
-            "kind",
-            format!(" data-key=\"{key}\""),
-            initial(key, true),
-            key.to_owned(),
-        ),
+        (Tier::Kind, Some(key)) => ("kind", format!(" data-key=\"{key}\""), initial(key, true)),
     };
     format!(
-        "<g class=\"percept\" data-id=\"{}\" data-form=\"{form}\"{attribute}>\
-         <text x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"bold\" \
-         fill=\"#f0e0a0\" stroke=\"#15130f\" stroke-width=\"3\" paint-order=\"stroke\">{}</text>{}\
-         </g>\n",
+        "<g class=\"percept\" data-id=\"{}\" data-form=\"{form}\"{attribute}>{}</g>\n",
         percept.id,
-        cy + 9.0,
-        escape(&glyph),
-        caption(cx, cy, &label)
+        figure(cx, cy, &glyph, "")
+    )
+}
+
+/// A figure on the map, the character or a percept, as one glyph in one shared style.
+fn figure(cx: f64, cy: f64, glyph: &str, class: &str) -> String {
+    format!(
+        "<text{class} x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" font-size=\"22\" \
+         fill=\"#ffffff\">{}</text>",
+        cy + 8.0,
+        escape(glyph)
     )
 }
 

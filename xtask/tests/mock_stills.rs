@@ -209,6 +209,25 @@ fn tier_draws_as_form_distinctness_as_opacity_and_spread_as_an_area() {
     }
 }
 
+/// A glyph's style: every attribute of its `<text>` but where it is.
+fn glyph_style(line: &str) -> Vec<String> {
+    let text = line
+        .get(line.find("<text").expect("a glyph")..)
+        .unwrap_or_default();
+    let text = text
+        .get(..text.find('>').unwrap_or(text.len()))
+        .unwrap_or_default();
+    text.split_whitespace()
+        .skip(1)
+        .filter(|attribute| {
+            !attribute.starts_with("x=")
+                && !attribute.starts_with("y=")
+                && !attribute.starts_with("class=")
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
 /// The tier the `detail` look draws: the held tier, capped by how much distinctness lets the
 /// character make out (the mock's bands: 0.4 for a kind, 0.3 for a category).
 fn detail_tier(tier: &str, distinctness: f64) -> &str {
@@ -251,6 +270,10 @@ fn the_detail_look_draws_at_full_strength_and_distance_limits_the_form() {
         );
     }
 
+    let character = svg
+        .lines()
+        .find(|line| line.contains("class=\"character\""))
+        .expect("the character");
     let mut forms = Vec::new();
     for percept in view["percepts"].as_array().expect("percepts") {
         let id = percept["id"].as_u64().expect("an id");
@@ -258,6 +281,16 @@ fn the_detail_look_draws_at_full_strength_and_distance_limits_the_form() {
         assert!(
             !line.contains("<circle") && !line.contains("<ellipse"),
             "percept {id}: a bare glyph, like the character's @"
+        );
+        assert_eq!(
+            line.matches("<text").count(),
+            1,
+            "percept {id}: its glyph alone, no caption under it"
+        );
+        assert_eq!(
+            glyph_style(line),
+            glyph_style(character),
+            "percept {id}: drawn in the character's style"
         );
         let tier = detail_tier(
             percept["tier"].as_str().expect("a tier"),
