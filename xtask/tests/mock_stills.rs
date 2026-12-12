@@ -14,7 +14,10 @@ use std::process::Command;
 use serde_json::Value;
 use support::{fixture, repository};
 
-const LOOKS: [&str; 3] = ["glyph", "flat", "soft"];
+const LOOKS: [&str; 4] = ["glyph", "flat", "soft", "detail"];
+
+/// The looks that draw distinctness as clarity; `detail` draws it as how much is made out.
+const CLARITY_LOOKS: [&str; 3] = ["glyph", "flat", "soft"];
 
 fn view_fixture() -> PathBuf {
     repository().join("xtask/tests/fixtures/mock_stills/know-your-enemy-seen.json")
@@ -138,7 +141,10 @@ fn no_still_holds_a_key_absent_from_the_fixture() {
 #[test]
 fn tier_draws_as_form_distinctness_as_opacity_and_spread_as_an_area() {
     let view = view();
-    for (look, svg) in stills("mock_stills_tier_distinctness_spread") {
+    for (look, svg) in stills("mock_stills_tier_distinctness_spread")
+        .into_iter()
+        .filter(|(look, _)| CLARITY_LOOKS.contains(look))
+    {
         let tile_opacities: BTreeSet<(String, String)> = svg
             .lines()
             .filter(|line| line.contains("class=\"tile\""))
@@ -201,6 +207,73 @@ fn tier_draws_as_form_distinctness_as_opacity_and_spread_as_an_area() {
             );
         }
     }
+}
+
+/// The tier the `detail` look draws: the held tier, capped by how much distinctness lets the
+/// character make out (the mock's bands: 0.4 for a kind, 0.3 for a category).
+fn detail_tier(tier: &str, distinctness: f64) -> &str {
+    let cap = if distinctness >= 0.4 {
+        "kind"
+    } else if distinctness >= 0.3 {
+        "category"
+    } else {
+        "unknown"
+    };
+    let rank = |tier: &str| {
+        ["unknown", "category", "kind"]
+            .iter()
+            .position(|t| *t == tier)
+    };
+    if rank(tier) <= rank(cap) { tier } else { cap }
+}
+
+#[test]
+fn the_detail_look_draws_at_full_strength_and_distance_limits_the_form() {
+    let view = view();
+    let (_, svg) = stills("mock_stills_detail")
+        .into_iter()
+        .find(|(look, _)| *look == "detail")
+        .expect("a detail still");
+    assert!(!svg.contains(" opacity=\""), "nothing is faded:\n{svg}");
+    assert!(!svg.contains("feGaussianBlur"), "nothing is blurred");
+
+    let mut forms = Vec::new();
+    for percept in view["percepts"].as_array().expect("percepts") {
+        let id = percept["id"].as_u64().expect("an id");
+        let line = percept_line(&svg, id);
+        let tier = detail_tier(
+            percept["tier"].as_str().expect("a tier"),
+            percept["distinctness"].as_f64().expect("a distinctness"),
+        );
+        let expected_form = match tier {
+            "unknown" => "silhouette",
+            "category" => "generic",
+            _ => "kind",
+        };
+        assert_eq!(
+            attribute_value(line, "data-form").as_deref(),
+            Some(expected_form),
+            "percept {id}"
+        );
+        let held = percept["tier"].as_str() == Some(tier);
+        assert_eq!(
+            attribute_value(line, "data-key").as_deref(),
+            if held {
+                percept["subject"].as_str()
+            } else {
+                None
+            },
+            "percept {id}: a key only when it is made out as what is held"
+        );
+        forms.push(expected_form);
+    }
+    forms.sort_unstable();
+    forms.dedup();
+    assert_eq!(
+        forms,
+        ["generic", "kind", "silhouette"],
+        "the still shows every form"
+    );
 }
 
 #[test]

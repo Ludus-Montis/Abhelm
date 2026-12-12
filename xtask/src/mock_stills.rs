@@ -29,13 +29,23 @@ enum Look {
     Flat,
     /// The flat look with rounded tiles and blur growing as distinctness falls.
     Soft,
+    /// Soft's tiles with each ground's glyph on its colour, all at full strength: distance
+    /// limits how much is made out (the form), never how clearly it is drawn (owner's notes
+    /// on PR #395).
+    Detail,
 }
 
-const LOOKS: [(Look, &str); 3] = [
+const LOOKS: [(Look, &str); 4] = [
     (Look::Glyph, "glyph"),
     (Look::Flat, "flat"),
     (Look::Soft, "soft"),
+    (Look::Detail, "detail"),
 ];
+
+/// The least distinctness at which a kind, then a category, is made out in the detail
+/// look: the mock's hand-set bands, until a rule decides how distance limits detail.
+const KIND_MADE_OUT: f64 = 0.4;
+const CATEGORY_MADE_OUT: f64 = 0.3;
 
 /// A tile in sight, as the fixture holds it.
 struct Tile {
@@ -46,7 +56,7 @@ struct Tile {
 }
 
 /// How specifically a percept is identified.
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Tier {
     Unknown,
     Category,
@@ -170,7 +180,7 @@ fn draw(view: &View, look: Look) -> String {
     let (width, height) = (width - CELL / 2.0, height - CELL / 2.0);
     let background = match look {
         Look::Glyph => "#101014",
-        Look::Flat | Look::Soft => "#1c1f1a",
+        Look::Flat | Look::Soft | Look::Detail => "#1c1f1a",
     };
     let mut svg = String::new();
     let _ = writeln!(
@@ -189,7 +199,7 @@ fn draw(view: &View, look: Look) -> String {
         svg.push_str(&draw_tile(tile, look));
     }
     for percept in &view.percepts {
-        svg.push_str(&draw_spread(percept, view.tile_size));
+        svg.push_str(&draw_spread(percept, view.tile_size, look));
     }
     if let Some((x, y)) = view.character_at {
         let (cx, cy) = centre(x, y);
@@ -247,12 +257,34 @@ fn ground_glyph(ground: &str) -> String {
     }
 }
 
+/// Distinctness as an `opacity` attribute, in the looks that draw it as clarity.
+fn clarity(look: Look, distinctness: f64) -> String {
+    match look {
+        Look::Detail => String::new(),
+        Look::Glyph | Look::Flat | Look::Soft => format!(" opacity=\"{distinctness}\""),
+    }
+}
+
+fn soft_tile(left: f64, top: f64, ground: &str) -> String {
+    format!(
+        "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"8\" fill=\"{}\"/>",
+        left + 1.0,
+        top + 1.0,
+        CELL - 2.0,
+        CELL - 2.0,
+        ground_colour(ground)
+    )
+}
+
 fn draw_tile(tile: &Tile, look: Look) -> String {
     let (cx, cy) = centre(tile.x, tile.y);
     let (left, top) = (cx - CELL / 2.0, cy - CELL / 2.0);
     let open = format!(
-        "<g class=\"tile\" data-at=\"{},{}\" data-key=\"{}\" opacity=\"{}\">",
-        tile.x, tile.y, tile.ground, tile.distinctness
+        "<g class=\"tile\" data-at=\"{},{}\" data-key=\"{}\"{}>",
+        tile.x,
+        tile.y,
+        tile.ground,
+        clarity(look, tile.distinctness)
     );
     let body = match look {
         Look::Glyph => format!(
@@ -265,20 +297,20 @@ fn draw_tile(tile: &Tile, look: Look) -> String {
             "<rect x=\"{left}\" y=\"{top}\" width=\"{CELL}\" height=\"{CELL}\" fill=\"{}\"/>",
             ground_colour(&tile.ground)
         ),
-        Look::Soft => format!(
-            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"8\" fill=\"{}\"/>",
-            left + 1.0,
-            top + 1.0,
-            CELL - 2.0,
-            CELL - 2.0,
-            ground_colour(&tile.ground)
+        Look::Soft => soft_tile(left, top, &tile.ground),
+        Look::Detail => format!(
+            "{}<text x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" font-size=\"18\" \
+             fill=\"#e8e4d0\" fill-opacity=\"0.55\">{}</text>",
+            soft_tile(left, top, &tile.ground),
+            cy + 6.0,
+            escape(&ground_glyph(&tile.ground))
         ),
     };
     format!("{open}{body}</g>\n")
 }
 
 /// A non-zero spread as a dashed area around the believed tile; nothing for zero.
-fn draw_spread(percept: &Percept, tile_size: f64) -> String {
+fn draw_spread(percept: &Percept, tile_size: f64, look: Look) -> String {
     if percept.spread <= 0.0 {
         return String::new();
     }
@@ -286,15 +318,38 @@ fn draw_spread(percept: &Percept, tile_size: f64) -> String {
     let radius = (percept.spread / tile_size + 0.5) * CELL;
     format!(
         "<circle class=\"spread\" data-id=\"{}\" cx=\"{cx}\" cy=\"{cy}\" r=\"{radius}\" \
-         fill=\"#d8d0b0\" fill-opacity=\"0.18\" stroke=\"#d8d0b0\" stroke-dasharray=\"4 4\" \
-         opacity=\"{}\"/>\n",
-        percept.id, percept.distinctness
+         fill=\"#d8d0b0\" fill-opacity=\"0.18\" stroke=\"#d8d0b0\" stroke-dasharray=\"4 4\"{}/>\n",
+        percept.id,
+        clarity(look, percept.distinctness)
     )
+}
+
+/// The tier a percept is drawn at: in the detail look, the held tier capped by how much
+/// its distinctness lets the character make out; in the others, the held tier.
+fn shown_tier(percept: &Percept, look: Look) -> Tier {
+    let made_out = if percept.distinctness >= KIND_MADE_OUT {
+        Tier::Kind
+    } else if percept.distinctness >= CATEGORY_MADE_OUT {
+        Tier::Category
+    } else {
+        Tier::Unknown
+    };
+    match look {
+        Look::Detail => percept.tier.min(made_out),
+        Look::Glyph | Look::Flat | Look::Soft => percept.tier,
+    }
 }
 
 fn draw_percept(percept: &Percept, look: Look) -> String {
     let (cx, cy) = centre(percept.x, percept.y);
-    let (form, key_attribute) = match (&percept.tier, &percept.subject) {
+    let tier = shown_tier(percept, look);
+    // A key only when the percept is made out as what is held; a kind seen too far off for
+    // its kind fits no held category here, so it shows as a creature (`c`) with no key.
+    let subject = percept.subject.as_ref().filter(|_| tier == percept.tier);
+    if matches!(look, Look::Detail) {
+        return draw_detail_percept(percept, tier, subject.map(String::as_str), cx, cy);
+    }
+    let (form, key_attribute) = match (&tier, subject) {
         (Tier::Unknown, _) | (_, None) => (
             "silhouette",
             format!(
@@ -307,7 +362,7 @@ fn draw_percept(percept: &Percept, look: Look) -> String {
     };
     let filter = match look {
         Look::Soft => format!(" filter=\"url(#blur{})\"", percept.id),
-        Look::Glyph | Look::Flat => String::new(),
+        Look::Glyph | Look::Flat | Look::Detail => String::new(),
     };
     let label = percept.subject.as_deref().unwrap_or_default();
     let body = match (look, form) {
@@ -340,9 +395,57 @@ fn draw_percept(percept: &Percept, look: Look) -> String {
         ),
     };
     format!(
-        "<g class=\"percept\" data-id=\"{}\" data-form=\"{form}\"{key_attribute} \
-         opacity=\"{}\"{filter}>{body}</g>\n",
-        percept.id, percept.distinctness
+        "<g class=\"percept\" data-id=\"{}\" data-form=\"{form}\"{key_attribute}{}{filter}>\
+         {body}</g>\n",
+        percept.id,
+        clarity(look, percept.distinctness)
+    )
+}
+
+/// A percept in the detail look: one glyph on a dark disc, at full strength. `?` for
+/// something, `c` for a creature not made out further, a category's small initial, a
+/// kind's capital.
+fn draw_detail_percept(
+    percept: &Percept,
+    tier: Tier,
+    subject: Option<&str>,
+    cx: f64,
+    cy: f64,
+) -> String {
+    let size_class = percept.size_class.as_deref().unwrap_or_default();
+    let (form, attribute, glyph, label) = match (tier, subject) {
+        (Tier::Unknown, _) => (
+            "silhouette",
+            format!(" data-size-class=\"{size_class}\""),
+            "?".to_owned(),
+            format!("≈{size_class}"),
+        ),
+        (Tier::Category | Tier::Kind, None) => (
+            "generic",
+            format!(" data-size-class=\"{size_class}\""),
+            "c".to_owned(),
+            format!("≈{size_class}"),
+        ),
+        (Tier::Category, Some(key)) => (
+            "generic",
+            format!(" data-key=\"{key}\""),
+            initial(key, false),
+            key.to_owned(),
+        ),
+        (Tier::Kind, Some(key)) => (
+            "kind",
+            format!(" data-key=\"{key}\""),
+            initial(key, true),
+            key.to_owned(),
+        ),
+    };
+    format!(
+        "<g class=\"percept\" data-id=\"{}\" data-form=\"{form}\"{attribute}>\
+         <circle cx=\"{cx}\" cy=\"{cy}\" r=\"12\" fill=\"#15130f\" stroke=\"#f0e0a0\"/>{}{}\
+         </g>\n",
+        percept.id,
+        glyph_text(cx, cy - 1.0, &glyph, "#f0e0a0"),
+        caption(cx, cy, &label)
     )
 }
 
