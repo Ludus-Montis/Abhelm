@@ -1,5 +1,7 @@
 # Decision 0342-3: Tier shows as form, distinctness as clarity; a percept carries a spread
 
+> Superseded by Decision 0342-6 on 2026-12-12.
+
 - **Status:** accepted
 - **Date:** 2026-12-11
 - **Issue:** #342
