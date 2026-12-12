@@ -297,14 +297,15 @@ fn draw_tile(tile: &Tile, look: Look) -> String {
             "<rect x=\"{left}\" y=\"{top}\" width=\"{CELL}\" height=\"{CELL}\" fill=\"{}\"/>",
             ground_colour(&tile.ground)
         ),
-        Look::Soft => soft_tile(left, top, &tile.ground),
-        Look::Detail => format!(
+        // A tile's glyph only where it is made out; colour alone beyond.
+        Look::Detail if tile.distinctness >= KIND_MADE_OUT => format!(
             "{}<text x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" font-size=\"18\" \
              fill=\"#e8e4d0\" fill-opacity=\"0.55\">{}</text>",
             soft_tile(left, top, &tile.ground),
             cy + 6.0,
             escape(&ground_glyph(&tile.ground))
         ),
+        Look::Soft | Look::Detail => soft_tile(left, top, &tile.ground),
     };
     format!("{open}{body}</g>\n")
 }
@@ -402,7 +403,7 @@ fn draw_percept(percept: &Percept, look: Look) -> String {
     )
 }
 
-/// A percept in the detail look: one glyph on a dark disc, at full strength. `?` for
+/// A percept in the detail look: one bare glyph, like the character's `@`, at full strength. `?` for
 /// something, `c` for a creature not made out further, a category's small initial, a
 /// kind's capital.
 fn draw_detail_percept(
@@ -441,10 +442,12 @@ fn draw_detail_percept(
     };
     format!(
         "<g class=\"percept\" data-id=\"{}\" data-form=\"{form}\"{attribute}>\
-         <circle cx=\"{cx}\" cy=\"{cy}\" r=\"12\" fill=\"#15130f\" stroke=\"#f0e0a0\"/>{}{}\
+         <text x=\"{cx}\" y=\"{}\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"bold\" \
+         fill=\"#f0e0a0\" stroke=\"#15130f\" stroke-width=\"3\" paint-order=\"stroke\">{}</text>{}\
          </g>\n",
         percept.id,
-        glyph_text(cx, cy - 1.0, &glyph, "#f0e0a0"),
+        cy + 9.0,
+        escape(&glyph),
         caption(cx, cy, &label)
     )
 }

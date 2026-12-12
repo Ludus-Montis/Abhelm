@@ -16,12 +16,12 @@
 <g class="tile" data-at="13,0" data-key="grass"><rect x="417" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="14,0" data-key="grass"><rect x="449" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,0" data-key="grass"><rect x="481" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,0" data-key="grass"><rect x="513" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,0" data-key="grass"><rect x="545" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,0" data-key="grass"><rect x="577" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,0" data-key="grass"><rect x="609" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,0" data-key="grass"><rect x="641" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,0" data-key="grass"><rect x="673" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="22" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="16,0" data-key="grass"><rect x="513" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,0" data-key="grass"><rect x="545" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,0" data-key="grass"><rect x="577" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,0" data-key="grass"><rect x="609" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,0" data-key="grass"><rect x="641" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,0" data-key="grass"><rect x="673" y="1" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,1" data-key="brush"><rect x="1" y="33" width="30" height="30" rx="8" fill="#6b6a2e"/><text x="16" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">&quot;</text></g>
 <g class="tile" data-at="1,1" data-key="brush"><rect x="33" y="33" width="30" height="30" rx="8" fill="#6b6a2e"/><text x="48" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">&quot;</text></g>
 <g class="tile" data-at="2,1" data-key="brush"><rect x="65" y="33" width="30" height="30" rx="8" fill="#6b6a2e"/><text x="80" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">&quot;</text></g>
@@ -38,12 +38,12 @@
 <g class="tile" data-at="13,1" data-key="grass"><rect x="417" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="14,1" data-key="grass"><rect x="449" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,1" data-key="grass"><rect x="481" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,1" data-key="grass"><rect x="513" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,1" data-key="grass"><rect x="545" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,1" data-key="grass"><rect x="577" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,1" data-key="grass"><rect x="609" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,1" data-key="grass"><rect x="641" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,1" data-key="grass"><rect x="673" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="54" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="16,1" data-key="grass"><rect x="513" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,1" data-key="grass"><rect x="545" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,1" data-key="grass"><rect x="577" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,1" data-key="grass"><rect x="609" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,1" data-key="grass"><rect x="641" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,1" data-key="grass"><rect x="673" y="33" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,2" data-key="brush"><rect x="1" y="65" width="30" height="30" rx="8" fill="#6b6a2e"/><text x="16" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">&quot;</text></g>
 <g class="tile" data-at="1,2" data-key="grass"><rect x="33" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,2" data-key="grass"><rect x="65" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -61,11 +61,11 @@
 <g class="tile" data-at="14,2" data-key="grass"><rect x="449" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,2" data-key="grass"><rect x="481" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="16,2" data-key="grass"><rect x="513" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,2" data-key="grass"><rect x="545" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,2" data-key="grass"><rect x="577" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,2" data-key="grass"><rect x="609" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,2" data-key="grass"><rect x="641" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,2" data-key="grass"><rect x="673" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="86" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="17,2" data-key="grass"><rect x="545" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,2" data-key="grass"><rect x="577" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,2" data-key="grass"><rect x="609" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,2" data-key="grass"><rect x="641" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,2" data-key="grass"><rect x="673" y="65" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,3" data-key="grass"><rect x="1" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="1,3" data-key="grass"><rect x="33" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,3" data-key="grass"><rect x="65" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -83,12 +83,12 @@
 <g class="tile" data-at="14,3" data-key="grass"><rect x="449" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,3" data-key="grass"><rect x="481" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="16,3" data-key="grass"><rect x="513" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,3" data-key="grass"><rect x="545" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,3" data-key="grass"><rect x="577" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,3" data-key="grass"><rect x="609" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,3" data-key="grass"><rect x="641" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,3" data-key="grass"><rect x="673" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="22,3" data-key="grass"><rect x="705" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="720" y="118" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="17,3" data-key="grass"><rect x="545" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,3" data-key="grass"><rect x="577" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,3" data-key="grass"><rect x="609" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,3" data-key="grass"><rect x="641" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,3" data-key="grass"><rect x="673" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="22,3" data-key="grass"><rect x="705" y="97" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,4" data-key="grass"><rect x="1" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="1,4" data-key="grass"><rect x="33" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,4" data-key="camp"><rect x="65" y="129" width="30" height="30" rx="8" fill="#7a5230"/><text x="80" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">^</text></g>
@@ -106,11 +106,11 @@
 <g class="tile" data-at="14,4" data-key="grass"><rect x="449" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,4" data-key="grass"><rect x="481" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="16,4" data-key="grass"><rect x="513" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,4" data-key="grass"><rect x="545" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,4" data-key="grass"><rect x="577" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,4" data-key="grass"><rect x="609" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,4" data-key="grass"><rect x="641" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,4" data-key="grass"><rect x="673" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="150" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="17,4" data-key="grass"><rect x="545" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,4" data-key="grass"><rect x="577" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,4" data-key="grass"><rect x="609" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,4" data-key="grass"><rect x="641" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,4" data-key="grass"><rect x="673" y="129" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,5" data-key="grass"><rect x="1" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="1,5" data-key="grass"><rect x="33" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,5" data-key="grass"><rect x="65" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -127,12 +127,12 @@
 <g class="tile" data-at="13,5" data-key="grass"><rect x="417" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="14,5" data-key="grass"><rect x="449" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,5" data-key="grass"><rect x="481" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,5" data-key="grass"><rect x="513" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,5" data-key="grass"><rect x="545" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,5" data-key="grass"><rect x="577" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,5" data-key="grass"><rect x="609" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,5" data-key="grass"><rect x="641" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,5" data-key="grass"><rect x="673" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="182" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="16,5" data-key="grass"><rect x="513" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,5" data-key="grass"><rect x="545" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,5" data-key="grass"><rect x="577" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,5" data-key="grass"><rect x="609" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,5" data-key="grass"><rect x="641" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,5" data-key="grass"><rect x="673" y="161" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,6" data-key="grass"><rect x="1" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="1,6" data-key="grass"><rect x="33" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,6" data-key="grass"><rect x="65" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -149,12 +149,12 @@
 <g class="tile" data-at="13,6" data-key="grass"><rect x="417" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="14,6" data-key="grass"><rect x="449" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,6" data-key="grass"><rect x="481" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,6" data-key="grass"><rect x="513" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,6" data-key="grass"><rect x="545" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,6" data-key="grass"><rect x="577" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,6" data-key="grass"><rect x="609" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,6" data-key="grass"><rect x="641" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,6" data-key="grass"><rect x="673" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="214" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="16,6" data-key="grass"><rect x="513" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,6" data-key="grass"><rect x="545" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,6" data-key="grass"><rect x="577" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,6" data-key="grass"><rect x="609" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,6" data-key="grass"><rect x="641" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,6" data-key="grass"><rect x="673" y="193" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,7" data-key="grass"><rect x="1" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="1,7" data-key="grass"><rect x="33" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,7" data-key="grass"><rect x="65" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -171,12 +171,12 @@
 <g class="tile" data-at="13,7" data-key="grass"><rect x="417" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="14,7" data-key="grass"><rect x="449" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="15,7" data-key="grass"><rect x="481" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,7" data-key="grass"><rect x="513" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,7" data-key="grass"><rect x="545" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,7" data-key="grass"><rect x="577" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,7" data-key="grass"><rect x="609" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,7" data-key="grass"><rect x="641" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,7" data-key="grass"><rect x="673" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="246" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="16,7" data-key="grass"><rect x="513" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,7" data-key="grass"><rect x="545" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,7" data-key="grass"><rect x="577" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,7" data-key="grass"><rect x="609" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,7" data-key="grass"><rect x="641" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,7" data-key="grass"><rect x="673" y="225" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="0,8" data-key="grass"><rect x="1" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="1,8" data-key="grass"><rect x="33" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,8" data-key="grass"><rect x="65" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -192,14 +192,14 @@
 <g class="tile" data-at="12,8" data-key="grass"><rect x="385" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="400" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="13,8" data-key="grass"><rect x="417" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="14,8" data-key="grass"><rect x="449" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="15,8" data-key="grass"><rect x="481" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,8" data-key="grass"><rect x="513" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,8" data-key="grass"><rect x="545" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,8" data-key="grass"><rect x="577" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,8" data-key="grass"><rect x="609" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,8" data-key="grass"><rect x="641" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="21,8" data-key="grass"><rect x="673" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="688" y="278" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="0,9" data-key="grass"><rect x="1" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="16" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="15,8" data-key="grass"><rect x="481" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="16,8" data-key="grass"><rect x="513" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,8" data-key="grass"><rect x="545" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,8" data-key="grass"><rect x="577" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,8" data-key="grass"><rect x="609" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,8" data-key="grass"><rect x="641" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="21,8" data-key="grass"><rect x="673" y="257" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="0,9" data-key="grass"><rect x="1" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <g class="tile" data-at="1,9" data-key="grass"><rect x="33" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="48" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="2,9" data-key="grass"><rect x="65" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="80" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="3,9" data-key="grass"><rect x="97" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="112" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
@@ -213,17 +213,17 @@
 <g class="tile" data-at="11,9" data-key="grass"><rect x="353" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="368" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="12,9" data-key="grass"><rect x="385" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="400" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
 <g class="tile" data-at="13,9" data-key="grass"><rect x="417" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="432" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="14,9" data-key="grass"><rect x="449" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="464" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="15,9" data-key="grass"><rect x="481" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="496" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="16,9" data-key="grass"><rect x="513" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="528" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="17,9" data-key="grass"><rect x="545" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="560" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="18,9" data-key="grass"><rect x="577" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="592" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="19,9" data-key="grass"><rect x="609" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="624" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
-<g class="tile" data-at="20,9" data-key="grass"><rect x="641" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/><text x="656" y="310" text-anchor="middle" font-size="18" fill="#e8e4d0" fill-opacity="0.55">.</text></g>
+<g class="tile" data-at="14,9" data-key="grass"><rect x="449" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="15,9" data-key="grass"><rect x="481" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="16,9" data-key="grass"><rect x="513" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="17,9" data-key="grass"><rect x="545" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="18,9" data-key="grass"><rect x="577" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="19,9" data-key="grass"><rect x="609" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
+<g class="tile" data-at="20,9" data-key="grass"><rect x="641" y="289" width="30" height="30" rx="8" fill="#4f7a3a"/></g>
 <circle class="spread" data-id="2" cx="528" cy="176" r="80" fill="#d8d0b0" fill-opacity="0.18" stroke="#d8d0b0" stroke-dasharray="4 4"/>
 <text class="character" x="240" y="120" text-anchor="middle" font-size="22" fill="#ffffff">@</text>
-<g class="percept" data-id="0" data-form="kind" data-key="grey_wolf"><circle cx="496" cy="48" r="12" fill="#15130f" stroke="#f0e0a0"/><text x="496" y="55" text-anchor="middle" font-size="22" font-weight="bold" fill="#f0e0a0">G</text><text x="496" y="70" text-anchor="middle" font-size="8" fill="#f0f0f0">grey_wolf</text></g>
-<g class="percept" data-id="1" data-form="generic" data-size-class="dog"><circle cx="592" cy="112" r="12" fill="#15130f" stroke="#f0e0a0"/><text x="592" y="119" text-anchor="middle" font-size="22" font-weight="bold" fill="#f0e0a0">c</text><text x="592" y="134" text-anchor="middle" font-size="8" fill="#f0f0f0">≈dog</text></g>
-<g class="percept" data-id="2" data-form="generic" data-key="reptile"><circle cx="528" cy="176" r="12" fill="#15130f" stroke="#f0e0a0"/><text x="528" y="183" text-anchor="middle" font-size="22" font-weight="bold" fill="#f0e0a0">r</text><text x="528" y="198" text-anchor="middle" font-size="8" fill="#f0f0f0">reptile</text></g>
-<g class="percept" data-id="3" data-form="silhouette" data-size-class="dog"><circle cx="304" cy="176" r="12" fill="#15130f" stroke="#f0e0a0"/><text x="304" y="183" text-anchor="middle" font-size="22" font-weight="bold" fill="#f0e0a0">?</text><text x="304" y="198" text-anchor="middle" font-size="8" fill="#f0f0f0">≈dog</text></g>
+<g class="percept" data-id="0" data-form="kind" data-key="grey_wolf"><text x="496" y="57" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0e0a0" stroke="#15130f" stroke-width="3" paint-order="stroke">G</text><text x="496" y="70" text-anchor="middle" font-size="8" fill="#f0f0f0">grey_wolf</text></g>
+<g class="percept" data-id="1" data-form="generic" data-size-class="dog"><text x="592" y="121" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0e0a0" stroke="#15130f" stroke-width="3" paint-order="stroke">c</text><text x="592" y="134" text-anchor="middle" font-size="8" fill="#f0f0f0">≈dog</text></g>
+<g class="percept" data-id="2" data-form="generic" data-key="reptile"><text x="528" y="185" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0e0a0" stroke="#15130f" stroke-width="3" paint-order="stroke">r</text><text x="528" y="198" text-anchor="middle" font-size="8" fill="#f0f0f0">reptile</text></g>
+<g class="percept" data-id="3" data-form="silhouette" data-size-class="dog"><text x="304" y="185" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0e0a0" stroke="#15130f" stroke-width="3" paint-order="stroke">?</text><text x="304" y="198" text-anchor="middle" font-size="8" fill="#f0f0f0">≈dog</text></g>
 </svg>

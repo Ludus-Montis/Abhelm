@@ -237,10 +237,28 @@ fn the_detail_look_draws_at_full_strength_and_distance_limits_the_form() {
     assert!(!svg.contains(" opacity=\""), "nothing is faded:\n{svg}");
     assert!(!svg.contains("feGaussianBlur"), "nothing is blurred");
 
+    for tile in view["tiles"].as_array().expect("tiles") {
+        let at = position(&tile["at"]);
+        let line = svg
+            .lines()
+            .find(|line| line.contains(&format!(" data-at=\"{at}\"")))
+            .unwrap_or_else(|| panic!("no tile {at}"));
+        let near = tile["distinctness"].as_f64().expect("a distinctness") >= 0.4;
+        assert_eq!(
+            line.contains("<text"),
+            near,
+            "tile {at}: its glyph only where it is made out, colour alone beyond"
+        );
+    }
+
     let mut forms = Vec::new();
     for percept in view["percepts"].as_array().expect("percepts") {
         let id = percept["id"].as_u64().expect("an id");
         let line = percept_line(&svg, id);
+        assert!(
+            !line.contains("<circle") && !line.contains("<ellipse"),
+            "percept {id}: a bare glyph, like the character's @"
+        );
         let tier = detail_tier(
             percept["tier"].as_str().expect("a tier"),
             percept["distinctness"].as_f64().expect("a distinctness"),
