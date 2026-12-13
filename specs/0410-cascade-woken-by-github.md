@@ -93,6 +93,29 @@ Scenarios:
 Done when: spec 0410 has a "Spike result" section naming the carrier with evidence. No
 code; the throwaway PRs are closed.
 
+### Spike result
+**Carrier: the cascade inbox PR (option 2).** Evidence, 2026-12-13, stand-in session
+`session_011AyPi23KYvABAB6eBZA1M3`, throwaway draft PR #421:
+- The stand-in called `subscribe_pr_activity` on #421 at 17:23:51Z. It was then woken by a
+  `check_run.completed` event (17:24:01Z), and by an `issue_comment.created` event from
+  `github-actions[bot]` (comment posted 17:25:47Z, session read it at 17:25:51Z: about 4
+  seconds).
+- The woken turns had the repository, `gh api` (REST) and `create_session`.
+- A bot comment posted before the subscription (17:23:43Z) did not wake the session, as
+  expected: step 3 must subscribe before the first report is posted.
+- The owner closed #421 unmerged, and a `pull_request.closed` event woke the stand-in at
+  17:27:02Z. The harness then unsubscribed it, so a closed PR ends the subscription and
+  needs no `unsubscribe_pr_activity` call. The inbox PR is closed by the owner or at the
+  cascade's end, so the coordinator's last wake is the close.
+- No task was ever created, so none needed deleting. The owner agreed in this session to
+  run the inbox half only, after seeing that option 1 is manual per cascade.
+- Option 1 (a GitHub-event task into the coordinator session) was **not tested**. Its
+  setup is by hand on the task's page, and a task fires into one fixed session, so each
+  cascade would need its own task or a re-point. That is manual work per cascade, so it
+  is not the default carrier. Decision 0410-2 needs no new Decision: option 2 is the
+  carrier that works.
+- Owner setup, once: none for option 2. The cascade skill opens and closes the inbox PR.
+
 ### Step 2: The merge report, posted by a workflow
 **Needs:** none
 **Touches:** `.github/workflows/cascade-report.yml`, `ci/github/cascade_report.py`,
