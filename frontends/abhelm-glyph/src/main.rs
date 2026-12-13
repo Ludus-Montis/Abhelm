@@ -121,7 +121,7 @@ fn terminal_play(
     out: &mut std::io::Stdout,
 ) -> std::io::Result<()> {
     use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
-    use ratatui::crossterm::terminal::{disable_raw_mode, enable_raw_mode};
+    use ratatui::crossterm::terminal::enable_raw_mode;
     enable_raw_mode()?;
     let keys = std::iter::from_fn(|| {
         loop {
@@ -141,9 +141,17 @@ fn terminal_play(
             }
         }
     });
-    let result = play(session, name, keys, out);
-    disable_raw_mode()?;
-    result
+    let _restore = RawMode;
+    play(session, name, keys, out)
+}
+
+/// Puts the terminal back out of raw mode when dropped, however the loop ends.
+struct RawMode;
+
+impl Drop for RawMode {
+    fn drop(&mut self) {
+        let _ = ratatui::crossterm::terminal::disable_raw_mode();
+    }
 }
 
 /// The port the launcher built, which the session can own: a boxed port is not itself a
