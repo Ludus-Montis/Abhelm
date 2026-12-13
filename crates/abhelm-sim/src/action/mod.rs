@@ -4,8 +4,13 @@
 //! schedule. Wind-up, resolve and recovery phases come with the combat design.
 
 use abhelm_quantities::{Length, Seconds, Speed, Ticks};
+use abhelm_storage::EntityId;
 
 use crate::space::Direction;
+
+/// How long a slay takes, authored until anatomy and combat give it a cause (Decision
+/// 0341-5): one second.
+pub const SLAY_DURATION: Ticks = Ticks(1000);
 
 /// Something an actor does over time.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -15,6 +20,10 @@ pub enum Action {
     /// Moves one tile, resolving at its end (Decision 0341-2): the mover enters the tile if
     /// it is on the map and holds nothing, and otherwise stays.
     Step(Direction),
+    /// Kills, resolving at its end (Decision 0341-5): a living body on the actor's tile or an
+    /// adjacent one gains the `Dead` state. Anything else, or nothing named, changes nothing;
+    /// the time is spent either way.
+    Slay(Option<EntityId>),
 }
 
 /// An actor cannot take the action: a step needs a walking pace, and it has none.
@@ -35,6 +44,7 @@ impl Action {
     ) -> Result<Ticks, CannotWalk> {
         match self {
             Action::Wait(span) => Ok(span),
+            Action::Slay(_) => Ok(SLAY_DURATION),
             Action::Step(direction) => {
                 let WalkingPace(pace) = pace.ok_or(CannotWalk)?;
                 let seconds: Seconds = step_length(direction) / pace;
@@ -49,7 +59,7 @@ impl Action {
 pub struct WalkingPace(pub Speed);
 
 /// The action the controlled character has started and not yet finished (a component). Only
-/// an action that does something on resolving needs it; a wait leaves none.
+/// an action that does something on resolving (a step, a slay) needs it; a wait leaves none.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Underway(pub Action);
 

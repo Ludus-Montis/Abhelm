@@ -202,6 +202,7 @@ fn to_port_stop_reason(reason: sim::StopReason) -> port::StopReason {
         sim::StopReason::TicksElapsed => port::StopReason::TicksElapsed,
         sim::StopReason::TickReached => port::StopReason::TickReached,
         sim::StopReason::NoControlledCharacter => port::StopReason::NoControlledCharacter,
+        sim::StopReason::ControlledCharacterDead => port::StopReason::ControlledCharacterDead,
     }
 }
 
