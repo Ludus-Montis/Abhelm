@@ -1,14 +1,15 @@
 //! Presentation, stage 3 of perception (sense → recognise → present): what crosses the port.
 //! An *anti-corruption layer* (Decision 0039-1): it maps the tiles in sight with their
-//! recognised grounds (Decision 0341-4) and each recognised thing onto the port's own types, and names each percept through the
-//! [`PerceptIds`] identity map (Decision 0137-3). No entity id reaches it.
+//! recognised grounds (Decision 0341-4) and each recognised thing onto the port's own
+//! types, and names each percept through the [`PerceptIds`] identity map (Decision
+//! 0137-3). No entity id reaches it.
 
 mod ids;
 
-use abhelm_api as port;
-use abhelm_sim::mind::{Aspect, SubjectId};
 use std::collections::BTreeMap;
 
+use abhelm_api as port;
+use abhelm_sim::mind::{Aspect, SubjectId};
 use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
 
 use crate::recognise::{
@@ -18,10 +19,11 @@ use ids::Believed;
 pub use ids::PerceptIds;
 
 /// The view from `character_at` of `tiles` on `map`, each with its ground as `grounds`
-/// recognised it (a ground missing there is described by nothing), and of each thing recognised on its
-/// tile (flagged when it is the character themself), its percepts named by `ids`; beside
-/// it, each percept's id with the tag its thing came with (the sim port's is its entity,
-/// read only by the truth sidecar, Decision 0275-3). Bounded by the tiles in sight plus the perceived things.
+/// recognised it (a ground missing there is described by nothing), and of each thing
+/// recognised on its tile (flagged when it is the character themself), its percepts named
+/// by `ids`; beside it, each percept's id with the tag its thing came with (the sim port's
+/// is its entity, read only by the truth sidecar, Decision 0275-3). Bounded by the tiles in
+/// sight plus the perceived things.
 pub fn view<T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,
