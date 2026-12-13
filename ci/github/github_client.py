@@ -6,6 +6,7 @@ read a PR, its issue comments and the issues carrying a label (ci/followups/run.
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -134,6 +135,21 @@ class GitHubClient:
         """A PR's number, link and body."""
         pr = self._request("GET", f"{self.base}/pulls/{number}")[0]
         return {"number": pr["number"], "html_url": pr["html_url"], "body": pr.get("body") or ""}
+
+    def pull_request_head(self, number):
+        """The name of the branch a PR is opened from."""
+        return self._request("GET", f"{self.base}/pulls/{number}")[0]["head"]["ref"]
+
+    def close_pull_request(self, number):
+        self._request("PATCH", f"{self.base}/pulls/{number}", {"state": "closed"})
+
+    def delete_branch(self, name):
+        """Delete a branch; one that is already gone is fine."""
+        try:
+            self._request("DELETE", f"{self.base}/git/refs/heads/{urllib.parse.quote(name, safe='/')}")
+        except urllib.error.HTTPError as error:
+            if error.code not in (404, 422):
+                raise
 
     def issue_comments(self, number):
         """A PR's or an issue's comments, oldest first: link, body and times."""

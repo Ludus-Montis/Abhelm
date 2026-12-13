@@ -1,0 +1,29 @@
+name: cascade-inbox
+
+# Spec 0410 step 3, Decision 0410-2. When a cascade record's State is `done`, closes its inbox PR
+# and deletes the branch (ci/github/cascade_inbox.py): an agent may not close a PR, so the
+# owner has nothing to tear down. Idempotent, and only for a `chore/cascade-inbox-` branch.
+
+on:
+  issues:
+    types: [edited, closed]
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: write
+
+concurrency:
+  group: cascade-inbox-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  close:
+    if: contains(github.event.issue.labels.*.name, 'cascade')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Close the inbox PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/github/cascade_inbox.py

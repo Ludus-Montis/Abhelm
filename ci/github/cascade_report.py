@@ -4,8 +4,10 @@ Run by .github/workflows/cascade-report.yml when a PR is closed.
 A merge is a fact GitHub already has, so no session has to remember to report it. For each
 step issue the PR closes (`Closes #N`; a step issue carries a sync marker), and each open
 issue labelled `cascade` that the step issue blocks, it comments `Step <id>: merged — <PR>`
-or `Step <id>: closed unmerged — <PR>`. It is idempotent: a comment already there is not
-posted again. `ready_for_review` posts nothing (step 3 adds the inbox comment)."""
+or `Step <id>: closed unmerged — <PR>`. When the record's `**Wake:**` is an inbox PR link, it
+also comments `Step <id>: ready — <PR>` (on ready_for_review) or the outcome on that inbox PR,
+which wakes the coordinator that subscribes to it (Decision 0410-2, spec 0410 step 3). It is
+idempotent: a comment already there is not posted again."""
 
 import json
 import os
@@ -15,6 +17,7 @@ import sys
 CASCADE = "cascade"
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)", re.IGNORECASE)
 STEP_MARKER = re.compile(r"<!-- github-sync: step (\S+) -->")
+WAKE = re.compile(r"\*\*Wake:\*\*\s+\S*/pull/(\d+)\b")
 
 
 def closed_issues(body):
@@ -26,12 +29,19 @@ def closed_issues(body):
     return seen
 
 
+def comment_once(client, number, line):
+    """Comment `line` on an issue or PR unless it is already there."""
+    if not any(c["body"] == line for c in client.issue_comments(number)):
+        client.comment(number, line)
+
+
 def report(client, number, action, merged):
-    """Comment the PR's outcome on each cascade record its step issues block."""
-    if action != "closed":
+    """Comment the PR's ready or closed outcome on each cascade record its step issues block
+    (closed only) and on that record's inbox PR (ready and closed)."""
+    if action not in ("closed", "ready_for_review"):
         return
     pr = client.pull_request(number)
-    outcome = "merged" if merged else "closed unmerged"
+    outcome = "ready" if action == "ready_for_review" else "merged" if merged else "closed unmerged"
     for issue_number in closed_issues(pr["body"]):
         marker = STEP_MARKER.search(client.issue(issue_number)["body"])
         if not marker:
@@ -40,9 +50,11 @@ def report(client, number, action, merged):
         for blocked in client.issues_blocking(issue_number):
             if blocked["state"] != "open" or CASCADE not in blocked["labels"]:
                 continue
-            if any(c["body"] == line for c in client.issue_comments(blocked["number"])):
-                continue
-            client.comment(blocked["number"], line)
+            if action == "closed":
+                comment_once(client, blocked["number"], line)
+            wake = WAKE.search(blocked["body"])
+            if wake:
+                comment_once(client, int(wake.group(1)), line)
 
 
 def main():

@@ -1,6 +1,6 @@
 ---
 name: cascade
-description: "Run Abhelm spec steps without the owner starting each by hand: a stateless coordinator, run by a fired task, starts one fresh cloud session per ready step (every ready step at once, no cap), keeps one cascade record issue, and runs again each time a step reports back. In fully auto mode (only when the owner says so) it pulls from every ready step by Project Priority. Use when asked to cascade a spec, 'run the steps back to back', 'go fully auto', 'keep going on your own', 'pick up cascade #N', 'how is the cascade doing?', or when invoked as /cascade."
+description: "Run Abhelm spec steps without the owner starting each by hand: a coordinator session, woken by GitHub events on the step PRs, starts one fresh cloud session per ready step (every ready step at once, no cap), keeps one cascade record issue, and runs again each time a step PR is ready or closed. In fully auto mode (only when the owner says so) it pulls from every ready step by Project Priority. Use when asked to cascade a spec, 'run the steps back to back', 'go fully auto', 'keep going on your own', 'pick up cascade #N', 'how is the cascade doing?', or when invoked as /cascade."
 argument-hint: "#<spec issue> | auto | continue #<cascade issue> | status #<cascade issue> | stop #<cascade issue>"
 ---
 
@@ -10,10 +10,14 @@ Each step still runs in its own session (`/implement-step`), and the owner still
 every PR. The coordinator starts sessions and keeps the record. It never builds a step
 itself and never merges. Rules: `docs/process/workflow.md` ("Build").
 
-**Stateless (Decision 0221-1).** The record issue is the only state. Each coordinator run is
-a fresh session, started by firing the cascade's **Coordinator task**, that reads only the
-record, acts and ends without waiting. Nothing nests and context never grows with the
-cascade.
+**A coordinator session, woken by GitHub (Decisions 0410-1, 0410-2).** The session that runs
+`/cascade #NNNN` is the coordinator: it has the tools (#313). It opens a cascade **inbox PR**
+and subscribes to it. When a step PR is marked ready or closed, the `cascade-report` workflow
+(`.github/workflows/cascade-report.yml`) comments on the inbox PR, and that wakes the
+coordinator. No step session has to remember to wake it. The record issue stays the state, and
+every run reconciles from the record and the PR facts, so a repeated or reordered wake changes
+nothing. A coordinator summarised more than once hands off to a new session (below). The
+spike that picked the inbox carrier is in spec 0410, "Spike result".
 
 **Models.** The coordinator only does bookkeeping, so it runs on Sonnet: the owner picks
 Sonnet when starting `/cascade`. Step sessions run on Sonnet too, unless their step says
@@ -21,7 +25,9 @@ Sonnet when starting `/cascade`. Step sessions run on Sonnet too, unless their s
 
 ## Modes
 - `/cascade #NNNN`: the steps of spec NNNN.
-- `/cascade continue #C`: one coordinator run (fired by the task, or by the owner).
+- `/cascade continue #C`: one coordinator run, by the owner, or the first run of a session
+  that takes over from a hand-off. It rewrites **Coordinator session:** and takes over
+  **Wake:** before doing anything else (see "A woken run").
 - `/cascade auto`: **only when the owner has said so in this conversation.** It covers every
   ready step issue across specs, in Project Priority order (ties: spec step order, then
   issue number). It never runs a design round.
@@ -34,7 +40,8 @@ comments. The body:
 ```markdown
 **State:** running | paused on usage limit until <time> | paused | blocked on <what> | done
 **Mode:** spec NNNN | auto
-**Coordinator task:** <trigger id>
+**Coordinator session:** <link of the session that is the coordinator now>
+**Wake:** <inbox PR link>
 **Last run:** <ISO time of the last run's start>
 **Standing rules (owner's only):** stop at <step / when only merges remain>; splits allowed
 **Ready:** <step — base>
@@ -74,17 +81,23 @@ A step is ready when:
 1. Create or read the record. Confirm the standing rules with the owner once, at the start.
    In spec mode, link every step issue of the spec as blocking the record (see "The
    record"). In auto mode, link each step as you start it.
-2. Create the coordinator task with `create_trigger`: no `cron_expression` and no
-   `run_once_at`, `create_new_session_on_fire` true, `initiation` `human_request`, and the
-   prompt exactly `Run the cascade skill with these arguments: /cascade continue #C`.
-   Write its id on the record as **Coordinator task:** `<trigger id>`.
-3. Start the ready steps (below), then end.
+2. Write this session's link on the record as **Coordinator session:**.
+3. Set up the wake: push a branch `chore/cascade-inbox-<C>` from `main` with one file,
+   `cascade-inbox.md` (a line saying it is a cascade inbox, never merged), and open a draft PR
+   titled `chore(cascade): inbox for cascade #C (do not merge)`. Call
+   `subscribe_pr_activity` for it **before** anything is posted to it: a comment posted before
+   the subscription does not wake the session (spec 0410, "Spike result"). Write its link on
+   the record as **Wake:**.
+4. Start the ready steps (below), then end the turn. The wakes carry the rest.
+5. A record that still has **Coordinator task:** (#293, #312, #386) is migrated at its next
+   run: write **Coordinator session:** and **Wake:** as above, `delete_trigger` the old task,
+   and drop the line.
 
 ## Starting the ready steps
 For **every** ready step (no cap):
 1. Comment `Starting step <id>` on the record, then re-read all its comments (not only those since **Last run:**). Only the run whose
    comment is the earliest `Starting step <id>` goes on; any other run skips the step. This
-   makes two runs fired together start each step once.
+   makes two runs woken together start each step once.
 2. `create_session` with:
    - `source_url` `https://github.com/Ludus-Montis/abhelm` and `source_revision` the step's base
    - `title` `Cascade #C: spec NNNN step <id>`, `tags` `["cascade:<C>"]`
@@ -97,58 +110,76 @@ For **every** ready step (no cap):
      branch only by merging its base in.`
 3. Comment `Started step <id>: <session link>` on the record and move the step to Running.
 
-Schedule no fallback or backup check (`send_later`); the one-shot usage-limit resume below is not one, it is the only scheduled wake besides step reports: step sessions fire the coordinator
-task when they report, and the owner runs `/cascade status #C` to look in.
+Schedule no fallback or backup check (`send_later`); the one-shot usage-limit resume below is
+not one, it is the only scheduled wake besides GitHub's: the owner runs `/cascade status #C`
+to look in.
 
 **Pacing on the usage limit (Decision 0221-2).** There is no cap; the cascade backs off
 when refused.
 - If `create_session` is refused for the **usage limit**, leave the refused steps under
-  **Ready**, set State to `paused on usage limit until <time>`, and create one one-shot
-  task with `create_trigger` (`run_once_at` the reset time the refusal names, or five hours
-  from now if it names none; `persistent_session_id` unset; prompt that fires the
-  coordinator task, e.g. `fire_trigger` of the record's **Coordinator task:**, or
-  `create_new_session_on_fire` with the `/cascade continue #C` prompt). Comment the time on
-  the record, then end. Create the resume task once: if State already says paused on usage
+  **Ready**, set State to `paused on usage limit until <time>`, and make one
+  `send_later` into the coordinator session at the reset time the refusal names (or five
+  hours from now if it names none; Decision 0221-2). Comment the time on the record, then
+  end. Schedule the resume once: if State already says paused on usage
   limit, do not create another.
 - If it is refused for **any other reason** (a depth limit), set State to `blocked`, post
   `Start a new session with: /cascade continue #C`, tell the owner, and stop. Never retry in a
   loop.
 - When the resume fires, the run proceeds as any other run and sets State back to `running`.
-- When the cascade is done or stopped, also delete any pending resume task; a resumed run that finds State `done` ends at once.
+- When the cascade is done or stopped, a resume that fires after it finds State `done` and ends at once (a `send_later` needs
+  no cancelling).
 
 ## Step sessions (the `(cascade #C)` suffix)
 They build as `/implement-step` says. At the end, they:
 - comment on the record: `Step <id>: done | blocked | failed — <PR link> — touched outside: <paths or none>`
-- fire the coordinator task: `fire_trigger` with the record's **Coordinator task:** id
-  (no `send_message`). If firing fails, say so in the comment, so the owner can run
-  `/cascade continue #C`
+
+They never wake the coordinator and never `send_message` it: GitHub reports the PR being
+marked ready and being merged or closed (`cascade-report` workflow), and that wakes it.
 
 A step that needs the owner (the spec is silent, a design choice, a pillar bent) reports
 **blocked** and stops.
 
-## A fired run (`/cascade continue #C`)
-A run is a pure function of the record. It never waits, and ends when it has acted.
-1. Read the record body and only the comments since **Last run:**. Set **Last run:** to the
-   time this run started.
-2. Apply each step's report; that comment is the truth. Move the step to Done, adding any
-   paths it touched outside its Touches.
-3. **Blocked** → set State to `paused`, list it under "Waiting on the owner", notify the
+## A woken run (a GitHub event on the inbox PR, or `/cascade continue #C`)
+A run is a pure function of the record and the PR facts. It never waits, and ends when it has
+acted. A wake may arrive twice or out of order; each run reconciles, so that changes nothing.
+1. If this session is not the one named under **Coordinator session:** (`/cascade continue
+   #C`), rewrite it and take over **Wake:** first: subscribe to the inbox PR, and the old
+   session unsubscribes when it next runs or ends.
+2. Read the record body and only the comments since **Last run:**. Set **Last run:** to the
+   time this run started. If the wake is for a PR that belongs to no Running step, end in one
+   line.
+3. **Reconcile** each Running step that has no report since **Last run:**, from its PR, not
+   from the comments: a merged PR is its merge report; a ready PR, or a completed session
+   with an open PR, is a ready report with `Deviation: not declared`, noted on the record. A
+   closed-unmerged PR is `closed unmerged`. Then apply the reports (the `Step <id>: ready |
+   merged | closed unmerged — <PR>` comments the workflow posts, and a step's own `done |
+   blocked | failed` comment). Move each step to Done, adding any paths it touched outside
+   its Touches. The workflow's `<id>` is the sync marker's part after the spec number
+   (`0410-2` is `2`).
+4. **Blocked** → set State to `paused`, list it under "Waiting on the owner", notify the
    owner, and start nothing new until they answer.
-4. Otherwise, work out Ready again and start every ready step. Never start a step twice.
+5. Otherwise, work out Ready again and start every ready step. Never start a step twice.
    If a cascade PR is conflicting after its base merged or changed, start **one restack
    session** for that stack (unless one is already running; list it under Running as
    `restack <stack> — <session link>`, so later runs see it): it merges each base into the
    branch above it, bottom-up, and never rebases or force-pushes.
-5. **Stop** when the stop point is reached, or nothing is ready and everything left waits
-   on merges, design or the owner. Set State, delete the coordinator task (`delete_trigger`)
-   when the cascade is done or stopped, then give the owner every PR in order (from Done)
-   and what is waiting on them. List each stack in merge order, bottom first, with "merge
-   into `main` in this order; don't merge a PR into its base". In auto mode, use a push notification if one is available.
-6. A side request made to a run (anything beyond these steps) is declined: say so and name
+6. **Hand off.** If this session has been summarised more than once, `create_session` a new
+   coordinator with the prompt `Run the cascade skill with these arguments: /cascade
+   continue #C`, rewrite **Coordinator session:** to it, unsubscribe from the inbox PR
+   (`unsubscribe_pr_activity`; the new session subscribes), and end.
+7. **Stop** when the stop point is reached, or nothing is ready and everything left waits
+   on merges, design or the owner. Set State. When the cascade is done or stopped, tear down
+   **Wake:** (`unsubscribe_pr_activity`) and cancel any pending resume. Setting State to
+   `done` makes the `cascade-inbox` workflow close the inbox PR and delete its branch (an
+   agent may not close a PR); on a stop the owner sets State `done` or closes it. Then give the
+   owner every PR in order (from Done) and what is waiting on them. List each stack in merge
+   order, bottom first, with "merge into `main` in this order; don't merge a PR into its
+   base". In auto mode, use a push notification if one is available.
+8. A side request made to a run (anything beyond these steps) is declined: say so and name
    a new session for it.
 
 ## Status, pause, stop
 - `/cascade status #C`: summarise the record in five lines. For a Running step with no
   report, read its session's status (`get_session`); stalled or failed, tell the owner.
 - `/cascade stop #C` (owner only): set State to `paused`, start
-  nothing more, and delete the coordinator task.
+  nothing more, and tear down **Wake:** as in "A woken run" step 7.

@@ -18,8 +18,11 @@ def step_issue(client, number, step_id, blocks=()):
     client.blocking[number] = list(blocks)
 
 
-def record(client, number, state="open"):
-    client.add_issue("Cascade", "**State:** running\n", labels=["cascade"], number=number)
+def record(client, number, state="open", wake=None):
+    body = "**State:** running\n"
+    if wake:
+        body += f"**Wake:** {wake}\n"
+    client.add_issue("Cascade", body, labels=["cascade"], number=number)
     client.records[number]["state"] = state
 
 
@@ -78,6 +81,54 @@ class ReportTest(unittest.TestCase):
         self.client.blocking[12] = [20]
         self.client.pulls[50]["pull"]["body"] = "Closes #12"
         self.run_report()
+        self.assertEqual(self.client.comments, [])
+
+
+INBOX_URL = "https://github.com/o/r/pull/99"
+
+
+class InboxTest(unittest.TestCase):
+    """The inbox PR is the coordinator's wake (spec 0410 step 3, Decision 0410-2)."""
+
+    def setUp(self):
+        self.client = FakeClient()
+        self.client.add_pull_request(50, PR_URL, body="Does it.\n\nCloses #11\n")
+        record(self.client, 20, wake=INBOX_URL)
+        step_issue(self.client, 11, "0410-2", blocks=[20])
+
+    def inbox(self):
+        return [body for number, body in self.client.comments if number == 99]
+
+    def test_a_step_pr_marked_ready_is_reported_on_the_inbox_pr(self):
+        cascade_report.report(self.client, 50, "ready_for_review", False)
+        self.assertEqual(self.inbox(), [f"Step 2: ready — {PR_URL}"])
+
+    def test_a_merged_step_pr_is_reported_on_the_inbox_pr_and_the_record(self):
+        cascade_report.report(self.client, 50, "closed", True)
+        self.assertEqual(self.inbox(), [f"Step 2: merged — {PR_URL}"])
+        self.assertIn((20, f"Step 2: merged — {PR_URL}"), self.client.comments)
+
+    def test_a_ready_pr_posts_nothing_on_the_record(self):
+        cascade_report.report(self.client, 50, "ready_for_review", False)
+        self.assertEqual([n for n, _ in self.client.comments], [99])
+
+    def test_a_second_run_posts_nothing_more_on_the_inbox_pr(self):
+        cascade_report.report(self.client, 50, "ready_for_review", False)
+        cascade_report.report(self.client, 50, "ready_for_review", False)
+        self.assertEqual(len(self.inbox()), 1)
+
+    def test_a_record_with_no_wake_has_no_inbox_comment(self):
+        self.client.records[20]["body"] = "**State:** running\n"
+        cascade_report.report(self.client, 50, "ready_for_review", False)
+        self.assertEqual(self.client.comments, [])
+
+    def test_a_wake_that_is_not_a_pr_link_is_ignored(self):
+        self.client.records[20]["body"] = "**Wake:** trig_abc\n"
+        cascade_report.report(self.client, 50, "ready_for_review", False)
+        self.assertEqual(self.client.comments, [])
+
+    def test_an_unrelated_action_posts_nothing(self):
+        cascade_report.report(self.client, 50, "opened", False)
         self.assertEqual(self.client.comments, [])
 
 
