@@ -200,3 +200,40 @@ fn the_tables_listed_in_the_opposite_order_give_an_equal_view() {
 
     assert_eq!(forward, backward);
 }
+
+#[test]
+fn a_ground_trait_sight_does_not_reveal_is_not_described() {
+    let damp = (
+        TraitId::from("damp"),
+        CheckedTrait {
+            description: String::new(),
+            confers: BTreeMap::new(),
+            revealed_by: BTreeSet::new(),
+        },
+    );
+    let traits = ids(&["foliage_covered", "short", "green", "damp"]);
+    let registry = TraitRegistry::new(
+        GRASS
+            .iter()
+            .map(|id| {
+                let seen = CheckedTrait {
+                    description: String::new(),
+                    confers: BTreeMap::new(),
+                    revealed_by: BTreeSet::from([Sense::Sight]),
+                };
+                (TraitId::from(*id), seen)
+            })
+            .chain([damp])
+            .collect(),
+    );
+
+    let recognised = recognise::recognise_ground(
+        &traits,
+        &holding(&["grass"]),
+        &subjects(&table()),
+        &registry,
+    );
+
+    assert_eq!(recognised.descriptors, ids(&GRASS));
+    assert_eq!(recognised.identified_as, Some(SubjectId::from("grass")));
+}
