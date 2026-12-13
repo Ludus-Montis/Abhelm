@@ -31,21 +31,33 @@ fn three_creatures_in_sight_are_three_percepts_with_the_tiles_in_sight() {
     );
     assert_eq!(view.percepts.len(), 4, "three creatures and the character");
     let wolf = on(&view, WOLF_AT).expect("the wolf is perceived");
-    assert_eq!(wolf.tier, api::IdentificationTier::Kind);
-    assert_eq!(wolf.subject, Some(api::SubjectId::from("grey_wolf")));
-    assert_eq!(wolf.likeness, None);
+    assert_eq!(wolf.recognised.tier, api::IdentificationTier::Kind);
     assert_eq!(
-        wolf.facts
+        wolf.recognised.subject,
+        Some(api::SubjectId::from("grey_wolf"))
+    );
+    assert_eq!(wolf.recognised.likeness, None);
+    assert_eq!(
+        wolf.recognised
+            .facts
             .get(&api::Aspect::Trait(api::TraitId::from("fears_fire"))),
         Some(&api::TrustMark::Confirmed)
     );
     let rat = on(&view, GIANT_RAT_AT).expect("the giant rat is perceived");
-    assert_eq!(rat.subject, Some(api::SubjectId::from("rat")));
-    let differing = &rat.likeness.as_ref().expect("a likeness").differing;
+    assert_eq!(rat.recognised.subject, Some(api::SubjectId::from("rat")));
+    let differing = &rat
+        .recognised
+        .likeness
+        .as_ref()
+        .expect("a likeness")
+        .differing;
     assert_eq!(differing, &BTreeSet::from([api::PerceivedElement::Size]));
     let snake = on(&view, SNAKE_AT).expect("the snake is perceived");
-    assert_eq!(snake.tier, api::IdentificationTier::Category);
-    assert_eq!(snake.subject, Some(api::SubjectId::from("reptile")));
+    assert_eq!(snake.recognised.tier, api::IdentificationTier::Category);
+    assert_eq!(
+        snake.recognised.subject,
+        Some(api::SubjectId::from("reptile"))
+    );
 }
 
 #[test]
@@ -92,6 +104,7 @@ fn no_unheld_subject_key_is_reachable_from_the_view() {
         .collect();
     for percept in &view.percepts {
         let compared = percept
+            .recognised
             .description
             .descriptors
             .iter()
@@ -99,7 +112,7 @@ fn no_unheld_subject_key_is_reachable_from_the_view() {
                 api::Descriptor::SizeComparison(comparison) => Some(&comparison.nearest),
                 api::Descriptor::Trait(_) => None,
             });
-        let named = percept.subject.iter().chain(compared);
+        let named = percept.recognised.subject.iter().chain(compared);
         for subject in named {
             assert!(held.contains(subject), "{subject:?} is not held");
         }

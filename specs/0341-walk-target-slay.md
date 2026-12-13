@@ -372,6 +372,7 @@ are green; the showcase scenario is captured.
   `Descriptor::Trait`, the port's `GroundId` removed; `Subject::Ground`, `recognise_ground`,
   `grounds_in_sight` (memoised per view) and the `Grounds` table in perception; grounds list
   `traits` in content (`content/traits/grounds.json`). Ground descriptors are in trait key
-  order. Ground recognition is the creatures' best overlap with no likeness carried, so an
-  unheld ground sharing a trait with a held one is identified as it (brush as grass while
-  only grass is held); the slice scenario holds all four grounds, so nothing shows it yet.
+  order. On the owner's word (Decision 0364-1), a percept and a perceived ground carry one
+  `Recognised` shape (tier, subject, likeness, description, facts), so unheld brush beside
+  held grass reads "like grass" with how it differs. The glyph map brackets the selected
+  tile (`[r]`), and the stills draw reverse video, so the list's selection shows too.

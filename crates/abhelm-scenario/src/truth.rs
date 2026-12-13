@@ -94,8 +94,8 @@ fn percepts(port: &SimPort, percepts: &[Percept], kinds: &[(EntityId, CreatureId
                 .map_or(Value::Null, |truth| truth_json(&truth, kinds));
             let value = json!({
                 "at": { "x": percept.at.x, "y": percept.at.y },
-                "tier": tier_name(percept.tier),
-                "subject": percept.subject.as_ref().map(|subject| subject.0.as_str()),
+                "tier": tier_name(percept.recognised.tier),
+                "subject": percept.recognised.subject.as_ref().map(|subject| subject.0.as_str()),
                 "truth": truth,
             });
             ((percept.at.y, percept.at.x), value.to_string(), value)

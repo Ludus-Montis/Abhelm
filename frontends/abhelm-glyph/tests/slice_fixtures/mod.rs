@@ -13,8 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_api::{
     Advance, Aspect, Description, Descriptor, IdentificationTier, Likeness, PartKindId,
-    PerceivedElement, PerceivedGround, PerceivedView, Percept, PerceptId, SizeComparison,
-    StopReason, SubjectId, Tick, TileInSight, TilePosition, TraitId, TrustMark,
+    PerceivedElement, PerceivedGround, PerceivedView, Percept, PerceptId, Recognised,
+    SizeComparison, StopReason, SubjectId, Tick, TileInSight, TilePosition, TraitId, TrustMark,
 };
 use abhelm_glyph::screen::render_at;
 use ratatui::buffer::Buffer;
@@ -32,9 +32,14 @@ pub fn tile(x: u32, y: u32) -> TilePosition {
 /// A ground the character holds, identified as `key` (Decision 0341-4).
 pub fn held_ground(key: &str) -> PerceivedGround {
     PerceivedGround {
-        description: Description {
-            identified_as: Some(SubjectId::from(key)),
-            descriptors: Vec::new(),
+        recognised: Recognised {
+            tier: IdentificationTier::Kind,
+            subject: Some(SubjectId::from(key)),
+            description: Description {
+                identified_as: Some(SubjectId::from(key)),
+                descriptors: Vec::new(),
+            },
+            ..Recognised::default()
         },
     }
 }
@@ -72,11 +77,13 @@ pub fn character(at: TilePosition) -> Percept {
         id: PerceptId(99),
         is_self: true,
         at,
-        tier: IdentificationTier::Unknown,
-        subject: None,
-        likeness: None,
-        description: Description::default(),
-        facts: BTreeMap::new(),
+        recognised: Recognised {
+            tier: IdentificationTier::Unknown,
+            subject: None,
+            likeness: None,
+            description: Description::default(),
+            facts: BTreeMap::new(),
+        },
     }
 }
 
@@ -86,22 +93,24 @@ pub fn wolf() -> Percept {
         id: WOLF,
         is_self: false,
         at: tile(15, 1),
-        tier: IdentificationTier::Kind,
-        subject: Some(SubjectId::from("grey_wolf")),
-        likeness: None,
-        description: Description {
-            identified_as: Some(SubjectId::from("grey_wolf")),
-            descriptors: vec![Descriptor::SizeComparison(SizeComparison {
-                nearest: SubjectId::from("grey_wolf"),
-            })],
+        recognised: Recognised {
+            tier: IdentificationTier::Kind,
+            subject: Some(SubjectId::from("grey_wolf")),
+            likeness: None,
+            description: Description {
+                identified_as: Some(SubjectId::from("grey_wolf")),
+                descriptors: vec![Descriptor::SizeComparison(SizeComparison {
+                    nearest: SubjectId::from("grey_wolf"),
+                })],
+            },
+            facts: BTreeMap::from([
+                trait_fact("fears_fire", Confirmed),
+                trait_fact("furred", Confirmed),
+                part_fact("head", Confirmed),
+                part_fact("leg", Confirmed),
+                part_fact("tail", Confirmed),
+            ]),
         },
-        facts: BTreeMap::from([
-            trait_fact("fears_fire", Confirmed),
-            trait_fact("furred", Confirmed),
-            part_fact("head", Confirmed),
-            part_fact("leg", Confirmed),
-            part_fact("tail", Confirmed),
-        ]),
     }
 }
 
@@ -111,20 +120,22 @@ pub fn giant_rat() -> Percept {
         id: RAT,
         is_self: false,
         at: tile(17, 3),
-        tier: IdentificationTier::Kind,
-        subject: Some(SubjectId::from("rat")),
-        likeness: Some(Likeness {
-            differing: BTreeSet::from([PerceivedElement::Size]),
-        }),
-        description: described("rat", "dog"),
-        facts: BTreeMap::from([
-            trait_fact("carries_sickness", Heard),
-            trait_fact("flees_when_cornered", Heard),
-            trait_fact("furred", Confirmed),
-            part_fact("head", Confirmed),
-            part_fact("leg", Confirmed),
-            part_fact("tail", Confirmed),
-        ]),
+        recognised: Recognised {
+            tier: IdentificationTier::Kind,
+            subject: Some(SubjectId::from("rat")),
+            likeness: Some(Likeness {
+                differing: BTreeSet::from([PerceivedElement::Size]),
+            }),
+            description: described("rat", "dog"),
+            facts: BTreeMap::from([
+                trait_fact("carries_sickness", Heard),
+                trait_fact("flees_when_cornered", Heard),
+                trait_fact("furred", Confirmed),
+                part_fact("head", Confirmed),
+                part_fact("leg", Confirmed),
+                part_fact("tail", Confirmed),
+            ]),
+        },
     }
 }
 
@@ -133,14 +144,16 @@ pub fn snake() -> Percept {
         id: SNAKE,
         is_self: false,
         at: tile(16, 5),
-        tier: IdentificationTier::Category,
-        subject: Some(SubjectId::from("reptile")),
-        likeness: None,
-        description: described("reptile", "human"),
-        facts: BTreeMap::from([
-            trait_fact("scaled", TrustMark::Heard),
-            part_fact("head", TrustMark::Open),
-        ]),
+        recognised: Recognised {
+            tier: IdentificationTier::Category,
+            subject: Some(SubjectId::from("reptile")),
+            likeness: None,
+            description: described("reptile", "human"),
+            facts: BTreeMap::from([
+                trait_fact("scaled", TrustMark::Heard),
+                part_fact("head", TrustMark::Open),
+            ]),
+        },
     }
 }
 

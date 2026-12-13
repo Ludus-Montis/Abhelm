@@ -17,7 +17,7 @@ pub use advance::{Advance, AdvanceError, StopCondition, StopReason};
 pub use command::{Command, CommandScript, Direction};
 pub use perceived::{
     Aspect, Description, Descriptor, IdentificationTier, Likeness, PartKindId, PerceivedElement,
-    PerceivedGround, PerceivedView, Percept, PerceptId, SizeComparison, SubjectId, TileInSight,
-    TilePosition, TraitId, TrustMark,
+    PerceivedGround, PerceivedView, Percept, PerceptId, Recognised, SizeComparison, SubjectId,
+    TileInSight, TilePosition, TraitId, TrustMark,
 };
 pub use port::Port;

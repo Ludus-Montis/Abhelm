@@ -62,38 +62,50 @@ pub fn view<T>(
     (view, tags)
 }
 
+/// A sensed thing's recognition, its descriptor its size comparison (Decision 0297-2).
 fn believed(at: TilePosition, recognised: Recognised, is_self: bool) -> Believed {
+    let size = recognised.size_comparison.clone().map(|comparison| {
+        port::Descriptor::SizeComparison(port::SizeComparison {
+            nearest: subject(comparison.nearest),
+        })
+    });
     Believed {
         at: position(at),
-        subject: recognised.subject.map(subject),
+        recognised: port_recognised(recognised, size.into_iter().collect()),
+        is_self,
+    }
+}
+
+/// A ground's recognition, its descriptors its visible traits (Decision 0341-4).
+fn perceived_ground(ground: &RecognisedGround) -> port::PerceivedGround {
+    let traits = ground.descriptors.iter();
+    let descriptors = traits
+        .map(|id| port::Descriptor::Trait(port::TraitId(id.0.clone())))
+        .collect();
+    port::PerceivedGround {
+        recognised: port_recognised(ground.recognised.clone(), descriptors),
+    }
+}
+
+/// The one shape every inspectable thing crosses the port in (Decision 0364-1): its
+/// identification, then `descriptors` in class order, so no frontend orders them.
+fn port_recognised(recognised: Recognised, descriptors: Vec<port::Descriptor>) -> port::Recognised {
+    let subject_id = recognised.subject.map(subject);
+    port::Recognised {
         tier: tier(recognised.tier),
         likeness: recognised.likeness.map(|likeness| port::Likeness {
             differing: likeness.differing.into_iter().map(element).collect(),
         }),
-        size_comparison: recognised
-            .size_comparison
-            .map(|comparison| port::SizeComparison {
-                nearest: subject(comparison.nearest),
-            }),
+        description: port::Description {
+            identified_as: subject_id.clone(),
+            descriptors,
+        },
+        subject: subject_id,
         facts: recognised
             .facts
             .into_iter()
             .filter_map(|(aspect, mark)| Some((fact_aspect(aspect)?, trust(mark))))
             .collect(),
-        is_self,
-    }
-}
-
-fn perceived_ground(ground: &RecognisedGround) -> port::PerceivedGround {
-    port::PerceivedGround {
-        description: port::Description {
-            identified_as: ground.identified_as.clone().map(subject),
-            descriptors: ground
-                .descriptors
-                .iter()
-                .map(|id| port::Descriptor::Trait(port::TraitId(id.0.clone())))
-                .collect(),
-        },
     }
 }
 

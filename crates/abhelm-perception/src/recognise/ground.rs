@@ -1,6 +1,8 @@
 //! Ground recognition (Decision 0341-4): a ground is recognised by the creatures' rule
 //! (Decision 0137-2) over its visible traits, against the ground subjects the character
-//! holds Recognition for. Memoised per view: once per distinct ground in sight, not per tile.
+//! holds Recognition for, into the same [`Recognised`] a creature gets (Decision 0364-1):
+//! an exact kind or a likeness, with facts marked. Memoised per view: once per distinct
+//! ground in sight, not per tile.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -9,24 +11,25 @@ use abhelm_sim::space::GroundId;
 use abhelm_sim::traits::{TraitId, TraitRegistry};
 
 use super::elements::Visible;
-use super::{Subject, Subjects, match_kind};
+use super::{Recognised, Subject, Subjects, match_kind, trust, unknown};
 
 /// Each ground's traits in truth, by the key a tile holds; the launcher builds it from
 /// content. Perception's own, never crossing the port.
 pub type Grounds = BTreeMap<GroundId, BTreeSet<TraitId>>;
 
-/// What the character takes a ground to be.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+/// What the character takes a ground to be, and the traits it sees of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecognisedGround {
-    /// The held ground subject whose visible traits best overlap the ground's; none when
+    /// The held ground subject that is exact, else best overlaps (a likeness); unknown when
     /// none shares a trait.
-    pub identified_as: Option<SubjectId>,
-    /// The ground's traits sight reveals, in key order.
+    pub recognised: Recognised,
+    /// The ground's traits sight reveals, in key order: its descriptors.
     pub descriptors: BTreeSet<TraitId>,
 }
 
 /// What the character, holding `knowledge`, takes a ground with `traits` to be: the held
-/// ground subject that is exact, else shares the most visible traits; ties to the lower key.
+/// ground subject that is exact, else shares the most visible traits (a likeness); ties to
+/// the lower key.
 /// Bounded by the facts held plus the grounds held times the traits seen.
 pub fn recognise_ground(
     traits: &BTreeSet<TraitId>,
@@ -43,8 +46,12 @@ pub fn recognise_ground(
             _ => None,
         })
         .collect();
+    let mut recognised = match_kind(&perceived, &held).unwrap_or_else(unknown);
+    if let Some(subject) = &recognised.subject {
+        recognised.facts = trust::marks(subject, subjects, knowledge, &perceived);
+    }
     RecognisedGround {
-        identified_as: match_kind(&perceived, &held).and_then(|matched| matched.subject),
+        recognised,
         descriptors: perceived.traits().clone(),
     }
 }

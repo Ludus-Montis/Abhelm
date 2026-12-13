@@ -25,12 +25,12 @@ pub struct TileInSight {
     pub ground: PerceivedGround,
 }
 
-/// A tile's ground as the character perceives it (Decision 0341-4): the held ground subject
-/// it is taken to be, if any, then its visible traits.
+/// A tile's ground as the character perceives it (Decision 0341-4), recognised as a percept
+/// is (Decision 0364-1); its descriptors are its visible traits ([`Descriptor::Trait`]).
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct PerceivedGround {
-    /// What it is taken to be, then its visible traits as [`Descriptor::Trait`]s.
-    pub description: Description,
+    /// What it is taken to be, and what is perceived about it.
+    pub recognised: Recognised,
 }
 
 /// A tile by integer coordinates: `x` west to east, `y` north to south.
@@ -54,6 +54,17 @@ pub struct Percept {
     pub id: PerceptId,
     /// The tile it is believed to be on.
     pub at: TilePosition,
+    /// What it is taken to be, and what is perceived about it.
+    pub recognised: Recognised,
+    /// Whether this is the controlled character themself (Decision 0341-3); exactly one
+    /// percept of a view is, when the character is on a tile.
+    pub is_self: bool,
+}
+
+/// What a thing the character can inspect is taken to be, and how (Decision 0364-1): one
+/// shape for a percept, a perceived ground and anything inspectable after them.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Default)]
+pub struct Recognised {
     /// How specifically it is identified.
     pub tier: IdentificationTier,
     /// The held subject it is taken to be; none when unknown.
@@ -62,16 +73,13 @@ pub struct Percept {
     pub likeness: Option<Likeness>,
     /// What it is taken to be, then what is perceived about it (Decision 0297-2).
     pub description: Description,
-    /// Each trait and part of the matched subject, with how the character holds it.
+    /// Each aspect of the matched subject, with how the character holds it.
     pub facts: BTreeMap<Aspect, TrustMark>,
-    /// Whether this is the controlled character themself (Decision 0341-3); exactly one
-    /// percept of a view is, when the character is on a tile.
-    pub is_self: bool,
 }
 
 /// What a percept or a perceived ground is taken to be, then what is perceived about it, as data a frontend
 /// phrases (Decision 0297-2). No prose: the order is decided once, the words are not.
-#[derive(Clone, PartialEq, Eq, Debug, Default)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Default)]
 pub struct Description {
     /// The held subject it is taken to be; none when nothing held matches.
     pub identified_as: Option<SubjectId>,
@@ -88,18 +96,19 @@ pub enum Descriptor {
     Trait(TraitId),
 }
 
-/// How specifically a percept is identified.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+/// How specifically a thing is identified.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 pub enum IdentificationTier {
     /// Nothing held matches.
+    #[default]
     Unknown,
     /// A held classification it fits.
     Category,
-    /// A held creature kind, exact or as a likeness.
+    /// A held kind (a creature kind or a ground), exact or as a likeness.
     Kind,
 }
 
-/// A kind-tier match that is not exact ("like a rat").
+/// A kind-tier match that is not exact ("like a rat", "like grass").
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub struct Likeness {
     /// The perceived elements where it differs from its kind.

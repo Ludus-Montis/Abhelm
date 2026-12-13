@@ -62,7 +62,7 @@ fn aspects(subject: Option<&Subject>) -> Vec<Aspect> {
             .map(Aspect::Trait)
             .chain(parts.keys().cloned().map(Aspect::Part))
             .collect(),
-        // A creature is never matched to a ground, so a ground has no facts shown here.
-        Some(Subject::Ground { .. }) | None => Vec::new(),
+        Some(Subject::Ground { traits }) => traits.iter().cloned().map(Aspect::Trait).collect(),
+        None => Vec::new(),
     }
 }

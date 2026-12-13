@@ -55,8 +55,8 @@ fn a_started_scenario_perceives_the_actors_in_sight_through_content() {
     let [wolf] = others.as_slice() else {
         panic!("one other percept, not {:?}", view.percepts);
     };
-    assert_eq!(wolf.tier, IdentificationTier::Kind);
-    assert_eq!(wolf.subject, Some(SubjectId::from("grey_wolf")));
+    assert_eq!(wolf.recognised.tier, IdentificationTier::Kind);
+    assert_eq!(wolf.recognised.subject, Some(SubjectId::from("grey_wolf")));
     assert_eq!(view.tiles.len(), 2);
 }
 

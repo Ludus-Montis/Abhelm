@@ -113,7 +113,7 @@ fn ground_at(view: &PerceivedView, x: u32) -> &Description {
         .iter()
         .find(|tile| tile.at == at)
         .expect("in sight");
-    &tile.ground.description
+    &tile.ground.recognised.description
 }
 
 fn seen(keys: &[&str]) -> Vec<Descriptor> {
@@ -133,6 +133,55 @@ fn held_grass_is_identified_as_grass_with_its_visible_traits() {
     let ground = ground_at(&view, 1);
     assert_eq!(ground.identified_as, Some(api::SubjectId::from("grass")));
     assert_eq!(ground.descriptors, seen(&GRASS));
+}
+
+/// Decision 0364-1: a ground is recognised into the same shape a percept is.
+#[test]
+fn held_grass_is_a_kind_whose_seen_traits_are_marked_visible() {
+    let mut port = world(vec![vec!["grass", "grass"]], &["grass"], &table());
+
+    let view = look(&mut port);
+
+    let tile = view
+        .tiles
+        .iter()
+        .find(|tile| tile.at.x == 1)
+        .expect("in sight");
+    let recognised = &tile.ground.recognised;
+    assert_eq!(recognised.tier, api::IdentificationTier::Kind);
+    assert_eq!(recognised.subject, Some(api::SubjectId::from("grass")));
+    assert_eq!(recognised.likeness, None);
+    let visible = GRASS.map(|key| {
+        let aspect = api::Aspect::Trait(api::TraitId::from(key));
+        (aspect, api::TrustMark::Visible)
+    });
+    assert_eq!(recognised.facts, BTreeMap::from(visible));
+}
+
+/// Decision 0364-1: unheld brush beside held grass reads as like grass, with how it differs.
+#[test]
+fn unheld_brush_is_likened_to_held_grass_with_how_it_differs() {
+    let mut port = world(vec![vec!["grass", "brush"]], &["grass"], &table());
+
+    let view = look(&mut port);
+
+    let tile = view
+        .tiles
+        .iter()
+        .find(|tile| tile.at.x == 1)
+        .expect("in sight");
+    let recognised = &tile.ground.recognised;
+    assert_eq!(recognised.tier, api::IdentificationTier::Kind);
+    assert_eq!(recognised.subject, Some(api::SubjectId::from("grass")));
+    let differing =
+        ["dense", "low", "short"].map(|key| api::PerceivedElement::Trait(api::TraitId::from(key)));
+    assert_eq!(
+        recognised.likeness,
+        Some(api::Likeness {
+            differing: BTreeSet::from(differing)
+        })
+    );
+    assert_eq!(recognised.description.descriptors, seen(&BRUSH));
 }
 
 #[test]
@@ -235,5 +284,8 @@ fn a_ground_trait_sight_does_not_reveal_is_not_described() {
     );
 
     assert_eq!(recognised.descriptors, ids(&GRASS));
-    assert_eq!(recognised.identified_as, Some(SubjectId::from("grass")));
+    assert_eq!(
+        recognised.recognised.subject,
+        Some(SubjectId::from("grass"))
+    );
 }

@@ -24,7 +24,7 @@ pub fn glyph(subject: Option<&SubjectId>) -> char {
 /// The glyph for a perceived ground, by the held ground it is identified as (Decision
 /// 0341-4); `?` for one identified as nothing, or as a ground not in the table.
 pub fn ground_glyph(ground: &PerceivedGround) -> char {
-    let identified_as = ground.description.identified_as.as_ref();
+    let identified_as = ground.recognised.description.identified_as.as_ref();
     match identified_as.map(|subject| subject.0.as_str()) {
         Some("grass") => '.',
         Some("brush") => '"',

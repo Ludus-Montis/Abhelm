@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use abhelm_api::{
     Aspect, Command, Descriptor, IdentificationTier, PerceivedElement, PerceivedView, Percept,
-    SizeComparison, StopCondition, SubjectId, Ticks, TrustMark,
+    Recognised, SizeComparison, StopCondition, SubjectId, Ticks, TrustMark,
 };
 use abhelm_content::CheckedContent;
 use abhelm_scenario::{Scenario, run, start};
@@ -44,7 +44,7 @@ fn each_creature_reads_at_the_tier_the_character_knows_it() {
         .percepts
         .iter()
         .filter(|percept| !percept.is_self)
-        .map(|percept| (percept.tier, percept.subject.clone()))
+        .map(|percept| (percept.recognised.tier, percept.recognised.subject.clone()))
         .collect();
     seen.sort_by_key(|(_, subject)| subject.clone());
     assert_eq!(
@@ -94,7 +94,7 @@ fn the_showcase_runs_to_the_same_digest_twice() {
 fn percept_of(view: &PerceivedView, subject: &str) -> Percept {
     view.percepts
         .iter()
-        .find(|percept| percept.subject == Some(SubjectId::from(subject)))
+        .find(|percept| percept.recognised.subject == Some(SubjectId::from(subject)))
         .cloned()
         .expect("a percept for the subject")
 }
@@ -103,18 +103,20 @@ fn percept_of(view: &PerceivedView, subject: &str) -> Percept {
 fn the_wolf_reads_as_its_kind_with_its_held_trait_confirmed() {
     let view = view(&showcase());
     let wolf = percept_of(&view, "grey_wolf");
-    assert_eq!(wolf.likeness, None, "an exact kind");
+    assert_eq!(wolf.recognised.likeness, None, "an exact kind");
     assert_eq!(
-        wolf.facts.get(&Aspect::Part("leg".into())),
+        wolf.recognised.facts.get(&Aspect::Part("leg".into())),
         Some(&TrustMark::Confirmed)
     );
     assert_eq!(
-        wolf.facts.get(&Aspect::Part("heart".into())),
+        wolf.recognised.facts.get(&Aspect::Part("heart".into())),
         None,
         "an unheld, unperceived aspect is not shown"
     );
     assert_eq!(
-        wolf.facts.get(&Aspect::Trait("fears_fire".into())),
+        wolf.recognised
+            .facts
+            .get(&Aspect::Trait("fears_fire".into())),
         Some(&TrustMark::Confirmed),
         "a held trait of the wolf (step 12)"
     );
@@ -123,9 +125,11 @@ fn the_wolf_reads_as_its_kind_with_its_held_trait_confirmed() {
 #[test]
 fn the_view_matches_the_target_view() {
     let view = view(&showcase());
-    let marks = |percept: &Percept| -> Vec<TrustMark> { percept.facts.values().copied().collect() };
+    let marks = |recognised: &Recognised| -> Vec<TrustMark> {
+        recognised.facts.values().copied().collect()
+    };
 
-    let rat = percept_of(&view, "rat");
+    let rat = &percept_of(&view, "rat").recognised;
     let likeness = rat.likeness.as_ref().expect("a likeness of a rat");
     assert_eq!(likeness.differing, [PerceivedElement::Size].into());
     assert_eq!(
@@ -139,7 +143,7 @@ fn the_view_matches_the_target_view() {
         Some(&TrustMark::Heard)
     );
 
-    let snake = percept_of(&view, "reptile");
+    let snake = &percept_of(&view, "reptile").recognised;
     assert_eq!(snake.tier, IdentificationTier::Category);
     assert_eq!(snake.likeness, None);
     assert_eq!(
@@ -158,7 +162,7 @@ fn the_view_matches_the_target_view() {
         Some(&TrustMark::Visible)
     );
     assert!(
-        !marks(&rat).contains(&TrustMark::Open) && !marks(&snake).contains(&TrustMark::Open),
+        !marks(rat).contains(&TrustMark::Open) && !marks(snake).contains(&TrustMark::Open),
         "nothing is open until #282"
     );
 }
