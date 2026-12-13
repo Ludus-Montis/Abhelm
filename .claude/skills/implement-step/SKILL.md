@@ -20,7 +20,8 @@ One step per session, one PR per step. **Never merge.**
   from that one, at any stacking depth. With two or more unmerged needs, stop and say what
   it waits for. A stacked branch is updated only by merging its base in: never rebase or
   force-push it (Decision 0221-3).
-- If the spec is silent or ambiguous on something the step needs, ask the owner. Record the
+- If the spec is silent or ambiguous on something the step needs, ask the owner (a cascade step posts the
+  blocked report from step 7.3 and ends). Record the
   answer in the spec (or a Decision draft) in this PR.
 
 ## 1. Branch

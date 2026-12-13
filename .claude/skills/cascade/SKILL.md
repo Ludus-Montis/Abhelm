@@ -91,11 +91,12 @@ A step is ready when:
    the record as **Wake:**.
 4. Write **Plan:** on the record: every step in run order, each with its base and what it
    waits on. Check Touches overlap and stacking (Decision 0221-3) once, here. In auto mode
-   the plan holds the steps picked so far, and grows as more are picked.
+   the plan holds the steps picked so far; extending it re-runs the check for the added
+   steps.
 5. Start the ready steps (below), then end the turn. The wakes carry the rest.
 6. A record that still has **Coordinator task:** (#293, #312, #386) is migrated at its next
    run: write **Coordinator session:** and **Wake:** as above, `delete_trigger` the old task,
-   and drop the line.
+   and drop the line. Write **Plan:** too.
 
 ## Starting the ready steps
 For **every** ready step (no cap):
@@ -174,7 +175,8 @@ acted. A wake may arrive twice or out of order; each run reconciles, so that cha
    list the question under "Waiting on the owner". **Blocked or failed** always sets State to
    `paused`, lists it under "Waiting on the owner", notifies the owner and starts nothing new
    until they answer.
-5. Otherwise, work out Ready again (from **Plan:**, without re-reading the specs) and start every ready step. Never start a step twice.
+5. Otherwise, work out Ready again (from **Plan:**, without re-reading
+   the specs) and start every ready step. Never start a step twice.
    If a cascade PR is conflicting after its base merged or changed, start **one restack
    session** for that stack (unless one is already running; list it under Running as
    `restack <stack> — <session link>`, so later runs see it): it merges each base into the
