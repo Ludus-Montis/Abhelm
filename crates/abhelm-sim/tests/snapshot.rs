@@ -101,8 +101,8 @@ fn the_same_state_digests_equal_and_a_one_field_change_differs() {
 
 /// Pinned: a change to the snapshot format or the hash changes this, and with it every golden
 /// run. Change it only with the format change that caused it.
-/// Last changed by spec 0137 step 6a: `save_version` 5, the `body` component kind.
-const NEW_SIM_DIGEST: u64 = 5_929_466_498_356_980_608;
+/// Last changed by spec 0341 step 1: `save_version` 6, the `underway` and `walking_pace` kinds.
+const NEW_SIM_DIGEST: u64 = 1_625_754_695_740_934_705;
 
 #[test]
 fn a_known_small_state_digests_to_the_pinned_constant() {

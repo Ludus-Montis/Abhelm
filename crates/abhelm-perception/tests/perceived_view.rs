@@ -28,7 +28,7 @@ fn three_creatures_in_sight_are_three_percepts_with_the_tiles_in_sight() {
             .iter()
             .all(|tile| tile.ground == api::GroundId::from("grass"))
     );
-    assert_eq!(view.percepts.len(), 3);
+    assert_eq!(view.percepts.len(), 4, "three creatures and the character");
     let wolf = on(&view, WOLF_AT).expect("the wolf is perceived");
     assert_eq!(wolf.tier, api::IdentificationTier::Kind);
     assert_eq!(wolf.subject, Some(api::SubjectId::from("grey_wolf")));

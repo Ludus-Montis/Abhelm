@@ -8,7 +8,9 @@
 
 use std::collections::BTreeMap;
 
-use abhelm_api::{AdvanceError, Command, CommandScript, Port, StopCondition, StopReason};
+use abhelm_api::{
+    AdvanceError, Command, CommandScript, Direction, Port, StopCondition, StopReason,
+};
 use abhelm_perception::sim_port::{Perception, SimPort};
 use abhelm_quantities::{Tick, Ticks};
 use abhelm_sim::action::Action;
@@ -112,4 +114,42 @@ fn no_controlled_character_reaches_the_port_as_its_own_reason() {
         .unwrap();
 
     assert_eq!(advance.reason, StopReason::NoControlledCharacter);
+}
+
+#[test]
+fn a_move_through_the_port_steps_in_every_direction_and_a_missing_pace_is_refused() {
+    use abhelm_quantities::{Length, Speed};
+    use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
+
+    let directions = [
+        (Direction::North, (1, 0)),
+        (Direction::NorthEast, (2, 0)),
+        (Direction::East, (2, 1)),
+        (Direction::SouthEast, (2, 2)),
+        (Direction::South, (1, 2)),
+        (Direction::SouthWest, (0, 2)),
+        (Direction::West, (0, 1)),
+        (Direction::NorthWest, (0, 0)),
+    ];
+    for (direction, (x, y)) in directions {
+        let rows = vec![vec![GroundId::from("grass"); 3]; 3];
+        let mut sim = Sim::on_map(1, DetailMap::from_rows(rows, Length(1.0)).unwrap());
+        let character = sim.controlled();
+        sim.place(character, TilePosition { x: 1, y: 1 }).unwrap();
+        sim.give_walking_pace(character, Speed(1.4)).unwrap();
+        let mut port = SimPort::new(sim, Perception::default());
+
+        port.advance(vec![Command::Move(direction)], StopCondition::NeedsDecision)
+            .unwrap();
+
+        let at = port.sim().position(port.sim().controlled());
+        assert_eq!(at, Some(TilePosition { x, y }), "{direction:?}");
+    }
+
+    let mut paceless = SimPort::new(Sim::new(1), Perception::default());
+    let refused = paceless.advance(
+        vec![Command::Move(Direction::East)],
+        StopCondition::NeedsDecision,
+    );
+    assert_eq!(refused.err(), Some(AdvanceError::CannotWalk));
 }

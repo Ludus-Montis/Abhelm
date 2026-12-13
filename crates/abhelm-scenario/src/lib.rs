@@ -9,6 +9,7 @@
 //! may name it (`xtask arch-check`); the frontend's own code sees only `abhelm-api`.
 
 mod body_copy;
+mod content_root;
 mod knowledge;
 mod map;
 mod perception;
@@ -18,11 +19,13 @@ mod spawning;
 #[cfg(feature = "showcase-truth")]
 mod truth;
 
+pub use content_root::{content_root, running_content_root};
 pub use knowledge::{KnowledgeError, ScenarioAspect, ScenarioEvidence, ScenarioFact};
 pub use map::{ScenarioMap, ScenarioPosition};
 pub use run_record::{RunRecord, build, run, start};
 pub use scenario::{
-    Scenario, ScenarioActor, ScenarioCharacter, ScenarioCommand, ScenarioError, ScriptEntry,
+    Scenario, ScenarioActor, ScenarioCharacter, ScenarioCommand, ScenarioDirection, ScenarioError,
+    ScriptEntry,
 };
 pub use spawning::load_content;
 #[cfg(feature = "showcase-truth")]

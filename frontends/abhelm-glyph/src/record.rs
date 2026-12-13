@@ -29,6 +29,7 @@ fn percept(percept: &Percept) -> Value {
         .collect();
     json!({
         "at": position(percept.at),
+        "is_self": percept.is_self,
         "tier": tier_name(percept.tier),
         "subject": percept.subject.as_ref().map(|subject| subject.0.as_str()),
         "likeness": percept.likeness.as_ref().map(|likeness| json!({

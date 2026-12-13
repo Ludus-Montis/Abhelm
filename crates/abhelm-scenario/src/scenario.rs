@@ -5,9 +5,9 @@
 //! `character.position` (spec 0137 step 6a).
 
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use abhelm_api::{AdvanceError, Command, CommandScript};
+use abhelm_api::{AdvanceError, Command, CommandScript, Direction};
 use abhelm_content::{ContentErrors, CreatureId, GroundId};
 use abhelm_quantities::{Seconds, Tick, TickConversionError, Ticks};
 use abhelm_sim::sim::SpawnError;
@@ -63,6 +63,9 @@ pub struct ScenarioCharacter {
     /// How far it sees, in metres (spec 0137 step 8); 0, its own tile only, if left out.
     #[serde(default)]
     pub sight_range: f64,
+    /// How fast it walks, in metres per second (spec 0341 step 1); without one it cannot step.
+    #[serde(default)]
+    pub walking_pace: Option<f64>,
 }
 
 /// One command of a scenario's script and the tick it is given at.
@@ -81,6 +84,45 @@ pub struct ScriptEntry {
 pub enum ScenarioCommand {
     /// Wait this many seconds.
     Wait(f64),
+    /// Step one tile in this direction.
+    Move(ScenarioDirection),
+}
+
+/// A direction a scenario's character steps, as the scenario writes it.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum ScenarioDirection {
+    /// Toward row 0.
+    North,
+    /// Up and to the right.
+    NorthEast,
+    /// To the right.
+    East,
+    /// Down and to the right.
+    SouthEast,
+    /// Down.
+    South,
+    /// Down and to the left.
+    SouthWest,
+    /// To the left.
+    West,
+    /// Up and to the left.
+    NorthWest,
+}
+
+impl From<ScenarioDirection> for Direction {
+    fn from(direction: ScenarioDirection) -> Self {
+        match direction {
+            ScenarioDirection::North => Direction::North,
+            ScenarioDirection::NorthEast => Direction::NorthEast,
+            ScenarioDirection::East => Direction::East,
+            ScenarioDirection::SouthEast => Direction::SouthEast,
+            ScenarioDirection::South => Direction::South,
+            ScenarioDirection::SouthWest => Direction::SouthWest,
+            ScenarioDirection::West => Direction::West,
+            ScenarioDirection::NorthWest => Direction::NorthWest,
+        }
+    }
 }
 
 impl Scenario {
@@ -124,6 +166,7 @@ impl Scenario {
             .map(|entry| {
                 let command = match entry.command {
                     ScenarioCommand::Wait(seconds) => Command::Wait(ticks(seconds)?),
+                    ScenarioCommand::Move(direction) => Command::Move(direction.into()),
                 };
                 Ok((Tick(entry.tick), command))
             })
@@ -142,6 +185,13 @@ pub(crate) fn ticks(seconds: f64) -> Result<Ticks, ScenarioError> {
 pub enum ScenarioError {
     /// The file can't be read or the record can't be written.
     Io(std::io::Error),
+    /// Neither the executable's folder nor the working directory holds a `content/`.
+    NoContent {
+        /// The folder beside the executable.
+        exe_dir: PathBuf,
+        /// The working directory.
+        working_dir: PathBuf,
+    },
     /// The JSON isn't a scenario.
     Json(serde_json::Error),
     /// A duration that can't become ticks.
@@ -183,6 +233,10 @@ impl fmt::Display for ScenarioError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ScenarioError::Io(error) => error.fmt(formatter),
+            ScenarioError::NoContent {
+                exe_dir,
+                working_dir,
+            } => no_content(formatter, exe_dir, working_dir),
             ScenarioError::Json(error) => write!(formatter, "not a scenario: {error}"),
             ScenarioError::Duration(error) => write!(formatter, "a duration: {error}"),
             ScenarioError::Content(errors) => write!(formatter, "the content: {errors}"),
@@ -217,6 +271,20 @@ impl fmt::Display for ScenarioError {
             ScenarioError::Snapshot(error) => write!(formatter, "the end snapshot: {error}"),
         }
     }
+}
+
+/// The message for a missing `content/`, naming both folders looked in.
+fn no_content(
+    formatter: &mut fmt::Formatter<'_>,
+    exe_dir: &Path,
+    working_dir: &Path,
+) -> fmt::Result {
+    write!(
+        formatter,
+        "no content/ beside the executable ({}) or in the working directory ({})",
+        exe_dir.display(),
+        working_dir.display()
+    )
 }
 
 impl std::error::Error for ScenarioError {}

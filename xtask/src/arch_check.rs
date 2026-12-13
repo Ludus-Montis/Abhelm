@@ -21,7 +21,7 @@ use serde_json::Value;
 use crate::banned_names::collect_rust_files;
 
 /// The workspace crates each named crate may depend on.
-const ALLOW_LIST: [(&str, &[&str]); 9] = [
+const ALLOW_LIST: [(&str, &[&str]); 10] = [
     ("abhelm-storage", &[]),
     ("abhelm-quantities", &[]),
     // Trait types and expansion, shared by content and the sim (Decision 0044-1).
@@ -36,6 +36,8 @@ const ALLOW_LIST: [(&str, &[&str]); 9] = [
         &["abhelm-sim", "abhelm-api", "abhelm-quantities"],
     ),
     ("abhelm-api", &["abhelm-quantities"]),
+    // Belief-side: sees only the port, so any frontend may share it (Decision 0341-1).
+    ("abhelm-play", &["abhelm-api"]),
     (
         "abhelm-scenario",
         &[
@@ -53,8 +55,9 @@ const ALLOW_LIST: [(&str, &[&str]); 9] = [
 const CONFINED: [(&str, &[&str]); 1] = [("hecs", &["abhelm-storage"])];
 /// The directory whose crates are frontends.
 const FRONTENDS: &str = "frontends";
-/// The workspace crates a frontend may depend on: the port, and the launchers.
-const FRONTEND_ALLOW_LIST: &[&str] = &["abhelm-api", "abhelm-scenario"];
+/// The workspace crates a frontend may depend on: the port, the belief-side crates (which
+/// depend only on the port and each other, by their own allow-lists) and the launchers.
+const FRONTEND_ALLOW_LIST: &[&str] = &["abhelm-api", "abhelm-play", "abhelm-scenario"];
 /// The launchers: crates only a frontend's binary root file may name (Decision 0026-1).
 const LAUNCHERS: [&str; 1] = ["abhelm-scenario"];
 

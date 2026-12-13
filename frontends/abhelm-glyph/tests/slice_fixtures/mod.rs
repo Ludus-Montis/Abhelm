@@ -56,10 +56,25 @@ fn described(taken_as: &str, size_of: &str) -> Description {
     }
 }
 
+/// The character themself, perceived on `at` (Decision 0341-3).
+pub fn character(at: TilePosition) -> Percept {
+    Percept {
+        id: PerceptId(99),
+        is_self: true,
+        at,
+        tier: IdentificationTier::Unknown,
+        subject: None,
+        likeness: None,
+        description: Description::default(),
+        facts: BTreeMap::new(),
+    }
+}
+
 pub fn wolf() -> Percept {
     use TrustMark::Confirmed;
     Percept {
         id: WOLF,
+        is_self: false,
         at: tile(15, 1),
         tier: IdentificationTier::Kind,
         subject: Some(SubjectId::from("grey_wolf")),
@@ -84,6 +99,7 @@ pub fn giant_rat() -> Percept {
     use TrustMark::{Confirmed, Heard};
     Percept {
         id: RAT,
+        is_self: false,
         at: tile(17, 3),
         tier: IdentificationTier::Kind,
         subject: Some(SubjectId::from("rat")),
@@ -105,6 +121,7 @@ pub fn giant_rat() -> Percept {
 pub fn snake() -> Percept {
     Percept {
         id: SNAKE,
+        is_self: false,
         at: tile(16, 5),
         tier: IdentificationTier::Category,
         subject: Some(SubjectId::from("reptile")),
@@ -132,7 +149,7 @@ pub fn slice_view() -> Advance {
         perceived: PerceivedView {
             character_at: Some(tile(7, 3)),
             tiles,
-            percepts: vec![wolf(), giant_rat(), snake()],
+            percepts: vec![wolf(), giant_rat(), snake(), character(tile(7, 3))],
         },
     }
 }

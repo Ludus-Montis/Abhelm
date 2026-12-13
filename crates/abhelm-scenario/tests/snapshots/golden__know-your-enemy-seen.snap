@@ -3,7 +3,7 @@ source: crates/abhelm-scenario/tests/golden.rs
 expression: record.snapshot
 ---
 {
-  "save_version": 5,
+  "save_version": 6,
   "seed": 137,
   "tick": 1000,
   "controlled": 4294967296,
@@ -635,7 +635,9 @@ expression: record.snapshot
           }
         }
       }
-    ]
+    ],
+    "underway": [],
+    "walking_pace": []
   },
   "scheduler_queue": [
     {

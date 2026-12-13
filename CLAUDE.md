@@ -23,9 +23,9 @@ This file points to the rules; it doesn't copy them. The process is `docs/proces
 - **Name from the glossary** (`docs/reference/glossary.md`): look a concept up before
   naming it; add a missing term in the same PR. No generic names, no unit suffixes:
   units are types (Decisions 0009-1, 0009-2).
-- **The frontend never sees truth.** Frontends depend only on `abhelm-api`. Sim code
-  follows `docs/process/sim-rules.md`: determinism, rules over cases, order independence,
-  bounded work.
+- **The frontend never sees truth.** Frontends depend only on `abhelm-api` and belief-side
+  crates (`abhelm-play`). Sim code follows `docs/process/sim-rules.md`: determinism, rules
+  over cases, order independence, bounded work.
 - **Decisions are append-only** and only the owner authorises one
   (`docs/decisions/README.md`). Decisions and specs take the number of the issue that
   raised them.

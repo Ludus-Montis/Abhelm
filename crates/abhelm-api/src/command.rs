@@ -9,6 +9,31 @@ use crate::{Advance, AdvanceError, Port, StopCondition};
 pub enum Command {
     /// Do nothing for the span; a decision is needed again when it ends.
     Wait(Ticks),
+    /// Step one tile; a decision is needed again when the step ends. Never refused: a step
+    /// into a held tile or off the map spends its time and stays (Decision 0341-2).
+    Move(Direction),
+}
+
+/// One of the eight ways to step to a neighbouring tile, as `TilePosition` is a place on the
+/// grid. North is toward row 0.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Direction {
+    /// Toward row 0.
+    North,
+    /// Up and to the right.
+    NorthEast,
+    /// To the right.
+    East,
+    /// Down and to the right.
+    SouthEast,
+    /// Down.
+    South,
+    /// Down and to the left.
+    SouthWest,
+    /// To the left.
+    West,
+    /// Up and to the left.
+    NorthWest,
 }
 
 /// A run's commands, each given at its tick. Entries are in tick order.

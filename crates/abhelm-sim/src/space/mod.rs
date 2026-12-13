@@ -4,6 +4,7 @@
 //! spawn, despawn and move, so a range query visits only the tiles in range.
 
 mod detail_map;
+mod direction;
 
 use std::fmt;
 
@@ -11,6 +12,7 @@ use abhelm_quantities::Length;
 use abhelm_storage::{EntityId, World};
 
 pub use detail_map::{DetailMap, DetailMapError, GroundId};
+pub use direction::Direction;
 
 /// A tile of the detail map, by integer coordinates: `x` west to east, `y` north to south.
 /// An entity's truth position, held as its component.
@@ -96,6 +98,31 @@ impl Space {
         let slot = occupants.partition_point(|occupant| occupant.to_bits() < entity.to_bits());
         occupants.insert(slot, entity);
         Ok(())
+    }
+
+    /// How far one step in `direction` goes, centre to centre.
+    pub(crate) fn step_length(&self, direction: Direction) -> Length {
+        direction.length(self.map.tile_size())
+    }
+
+    /// Moves `entity` one tile in `direction` if that tile is on the map and holds nothing;
+    /// otherwise it stays. Either way nothing is reported: a blocked step reveals nothing
+    /// (Decision 0341-2). One tile's occupancy is read, whatever the map's size.
+    pub(crate) fn step(&mut self, world: &mut World, entity: EntityId, direction: Direction) {
+        let Some(from) = world.get::<TilePosition>(entity).map(|at| *at) else {
+            return;
+        };
+        let Some(to) = direction.neighbour_of(from) else {
+            return;
+        };
+        let free = self
+            .map
+            .tile_index(to)
+            .and_then(|tile| self.occupancy.get(tile))
+            .is_some_and(Vec::is_empty);
+        if free {
+            self.place(world, entity, to).ok();
+        }
     }
 
     /// The distance between the centres of two tiles.

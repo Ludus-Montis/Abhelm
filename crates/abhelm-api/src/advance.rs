@@ -47,6 +47,8 @@ pub struct Advance {
 pub enum AdvanceError {
     /// A command came while the controlled character was busy, or two came at once.
     NotAwaitingDecision,
+    /// A step for a character that has no walking pace.
+    CannotWalk,
     /// A tick limit or an action's end would pass the last tick.
     PastLastTick,
     /// The world broke one of its own rules: a bug, never bad input.
@@ -59,6 +61,7 @@ impl fmt::Display for AdvanceError {
             AdvanceError::NotAwaitingDecision => {
                 "the controlled character is not awaiting a decision"
             }
+            AdvanceError::CannotWalk => "the character cannot walk",
             AdvanceError::PastLastTick => "that would pass the last tick",
             AdvanceError::SimFault => "the sim broke one of its own rules",
         })
