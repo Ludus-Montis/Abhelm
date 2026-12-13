@@ -183,7 +183,8 @@ Scenarios:
 - Given the usage limit refuses `create_session`, then the resume is one `send_later` into
   the coordinator session at the reset time (Decision 0221-2).
 - Given the cascade is done or stopped, then it tears down **Wake:** (deletes the task, or
-  unsubscribes and closes the inbox PR) and cancels any pending resume.
+  unsubscribes and asks the owner to close the inbox PR, since an agent may not close a
+  PR) and cancels any pending resume.
 - Given a record that still has **Coordinator task:** (#293, #312, #386), then the next run
   replaces it with **Coordinator session:** and **Wake:**, and deletes the old task.
 - Given workflow "Build" and the session table, then they describe the coordinator session
