@@ -8,7 +8,7 @@ jobs:
   comment:
     runs-on: ubuntu-latest
     steps:
-      - run: gh pr comment "$PR" --repo "$REPO" --body "spike-inbox bot comment at $(date -u +%H:%M:%S)Z"
+      - run: gh pr comment "$PR" --repo "$REPO" --body "spike-inbox bot comment 2 at $(date -u +%H:%M:%S)Z"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
