@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 
 CASCADE = "cascade"
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)", re.IGNORECASE)
@@ -35,6 +36,15 @@ def comment_once(client, number, line):
         client.comment(number, line)
 
 
+def wake_coordinator(client, inbox, line):
+    """Comment on the inbox PR. The record comment is the fact and the wake is best effort, so a
+    refused comment (HTTP 403) is logged, not raised."""
+    try:
+        comment_once(client, inbox, line)
+    except urllib.error.HTTPError as error:
+        print(f"inbox PR #{inbox}: comment refused ({error.code}); the coordinator is not woken")
+
+
 def report(client, number, action, merged):
     """Comment the PR's ready or closed outcome on each cascade record its step issues block
     (closed only) and on that record's inbox PR (ready and closed)."""
@@ -54,7 +64,7 @@ def report(client, number, action, merged):
                 comment_once(client, blocked["number"], line)
             wake = WAKE.search(blocked["body"])
             if wake:
-                comment_once(client, int(wake.group(1)), line)
+                wake_coordinator(client, int(wake.group(1)), line)
 
 
 def main():

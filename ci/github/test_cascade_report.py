@@ -3,6 +3,7 @@
 
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -126,6 +127,18 @@ class InboxTest(unittest.TestCase):
         self.client.records[20]["body"] = "**Wake:** trig_abc\n"
         cascade_report.report(self.client, 50, "ready_for_review", False)
         self.assertEqual(self.client.comments, [])
+
+    def test_a_refused_inbox_comment_does_not_fail_the_report(self):
+        real = self.client.comment
+
+        def refuse_inbox(number, body):
+            if number == 99:
+                raise urllib.error.HTTPError(INBOX_URL, 403, "Forbidden", {}, None)
+            real(number, body)
+
+        self.client.comment = refuse_inbox
+        cascade_report.report(self.client, 50, "closed", True)
+        self.assertIn((20, f"Step 2: merged — {PR_URL}"), self.client.comments)
 
     def test_an_unrelated_action_posts_nothing(self):
         cascade_report.report(self.client, 50, "opened", False)
