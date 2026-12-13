@@ -150,7 +150,9 @@ expression: record.snapshot
         }
       }
     ],
+    "dead": [],
     "knowledge": [],
+    "posture": [],
     "repeat_action": [
       {
         "entity": 4294967297,

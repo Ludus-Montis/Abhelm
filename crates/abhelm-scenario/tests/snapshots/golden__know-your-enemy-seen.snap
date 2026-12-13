@@ -434,6 +434,7 @@ expression: record.snapshot
         }
       }
     ],
+    "dead": [],
     "knowledge": [
       {
         "entity": 4294967296,
@@ -563,6 +564,7 @@ expression: record.snapshot
         ]
       }
     ],
+    "posture": [],
     "repeat_action": [
       {
         "entity": 4294967297,
