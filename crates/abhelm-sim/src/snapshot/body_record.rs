@@ -1,12 +1,14 @@
-//! A creature's [`Body`] as a snapshot writes it: plain keys and tags (Decision 0004-8).
+//! A creature's [`Body`] and its state as a snapshot writes them: plain keys and tags
+//! (Decision 0004-8).
 
 use std::collections::BTreeMap;
 
 use abhelm_quantities::Length;
+use abhelm_storage::ComponentRegistry;
 use abhelm_traits::Sense;
 use serde::{Deserialize, Serialize};
 
-use crate::body::{Body, Part, PartId, PartKindId};
+use crate::body::{Body, Dead, Part, PartId, PartKindId, Posture};
 
 /// A [`Body`]: its parts by id, and its size in metres.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -80,4 +82,38 @@ pub(crate) fn body(record: BodyRecord) -> Body {
         parts,
         size: record.size.map(Length),
     }
+}
+
+/// A body's [`Posture`] (Decision 0341-5). Only a lying body holds one.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum PostureRecord {
+    Standing,
+    Lying,
+}
+
+/// Registers a body's state: whether it is [`Dead`] and how it is held.
+pub(super) fn register_body_state(
+    registry: &mut ComponentRegistry<serde_json::Value, serde_json::Error>,
+) {
+    registry.register::<Dead>(
+        "dead",
+        |_| Ok(serde_json::Value::Bool(true)),
+        |value| serde_json::from_value::<bool>(value).map(|_| Dead),
+    );
+    registry.register::<Posture>(
+        "posture",
+        |posture| {
+            serde_json::to_value(match posture {
+                Posture::Standing => PostureRecord::Standing,
+                Posture::Lying => PostureRecord::Lying,
+            })
+        },
+        |value| {
+            serde_json::from_value::<PostureRecord>(value).map(|record| match record {
+                PostureRecord::Standing => Posture::Standing,
+                PostureRecord::Lying => Posture::Lying,
+            })
+        },
+    );
 }

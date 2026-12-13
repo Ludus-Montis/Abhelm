@@ -1,7 +1,8 @@
 //! A creature's body (Decision 0078-3): the parts it owns and its size. A scenario copies a
 //! creature's body plan into it at spawn; from then on the creature owns it, and nothing
 //! points back at the plan. Sensing reads it (Decision 0137-4): a part shows only to the
-//! senses that reveal it.
+//! senses that reveal it. A body can die: [`Dead`] is a state on the same entity, and it
+//! lies ([`Posture`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -50,4 +51,20 @@ pub struct Body {
     pub parts: BTreeMap<PartId, Part>,
     /// How big it is, if content says.
     pub size: Option<Length>,
+}
+
+/// A body's state once it has died (a component; Decision 0341-5, design 09): the same
+/// entity stays where it was, stops acting and lies. Sight never reports it as such.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Dead;
+
+/// How a body is held (Decision 0341-5). A body stands unless something lays it down, so
+/// only a lying body holds the component.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Posture {
+    /// Upright on its feet.
+    #[default]
+    Standing,
+    /// On the ground.
+    Lying,
 }

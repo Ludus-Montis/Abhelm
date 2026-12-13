@@ -11,16 +11,16 @@ use abhelm_quantities::{Tick, Ticks};
 pub use abhelm_storage::EntityId;
 use abhelm_storage::{NoSuchEntity, World};
 
-use crate::action::{Action, CannotWalk, RepeatAction, Underway, WalkingPace};
-use crate::event_log::{EventLog, WorldEvent};
-use crate::random::{RngStream, draw};
-use crate::resolution::gather;
-use crate::scheduler::{Batch, Scheduler, TickOverflow};
+use crate::action::{Action, CannotWalk, Underway, WalkingPace};
+use crate::event_log::EventLog;
+use crate::scheduler::{Scheduler, TickOverflow};
 use crate::snapshot::{RunState, RunStateRef, Snapshot, SnapshotError};
 use crate::space::{DetailMap, Space};
 
+mod apply;
 mod bodies;
 mod contract;
+mod death;
 mod minds;
 mod pace;
 mod positions;
@@ -143,7 +143,7 @@ impl Sim {
         for Command::Act(action) in commands {
             let duration = self.duration_of(self.controlled, action)?;
             self.scheduler.schedule(self.controlled, duration)?;
-            if matches!(action, Action::Step(_)) {
+            if matches!(action, Action::Step(_) | Action::Slay(_)) {
                 self.world.insert(self.controlled, Underway(action)).ok();
             }
             self.awaiting_decision = false;
@@ -195,6 +195,9 @@ impl Sim {
         if !self.world.contains(self.controlled) {
             return Some(StopReason::NoControlledCharacter);
         }
+        if self.is_dead(self.controlled) {
+            return Some(StopReason::ControlledCharacterDead);
+        }
         self.awaiting_decision.then_some(StopReason::NeedsDecision)
     }
 
@@ -205,63 +208,12 @@ impl Sim {
         }
     }
 
-    /// One batch: gather what each actor finished and does next from the same state, apply
-    /// the finished steps in the keyed order, then log and re-queue in the gathered order.
-    fn resolve(&mut self, batch: &Batch) -> Result<(), AdvanceError> {
-        let gathered = gather(&self.world, &batch.actors, |world, actor| {
-            let repeat = world.get::<RepeatAction>(actor).map(|repeat| repeat.0);
-            let underway = world.get::<Underway>(actor).map(|underway| underway.0);
-            (actor, underway.or(repeat), repeat)
-        });
-        self.apply_steps(batch.tick, &gathered);
-        for (actor, _, repeat) in gathered {
-            self.world.remove::<Underway>(actor);
-            self.event_log
-                .append(batch.tick, WorldEvent::ActionResolved { actor })?;
-            match repeat {
-                Some(action) => {
-                    let duration = self.duration_of(actor, action)?;
-                    self.scheduler.schedule(actor, duration)?;
-                }
-                None if actor == self.controlled => self.awaiting_decision = true,
-                None => {}
-            }
-        }
-        Ok(())
-    }
-
-    /// Applies the steps that finished this batch, one at a time in an order drawn from the
-    /// seed, the tick and the mover: neither creation order nor the batch's order decides who
-    /// enters a tile two movers share (Decisions 0004-2, 0004-6). A tie in the draw, one in
-    /// 2^64, breaks by id.
-    fn apply_steps(&mut self, tick: Tick, gathered: &[(EntityId, Option<Action>, Option<Action>)]) {
-        let mut steps: Vec<_> = gathered
-            .iter()
-            .filter_map(|&(actor, finished, _)| match finished {
-                Some(Action::Step(direction)) => Some((
-                    draw(self.seed, STEP_ORDER, tick.0, actor.to_bits()),
-                    actor.to_bits(),
-                    actor,
-                    direction,
-                )),
-                _ => None,
-            })
-            .collect();
-        steps.sort_by_key(|&(drawn, bits, ..)| (drawn, bits));
-        for (.., actor, direction) in steps {
-            self.space.step(&mut self.world, actor, direction);
-        }
-    }
-
     /// How long `action` takes `actor`: a step is its length over the actor's walking pace.
     fn duration_of(&self, actor: EntityId, action: Action) -> Result<Ticks, CannotWalk> {
         let pace = self.world.get::<WalkingPace>(actor).map(|pace| *pace);
         action.duration(pace, |direction| self.space.step_length(direction))
     }
 }
-
-/// The stream that orders the steps applied in one batch.
-const STEP_ORDER: RngStream = RngStream::new("step_order");
 
 /// Why a tick-limited advance stopped once no batch was left before its limit.
 fn reason_at_limit(until: StopCondition) -> StopReason {
