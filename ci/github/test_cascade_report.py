@@ -1,6 +1,8 @@
 """Tests for cascade_report.py: a merged or closed step PR is reported on its cascade record
 (spec 0410 step 2, Decision 0410-1)."""
 
+import contextlib
+import io
 import sys
 import unittest
 import urllib.error
@@ -137,8 +139,18 @@ class InboxTest(unittest.TestCase):
             real(number, body)
 
         self.client.comment = refuse_inbox
-        cascade_report.report(self.client, 50, "closed", True)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            cascade_report.report(self.client, 50, "closed", True)
         self.assertIn((20, f"Step 2: merged — {PR_URL}"), self.client.comments)
+        self.assertIn("comment refused (403)", out.getvalue())
+
+    def test_an_inbox_error_other_than_a_refusal_still_fails(self):
+        def broken(number, body):
+            raise urllib.error.HTTPError(INBOX_URL, 500, "Server Error", {}, None)
+
+        self.client.comment = broken
+        with self.assertRaises(urllib.error.HTTPError):
+            cascade_report.report(self.client, 50, "ready_for_review", False)
 
     def test_an_unrelated_action_posts_nothing(self):
         cascade_report.report(self.client, 50, "opened", False)

@@ -42,6 +42,8 @@ def wake_coordinator(client, inbox, line):
     try:
         comment_once(client, inbox, line)
     except urllib.error.HTTPError as error:
+        if error.code != 403:
+            raise
         print(f"inbox PR #{inbox}: comment refused ({error.code}); the coordinator is not woken")
 
 
