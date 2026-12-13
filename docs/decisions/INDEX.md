@@ -82,7 +82,7 @@ run the task and copy the index it prints.
 | [0278-1](0278-1-slice-review.md) | A finished slice is reviewed with the owner, then its findings are triaged | accepted |
 | [0297-1](0297-1-carried-facts-keep-how-held.md) | A fact keeps how it is held; the identification is shown apart | accepted |
 | [0297-2](0297-2-percept-description-is-data.md) | A percept carries a description as data; a frontend only phrases it | accepted |
-| [0313-1](0313-1-coordinator-is-the-starting-session.md) | The cascade coordinator is the session that started it, woken by step messages | accepted |
+| [0313-1](0313-1-coordinator-is-the-starting-session.md) | The cascade coordinator is the session that started it, woken by step messages | superseded |
 | [0313-2](0313-2-cascade-plan-and-deviation.md) | A cascade is planned at the start; a report without deviation takes the fast path | accepted |
 | [0341-1](0341-1-belief-side-play-crate.md) | The play loop lives in a belief-side crate, driven step by step | accepted |
 | [0341-2](0341-2-a-step-is-a-timed-move.md) | A step is a timed move in eight directions, never refused | accepted |
@@ -101,3 +101,5 @@ run the task and copy the index it prints.
 | [0344-2](0344-2-where-playable-builds-are-published.md) | PR builds go beside the showcase; each slice gets a lasting build | accepted |
 | [0344-3](0344-3-sim-runs-in-the-client.md) | The sim runs in the player's client, never on a game server | accepted |
 | [0344-4](0344-4-semantic-versions.md) | Builds carry a semantic version; a release tags it and carries its builds | accepted |
+| [0410-1](0410-1-github-reports-step-merges.md) | GitHub reports a step's merge; the step declares its deviation when its PR is ready | accepted |
+| [0410-2](0410-2-github-wakes-the-coordinator.md) | GitHub wakes the coordinator, by the carrier a spike picks | accepted |
