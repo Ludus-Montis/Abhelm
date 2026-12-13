@@ -422,6 +422,7 @@ are green; the showcase scenario is captured.
   `Sim::action_underway` (the controlled character's started action, or another actor's repeat)
   feeds motion. The sim port keeps the last view's percept-to-entity map always (no longer only
   for the truth sidecar) and resolves a slay's target through it; a ground or an unknown id is
-  `Action::Slay(None)`. The glyph list phrases them ("a grey wolf, standing still"). The
+  `Action::Slay(None)`. A slay's target must come from the last advance's view: each advance
+  rebuilds the map, so steps 7 and 9 slay from the view the player was shown. The glyph list phrases them ("a grey wolf, standing still"). The
   know-your-enemy behaviours in specs 0137 and 0297 list posture and motion, since lists match by
   equality.
