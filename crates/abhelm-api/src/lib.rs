@@ -9,6 +9,7 @@ mod advance;
 mod command;
 mod perceived;
 mod port;
+mod target;
 
 /// The clock's quantities, which commands and advances carry: a frontend names them from here,
 /// never from `abhelm-quantities` (arch-check's frontend allow-list).
@@ -21,3 +22,4 @@ pub use perceived::{
     TileInSight, TilePosition, TraitId, TrustMark,
 };
 pub use port::Port;
+pub use target::Target;

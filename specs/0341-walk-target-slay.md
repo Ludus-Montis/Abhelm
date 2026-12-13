@@ -264,7 +264,7 @@ goldens are updated.
 **Needs:** steps 2, 4, 5
 **Touches:** `crates/abhelm-api/src/target.rs` (new), `crates/abhelm-api/src/lib.rs`, `crates/abhelm-play/src/`, `crates/abhelm-play/tests/target.rs`, `docs/reference/glossary.md`
 **Pattern:** *Presentation state in the application service* (Decision 0341-3): the
-session holds a `LookCursor` (a tile in sight) and an index into that tile's
+session holds a `LookCursor` (a tile in sight) and the target, kept by identity, in that tile's
 `TileStack` (its percepts in percept id order, then its ground); intents `Look(Direction)`
 and `Cycle` move them; `target()` names the stack entry as a `Target`. The cursor
 starts on the self percept. Alternatives: the frontend picks from the tile (it would
@@ -413,3 +413,7 @@ are green; the showcase scenario is captured.
   `Recognised` shape (tier, subject, likeness, description, facts), so unheld brush beside
   held grass reads "like grass" with how it differs. The glyph map brackets the selected
   tile (`[r]`), and the stills draw reverse video, so the list's selection shows too.
+- Step 6: target anything on a tile (this PR); `Target` in `abhelm-api`; `LookCursor`, `TileStack`
+  and `Intent::{Look, Cycle}` in `abhelm-play`. `Look` and `Cycle` advance nothing. The session
+  keeps the target by identity, so it survives an advance while still in the cursor tile's stack. If the cursor tile leaves
+  sight, the cursor returns to the self percept (step 7's frontend shows this).
