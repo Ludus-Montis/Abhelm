@@ -105,6 +105,8 @@ code; the throwaway PRs are closed.
   expected: step 3 must subscribe before the first report is posted.
 - Not observed: a wake on the PR closing. It is the owner's to close #421 (an agent may not
   close a PR); the stand-in's reply to it is the evidence still to add.
+- No task was ever created, so none needed deleting. The owner agreed in this session to
+  run the inbox half only, after seeing that option 1 is manual per cascade.
 - Option 1 (a GitHub-event task into the coordinator session) was **not tested**. Its
   setup is by hand on the task's page, and a task fires into one fixed session, so each
   cascade would need its own task or a re-point. That is manual work per cascade, so it
