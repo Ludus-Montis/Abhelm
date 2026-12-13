@@ -59,6 +59,12 @@ class PackageTests(unittest.TestCase):
         for name in ("abhelm-headless.exe", "abhelm-future.exe", "x"):
             self.assertIn(name, names(data))
 
+    def test_binaries_keep_their_execute_bit(self):
+        info = zipfile.ZipFile(io.BytesIO(self.build([("abhelm-headless", "h")]))).getinfo(
+            "abhelm-headless"
+        )
+        self.assertEqual((info.external_attr >> 16) & 0o777, 0o755)
+
     def test_holds_content_scenarios_stamp_and_readme(self):
         data = self.build([("abhelm-headless.exe", "h")])
         listed = names(data)
@@ -129,7 +135,8 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn(target, self.text)
         self.assertRegex(self.text, r"actions/attest-build-provenance@[0-9a-f]{40} # v")
         self.assertIn("build-dispatch-", self.text)
-        self.assertIn("SHA256SUMS", self.text + "package.py sums")
+        self.assertIn("package.py sums", self.text)
+        self.assertIn("--prerelease", self.text)
 
 
 if __name__ == "__main__":

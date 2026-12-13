@@ -46,8 +46,8 @@ jobs:
         run: |
           commit="$(git rev-parse --verify "${INPUT_COMMIT:-$GITHUB_SHA}^{commit}")"
           short="$(git rev-parse --short=7 "$commit")"
-          version="$(python3 ci/release/version.py dev "$short")"
           git worktree add -q --detach "$RUNNER_TEMP/tree" "$commit"
+          version="$(cd "$RUNNER_TEMP/tree" && python3 ci/release/version.py dev "$short")"
           mkdir -p "$RUNNER_TEMP/out"
           for target in $TARGETS; do
             bash ci/binaries/store.sh fetch "$commit" release "$target" "$RUNNER_TEMP/store/$target"
