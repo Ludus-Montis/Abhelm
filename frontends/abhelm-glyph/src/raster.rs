@@ -1,9 +1,9 @@
-//! Rasterising a glyph screen: each cell drawn with the 8×8 bitmap font at twice its size, as
-//! a binary PPM picture that `ffmpeg` encodes into the showcase clip and stills.
+//! Rasterising a glyph screen: each cell drawn with the 8×8 bitmap font at twice its size
+//! (reverse video with its colours swapped), as a binary PPM picture that `ffmpeg` encodes into the showcase clip and stills.
 
 use font8x8::UnicodeFonts;
 use ratatui::buffer::{Buffer, Cell};
-use ratatui::style::Color;
+use ratatui::style::{Color, Modifier};
 
 /// How many pixels a font pixel becomes, each way.
 const SCALE: usize = 2;
@@ -37,8 +37,11 @@ pub fn ppm(buffer: &Buffer) -> Vec<u8> {
 
 /// Paints `cell` with its top-left corner at pixel (`left`, `top`).
 fn paint_cell(pixels: &mut [u8], width: usize, left: usize, top: usize, cell: &Cell) {
-    let foreground = rgb(cell.fg).unwrap_or(DEFAULT_FOREGROUND);
-    let background = rgb(cell.bg).unwrap_or(DEFAULT_BACKGROUND);
+    let mut foreground = rgb(cell.fg).unwrap_or(DEFAULT_FOREGROUND);
+    let mut background = rgb(cell.bg).unwrap_or(DEFAULT_BACKGROUND);
+    if cell.modifier.contains(Modifier::REVERSED) {
+        std::mem::swap(&mut foreground, &mut background);
+    }
     let glyph = glyph_rows(cell.symbol());
     for y in 0..CELL_PIXELS {
         let bits = glyph.get(y / SCALE).copied().unwrap_or(0);

@@ -1,8 +1,17 @@
 {
   "grounds": {
-    "grass": { "description": "Short grass." },
-    "brush": { "description": "Low, thick brush." },
-    "tree": { "description": "A tree." },
-    "camp": { "description": "Trampled ground around a camp." }
+    "grass": {
+      "description": "Short grass.",
+      "traits": ["foliage_covered", "short", "green"]
+    },
+    "brush": {
+      "description": "Low, thick brush.",
+      "traits": ["foliage_covered", "low", "dense", "green"]
+    },
+    "tree": { "description": "A tree.", "traits": ["woody", "tall"] },
+    "camp": {
+      "description": "Trampled ground around a camp.",
+      "traits": ["trampled", "bare"]
+    }
   }
 }

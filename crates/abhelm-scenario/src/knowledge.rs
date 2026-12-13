@@ -1,10 +1,10 @@
 //! A scenario's `knowledge`: the controlled character's held facts, seeded (Decision 0137-5).
-//! Each fact names a subject (a creature or a classification, by content key), what it is
+//! Each fact names a subject (a creature, a classification or a ground, by content key), what it is
 //! about (`"recognition"`, `{ "trait": key }` or `{ "part": kind }`) and its evidence.
 
 use std::fmt;
 
-use abhelm_content::{CheckedContent, ClassificationId, CreatureId, PartKind, TraitId};
+use abhelm_content::{CheckedContent, ClassificationId, CreatureId, GroundId, PartKind, TraitId};
 use abhelm_sim::mind::{Aspect, Evidence, HeldFact, Knowledge, PartKindId, SubjectId};
 use serde::Deserialize;
 
@@ -12,7 +12,7 @@ use serde::Deserialize;
 #[derive(Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioFact {
-    /// The creature or classification it is about, by content key.
+    /// The creature, classification or ground it is about, by content key.
     pub subject: String,
     /// The facet of the subject it is about.
     pub about: ScenarioAspect,
@@ -64,7 +64,10 @@ fn held_fact(fact: &ScenarioFact, content: &CheckedContent) -> Result<HeldFact, 
     let classification = content
         .classifications
         .contains_key(&ClassificationId(fact.subject.clone()));
-    if !creature && !classification {
+    let ground = content
+        .grounds
+        .contains_key(&GroundId(fact.subject.clone()));
+    if !creature && !classification && !ground {
         return Err(KnowledgeError::UnknownSubject(fact.subject.clone()));
     }
     Ok(HeldFact {
@@ -97,7 +100,7 @@ fn aspect(about: &ScenarioAspect, content: &CheckedContent) -> Result<Aspect, Kn
 /// Knowledge a scenario can't seed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KnowledgeError {
-    /// A fact names a subject that is neither a creature nor a classification.
+    /// A fact names a subject that is no creature, classification or ground.
     UnknownSubject(String),
     /// A fact names a trait the content doesn't hold.
     UnknownTrait(TraitId),
@@ -112,7 +115,7 @@ impl fmt::Display for KnowledgeError {
         match self {
             KnowledgeError::UnknownSubject(subject) => write!(
                 formatter,
-                "no creature or classification `{subject}` in content"
+                "no creature, classification or ground `{subject}` in content"
             ),
             KnowledgeError::UnknownTrait(id) => write!(formatter, "no trait `{}` in content", id.0),
             KnowledgeError::UnknownPartKind(kind) => write!(formatter, "no part kind `{kind}`"),

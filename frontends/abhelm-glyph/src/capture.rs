@@ -212,11 +212,9 @@ fn write_record(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
     use abhelm_api::{
-        Advance, Command, CommandScript, Description, IdentificationTier, PerceivedView, Percept,
-        PerceptId, StopReason, Tick, Ticks, TilePosition,
+        Advance, Command, CommandScript, PerceivedView, Percept, PerceptId, Recognised, StopReason,
+        Tick, Ticks, TilePosition,
     };
 
     use super::{moments, screen_digest, screen_ticks, write_inspect_screens};
@@ -264,11 +262,7 @@ mod tests {
             id: PerceptId(id),
             is_self: false,
             at: TilePosition { x, y: 0 },
-            tier: IdentificationTier::Unknown,
-            subject: None,
-            likeness: None,
-            description: Description::default(),
-            facts: BTreeMap::new(),
+            recognised: Recognised::default(),
         }
     }
 

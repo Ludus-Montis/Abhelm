@@ -30,7 +30,30 @@ impl Visible {
         }
     }
 
-    /// The elements sight would show of a kind; none for a classification.
+    /// The traits of `traits` sight reveals, and nothing else: a ground's elements
+    /// (Decision 0341-4).
+    pub(super) fn of_traits(traits: &BTreeSet<TraitId>, registry: &TraitRegistry) -> Self {
+        Visible {
+            traits: traits
+                .iter()
+                .filter(|id| {
+                    registry
+                        .get(id)
+                        .is_some_and(|t| t.revealed_by.contains(&Sense::Sight))
+                })
+                .cloned()
+                .collect(),
+            parts: BTreeMap::new(),
+            size: None,
+        }
+    }
+
+    /// The traits, in key order.
+    pub(super) fn traits(&self) -> &BTreeSet<TraitId> {
+        &self.traits
+    }
+
+    /// The elements sight would show of a kind; none for a classification or a ground.
     pub(super) fn of_kind(subject: &Subject, registry: &TraitRegistry) -> Option<Self> {
         let Subject::Kind { traits, body } = subject else {
             return None;

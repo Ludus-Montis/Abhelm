@@ -6,9 +6,7 @@ mod slice_fixtures;
 
 use slice_fixtures::{RAT, SIZE, SNAKE, WOLF, character, rendered, row_after, tile, wolf};
 
-use abhelm_api::{
-    Advance, GroundId, PerceivedView, Percept, StopReason, SubjectId, Tick, TileInSight,
-};
+use abhelm_api::{Advance, PerceivedView, Percept, StopReason, SubjectId, Tick, TileInSight};
 use abhelm_glyph::glyphs::glyph;
 use abhelm_glyph::screen::{render_at, text};
 use ratatui::buffer::Buffer;
@@ -113,7 +111,7 @@ fn a_view_wider_than_the_map_is_cropped_around_the_character() {
     let tiles = (0..40)
         .map(|x| TileInSight {
             at: tile(x, 0),
-            ground: GroundId::from("grass"),
+            ground: slice_fixtures::held_ground("grass"),
         })
         .collect();
     let far_wolf = Percept {
@@ -144,4 +142,39 @@ fn a_view_wider_than_the_map_is_cropped_around_the_character() {
 fn the_selected_snake_is_headed_a_reptile_the_size_of_a_human() {
     let screen = text(&rendered(Some(SNAKE)));
     assert!(screen.contains("A reptile the size of a human"), "{screen}");
+}
+
+/// Spec 0341 step 5: a held ground is drawn by its identification, one seen but not known
+/// as `?` in the visible mark's style (Decisions 0341-4, 0275-5).
+#[test]
+fn an_unheld_ground_is_drawn_with_the_seen_not_known_mark() {
+    let tiles = (0..40)
+        .map(|x| TileInSight {
+            at: tile(x, 0),
+            ground: if x == 31 {
+                abhelm_api::PerceivedGround::default()
+            } else {
+                slice_fixtures::held_ground("grass")
+            },
+        })
+        .collect();
+    let advance = Advance {
+        reason: StopReason::NeedsDecision,
+        tick: Tick(10),
+        perceived: PerceivedView {
+            character_at: Some(tile(30, 0)),
+            tiles,
+            percepts: vec![character(tile(30, 0))],
+        },
+    };
+
+    let buffer = render_at(SIZE, "grounds", &advance, None).expect("renders");
+
+    // The map starts one cell in and two rows down; the character's tile is at cell 20.
+    let held = &buffer[(1 + 18, 2)];
+    let unheld = &buffer[(1 + 22, 2)];
+    assert_eq!(held.symbol(), ".", "{}", text(&buffer));
+    assert_eq!(unheld.symbol(), "?", "{}", text(&buffer));
+    assert_eq!(unheld.fg, ratatui::style::Color::Green);
+    assert_ne!(held.fg, ratatui::style::Color::Green);
 }

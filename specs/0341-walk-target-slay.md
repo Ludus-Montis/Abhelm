@@ -368,3 +368,11 @@ are green; the showcase scenario is captured.
 - Step 2: the play session (this PR); `abhelm-play` with `PlaySession` and `Intent`
   (`Step`, `Wait(Ticks)`, `Quit`); `arch-check` learns belief-side crates. `Wait` carries its
   span because `Command::Wait` needs one. `intend` returns whether the session has ended.
+- Step 5: grounds perceived by their visible traits (#364); `PerceivedGround` on `TileInSight`,
+  `Descriptor::Trait`, the port's `GroundId` removed; `Subject::Ground`, `recognise_ground`,
+  `grounds_in_sight` (memoised per view) and the `Grounds` table in perception; grounds list
+  `traits` in content (`content/traits/grounds.json`). Ground descriptors are in trait key
+  order. On the owner's word (Decision 0364-1), a percept and a perceived ground carry one
+  `Recognised` shape (tier, subject, likeness, description, facts), so unheld brush beside
+  held grass reads "like grass" with how it differs. The glyph map brackets the selected
+  tile (`[r]`), and the stills draw reverse video, so the list's selection shows too.

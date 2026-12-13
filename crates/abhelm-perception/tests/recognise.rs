@@ -164,7 +164,7 @@ fn two_sizeless_things_sharing_nothing_else_are_not_alike() {
             body.size = None;
             Subject::Kind { traits, body }
         }
-        classification @ Subject::Classification { .. } => classification,
+        other @ (Subject::Classification { .. } | Subject::Ground { .. }) => other,
     };
     let subjects: Subjects = subjects()
         .into_iter()

@@ -3,15 +3,18 @@
 //! what the controlled character perceives. When an advance returns, perception runs its
 //! stages (sense → recognise → present) once, never per tick.
 
+use std::collections::BTreeMap;
+
 use abhelm_api as port;
 use abhelm_quantities::Length;
 use abhelm_sim::action::Action;
+use abhelm_sim::mind::Knowledge;
 use abhelm_sim::sim::{self, Sim};
-use abhelm_sim::space::Direction;
+use abhelm_sim::space::{DetailMap, Direction, GroundId, TilePosition};
 use abhelm_sim::traits::TraitRegistry;
 
 use crate::present::{self, PerceptIds};
-use crate::recognise::{self, Subjects};
+use crate::recognise::{self, Grounds, RecognisedGround, Subjects};
 use crate::sense;
 
 /// What perception needs beyond the sim: the launcher builds it from content and the
@@ -22,6 +25,8 @@ pub struct Perception {
     pub registry: TraitRegistry,
     /// Every subject a character could hold, as content describes it.
     pub subjects: Subjects,
+    /// Each ground's traits (Decision 0341-4).
+    pub grounds: Grounds,
     /// How far the controlled character sees.
     pub sight_range: Length,
 }
@@ -80,14 +85,10 @@ impl SimPort {
     /// What the controlled character perceives now: sensed, recognised against what it
     /// holds, and presented with its percepts named.
     fn perceived_view(&mut self) -> port::PerceivedView {
-        let Perception {
-            registry,
-            subjects,
-            sight_range,
-        } = &self.perception;
-        let (sensed, entities) = sense::by_sight_with_entities(&self.sim, registry, *sight_range);
-        // No controlled character holds nothing; the advance already says so as
-        // `StopReason::NoControlledCharacter`.
+        let (registry, subjects) = (&self.perception.registry, &self.perception.subjects);
+        let range = self.perception.sight_range;
+        let (sensed, entities) = sense::by_sight_with_entities(&self.sim, registry, range);
+        // No controlled character holds nothing (`StopReason::NoControlledCharacter`).
         let knowledge = self
             .sim
             .knowledge(self.sim.controlled())
@@ -105,10 +106,13 @@ impl SimPort {
             let recognised = recognise::recognise(thing, &knowledge, subjects, registry);
             (thing.at, recognised, is_self, entity)
         });
+        let map = self.sim.detail_map();
+        let grounds = recognised_grounds(map, &sensed.tiles, &self.perception, &knowledge);
         let (view, perceived_entities) = present::view(
-            self.sim.detail_map(),
+            map,
             sensed.from,
             &sensed.tiles,
+            &grounds,
             recognised,
             &mut self.percept_ids,
         );
@@ -140,6 +144,26 @@ impl port::Port for SimPort {
             perceived: self.perceived_view(),
         })
     }
+}
+
+/// Each distinct ground on `tiles`, recognised once against what the character holds
+/// (Decision 0341-4).
+fn recognised_grounds(
+    map: &DetailMap,
+    tiles: &[TilePosition],
+    perception: &Perception,
+    knowledge: &Knowledge,
+) -> BTreeMap<GroundId, RecognisedGround> {
+    let in_sight = tiles.iter().filter_map(|at| map.ground(*at));
+    recognise::grounds_in_sight(in_sight, |ground| {
+        let traits = perception.grounds.get(ground).cloned().unwrap_or_default();
+        recognise::recognise_ground(
+            &traits,
+            knowledge,
+            &perception.subjects,
+            &perception.registry,
+        )
+    })
 }
 
 fn to_sim_command(command: port::Command) -> sim::Command {

@@ -136,20 +136,23 @@ conferrer unless it is listed directly or conferred by another trait still held.
 
 | Key | Type | After checking | Meaning |
 |---|---|---|---|
-| `description` | string | `String` | A line describing the ground |
+| `description` | string | `String` | A line describing the ground; truth-side, never perceived |
+| `traits` | array of trait ids, optional | `BTreeSet<TraitId>` | The traits the ground has; each must be registered |
 
 ```json
 {
   "grounds": {
-    "grass": { "description": "Short grass." },
-    "tree": { "description": "A tree." }
+    "grass": { "description": "Short grass.", "traits": ["foliage_covered", "short", "green"] },
+    "tree": { "description": "A tree.", "traits": ["woody", "tall"] }
   }
 }
 ```
 
 A ground is what a tile is made of (Decision 0137-4). Each is an entry, so a new ground
 needs no code; `CheckedContent::grounds` holds them by id. The committed ones are in
-`content/grounds/`.
+`content/grounds/`, their traits in `content/traits/grounds.json`. Sight perceives a ground
+by the traits it reveals, and recognises it against the grounds the character holds
+(Decision 0341-4): a scenario's `knowledge` may name a ground as its subject.
 
 ## Body plans (`body_plans`)
 

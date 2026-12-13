@@ -13,7 +13,7 @@ use crate::glyphs::{CREATURE_COLOUR, glyph, with_article};
 /// What `percept` is taken to be, phrased from its description: "a grey wolf", "a rat the
 /// size of a dog", "something".
 pub fn phrase(percept: &Percept) -> String {
-    let description = &percept.description;
+    let description = &percept.recognised.description;
     let mut words = description.identified_as.as_ref().map_or_else(
         || "something".to_owned(),
         |subject| with_article(&subject.0),
@@ -28,6 +28,11 @@ pub fn phrase(percept: &Percept) -> String {
                 words.push_str(&with_article(&size.nearest.0));
             }
             Descriptor::SizeComparison(_) => {}
+            // "a rat, furred": a trait seen, after what it is taken to be.
+            Descriptor::Trait(id) => {
+                words.push_str(", ");
+                words.push_str(&crate::glyphs::words(&id.0));
+            }
         }
     }
     words
@@ -61,7 +66,10 @@ fn entry(percept: &Percept, is_selected: bool, width: usize) -> Vec<Line<'static
         .enumerate()
     {
         let lead = if index == 0 {
-            Span::styled(glyph(percept.subject.as_ref()).to_string(), glyph_style)
+            Span::styled(
+                glyph(percept.recognised.subject.as_ref()).to_string(),
+                glyph_style,
+            )
         } else {
             Span::raw(" ")
         };

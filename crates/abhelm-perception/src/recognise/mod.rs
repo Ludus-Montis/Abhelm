@@ -6,6 +6,7 @@
 //! Its output stays inside perception and never crosses the port (Decision 0137-3).
 
 mod elements;
+mod ground;
 mod trust;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -16,6 +17,7 @@ use abhelm_sim::traits::{TraitId, TraitRegistry};
 
 use crate::sense::SensedThing;
 use elements::Visible;
+pub use ground::{Grounds, RecognisedGround, grounds_in_sight, recognise_ground};
 
 /// A subject as content describes it: what the character could know about it.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +35,11 @@ pub enum Subject {
         traits: BTreeSet<TraitId>,
         /// The part kinds a creature must have, with how many.
         parts: BTreeMap<PartKindId, u32>,
+    },
+    /// A ground: its traits (Decision 0341-4).
+    Ground {
+        /// Every trait it has, seen or not.
+        traits: BTreeSet<TraitId>,
     },
 }
 

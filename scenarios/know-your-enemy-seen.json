@@ -397,6 +397,26 @@
    "subject": "reptile",
    "about": "recognition",
    "evidence": "heard"
+  },
+  {
+   "subject": "grass",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "brush",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "tree",
+   "about": "recognition",
+   "evidence": "seen"
+  },
+  {
+   "subject": "camp",
+   "about": "recognition",
+   "evidence": "seen"
   }
  ],
  "script": [

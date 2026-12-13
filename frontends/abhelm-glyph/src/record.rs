@@ -23,6 +23,7 @@ fn position(at: TilePosition) -> Value {
 fn percept(percept: &Percept) -> Value {
     // `BTreeMap` and `BTreeSet` iterate in key order, so the bytes are stable.
     let facts: Map<String, Value> = percept
+        .recognised
         .facts
         .iter()
         .map(|(aspect, mark)| (aspect_key(aspect), json!(mark_name(*mark))))
@@ -30,14 +31,14 @@ fn percept(percept: &Percept) -> Value {
     json!({
         "at": position(percept.at),
         "is_self": percept.is_self,
-        "tier": tier_name(percept.tier),
-        "subject": percept.subject.as_ref().map(|subject| subject.0.as_str()),
-        "likeness": percept.likeness.as_ref().map(|likeness| json!({
+        "tier": tier_name(percept.recognised.tier),
+        "subject": percept.recognised.subject.as_ref().map(|subject| subject.0.as_str()),
+        "likeness": percept.recognised.likeness.as_ref().map(|likeness| json!({
             "differing": likeness.differing.iter().map(element_key).collect::<Vec<_>>(),
         })),
         "description": json!({
-            "identified_as": percept.description.identified_as.as_ref().map(|subject| subject.0.as_str()),
-            "descriptors": percept.description.descriptors.iter().map(descriptor).collect::<Vec<_>>(),
+            "identified_as": percept.recognised.description.identified_as.as_ref().map(|subject| subject.0.as_str()),
+            "descriptors": percept.recognised.description.descriptors.iter().map(descriptor).collect::<Vec<_>>(),
         }),
         "facts": facts,
     })
@@ -46,6 +47,7 @@ fn percept(percept: &Percept) -> Value {
 fn descriptor(descriptor: &Descriptor) -> Value {
     match descriptor {
         Descriptor::SizeComparison(size) => json!({ "size_comparison": size.nearest.0 }),
+        Descriptor::Trait(id) => json!({ "trait": id.0 }),
     }
 }
 

@@ -26,6 +26,7 @@ fn content() -> CheckedContent {
         "traits/know_your_enemy.json",
         "body_plans/quadruped.json",
         "classifications/forms.json",
+        "traits/grounds.json",
         "grounds/near_camp.json",
     ]
     .iter()

@@ -37,7 +37,7 @@ fn legend() -> Line<'static> {
 }
 
 /// How a fact with `mark` is drawn.
-fn mark_style(mark: TrustMark) -> Style {
+pub(crate) fn mark_style(mark: TrustMark) -> Style {
     match mark {
         TrustMark::Confirmed => Style::new().add_modifier(Modifier::BOLD).fg(Color::White),
         TrustMark::Heard | TrustMark::Open => Style::new(),
@@ -49,12 +49,12 @@ fn lines(percept: &Percept) -> Vec<Line<'static>> {
     let mut lines = vec![
         Line::from(format!(
             "{}  {}",
-            glyph(percept.subject.as_ref()),
+            glyph(percept.recognised.subject.as_ref()),
             capitalised(&phrase(percept))
         )),
         Line::from(""),
     ];
-    if let Some(likeness) = &percept.likeness {
+    if let Some(likeness) = &percept.recognised.likeness {
         let differing = likeness.differing.iter().map(|element| {
             let name = match element {
                 PerceivedElement::Trait(id) => words(&id.0),
@@ -81,6 +81,7 @@ fn lines(percept: &Percept) -> Vec<Line<'static>> {
 /// The facts whose aspect `key_of` picks, each named and styled by its trust mark.
 fn marked(percept: &Percept, key_of: impl Fn(&Aspect) -> Option<&String>) -> Vec<(String, Style)> {
     percept
+        .recognised
         .facts
         .iter()
         .filter_map(|(aspect, mark)| {

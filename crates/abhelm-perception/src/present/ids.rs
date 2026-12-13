@@ -3,22 +3,14 @@
 
 use std::collections::BTreeMap;
 
-use abhelm_api::{
-    Aspect, Description, Descriptor, IdentificationTier, Likeness, Percept, PerceptId,
-    SizeComparison, SubjectId, TilePosition, TrustMark,
-};
+use abhelm_api::{Percept, PerceptId, Recognised, TilePosition};
 
-/// A percept before it is named: everything the character believes about one thing. Its
-/// stored order is believed tile, then subject key, then the rest; a view lists them in
-/// reading order (see [`reading_order`]).
+/// A percept before it is named: everything the character believes about one thing. A view
+/// lists them in reading order (see [`reading_order`]).
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(crate) struct Believed {
     pub(crate) at: TilePosition,
-    pub(crate) subject: Option<SubjectId>,
-    pub(crate) tier: IdentificationTier,
-    pub(crate) likeness: Option<Likeness>,
-    pub(crate) size_comparison: Option<SizeComparison>,
-    pub(crate) facts: BTreeMap<Aspect, TrustMark>,
+    pub(crate) recognised: Recognised,
     pub(crate) is_self: bool,
 }
 
@@ -61,52 +53,37 @@ impl PerceptIds {
 
 /// Row from the north, then column from the west, then subject key, then the rest.
 fn reading_order(first: &Believed, second: &Believed) -> std::cmp::Ordering {
-    let place = |thing: &Believed| (thing.at.y, thing.at.x);
+    fn place(thing: &Believed) -> (u32, u32, &Option<abhelm_api::SubjectId>) {
+        (thing.at.y, thing.at.x, &thing.recognised.subject)
+    }
     place(first)
         .cmp(&place(second))
         .then_with(|| first.cmp(second))
 }
 
 fn percept(id: PerceptId, believed: Believed) -> Percept {
-    let description = description(&believed);
     Percept {
         id,
         at: believed.at,
-        tier: believed.tier,
-        subject: believed.subject,
-        likeness: believed.likeness,
-        description,
-        facts: believed.facts,
+        recognised: believed.recognised,
         is_self: believed.is_self,
-    }
-}
-
-/// The identification, then the descriptors in class order (size first); one rule for
-/// every percept, so no frontend orders them.
-fn description(believed: &Believed) -> Description {
-    Description {
-        identified_as: believed.subject.clone(),
-        descriptors: believed
-            .size_comparison
-            .iter()
-            .cloned()
-            .map(Descriptor::SizeComparison)
-            .collect(),
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use abhelm_api::{IdentificationTier, SubjectId};
+
     use super::*;
 
     fn at(subject: &str, x: u32, y: u32) -> Believed {
         Believed {
             at: TilePosition { x, y },
-            subject: Some(SubjectId::from(subject)),
-            tier: IdentificationTier::Kind,
-            likeness: None,
-            size_comparison: None,
-            facts: BTreeMap::new(),
+            recognised: Recognised {
+                tier: IdentificationTier::Kind,
+                subject: Some(SubjectId::from(subject)),
+                ..Recognised::default()
+            },
             is_self: false,
         }
     }

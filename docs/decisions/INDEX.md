@@ -101,5 +101,6 @@ run the task and copy the index it prints.
 | [0344-2](0344-2-where-playable-builds-are-published.md) | PR builds go beside the showcase; each slice gets a lasting build | accepted |
 | [0344-3](0344-3-sim-runs-in-the-client.md) | The sim runs in the player's client, never on a game server | accepted |
 | [0344-4](0344-4-semantic-versions.md) | Builds carry a semantic version; a release tags it and carries its builds | accepted |
+| [0364-1](0364-1-one-recognition-shape-for-everything-inspectable.md) | One recognition shape for everything inspectable | accepted |
 | [0410-1](0410-1-github-reports-step-merges.md) | GitHub reports a step's merge; the step declares its deviation when its PR is ready | accepted |
 | [0410-2](0410-2-github-wakes-the-coordinator.md) | GitHub wakes the coordinator, by the carrier a spike picks | accepted |
