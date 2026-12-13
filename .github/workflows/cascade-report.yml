@@ -1,0 +1,29 @@
+name: cascade-report
+
+# Spec 0410 step 2, Decision 0410-1. When a step PR is merged or closed, comments
+# `Step <id>: merged — <PR>` (or `closed unmerged`) on each open cascade record its step issue
+# blocks (ci/github/cascade_report.py), so no step session has to remember to report. A rerun
+# posts nothing twice.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: cascade-report-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Report on the cascade record
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/github/cascade_report.py

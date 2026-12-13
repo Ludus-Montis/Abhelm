@@ -149,3 +149,22 @@ class GitHubClient:
             for i in self._list(f"issues?state=all&labels={urllib.parse.quote(name, safe='')}")
             if "pull_request" not in i
         ]
+
+    def issue(self, number):
+        """One issue's number, body, state and label names."""
+        i = self._request("GET", f"{self.base}/issues/{number}")[0]
+        return _issue_record(i)
+
+    def issues_blocking(self, number):
+        """The issues this one blocks (issue dependencies)."""
+        return [_issue_record(i) for i in self._list(f"issues/{number}/dependencies/blocking")]
+
+
+def _issue_record(i):
+    return {
+        "number": i["number"],
+        "title": i["title"],
+        "body": i.get("body") or "",
+        "state": i["state"],
+        "labels": [label["name"] for label in i.get("labels", [])],
+    }

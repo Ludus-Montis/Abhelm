@@ -39,6 +39,13 @@ project-status.
 installed there; repo variables `PROJECT_APP_ID`, `PROJECT_OWNER`, `PROJECT_NUMBER` and the
 secret `PROJECT_APP_PRIVATE_KEY`. Until they are set, the job prints a notice and passes.
 
+## cascade-report (`cascade_report.py`)
+Run by `.github/workflows/cascade-report.yml` when a PR is closed (spec 0410 step 2, Decision
+0410-1). For each step issue the PR closes (`Closes #N`, the issue carrying a sync marker) and
+each open `cascade` record that step issue blocks, it comments `Step <id>: merged — <PR>` or
+`Step <id>: closed unmerged — <PR>`. A PR closing no step issue, or a step issue blocking no
+open record, posts nothing; a rerun posts nothing twice. It uses the workflow's own token.
+
 ## pr-filing (`pr_filing.py`)
 Run by `.github/workflows/pr-filing.yml` when a PR is opened, edited, reopened, pushed to or
 marked ready (Decision 0071-1). It files the PR: the type, `area:*`, `horizon:*` and

@@ -148,6 +148,8 @@ Done when: `ci/github/test_cascade_report.py` goes red to green against `fake_cl
 
 ### Step 3: The coordinator session, woken by GitHub
 **Needs:** step 1, step 2
+**Note (from step 2):** the merge report's `<id>` is the sync marker's part after the spec
+number (`0410-2` is `2`); the coordinator matches `Step <id>:` comments by that form.
 **Touches:** `.claude/skills/cascade/SKILL.md`, `docs/process/workflow.md`, and, if the
 spike picks the inbox, `.github/workflows/cascade-report.yml` and
 `ci/github/cascade_report.py` with its test
