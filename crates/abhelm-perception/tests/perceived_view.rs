@@ -26,7 +26,8 @@ fn three_creatures_in_sight_are_three_percepts_with_the_tiles_in_sight() {
     assert!(
         view.tiles
             .iter()
-            .all(|tile| tile.ground == api::GroundId::from("grass"))
+            .all(|tile| tile.ground == api::PerceivedGround::default()),
+        "the fixture's grass lists no traits and is held by nothing"
     );
     assert_eq!(view.percepts.len(), 4, "three creatures and the character");
     let wolf = on(&view, WOLF_AT).expect("the wolf is perceived");
@@ -90,10 +91,14 @@ fn no_unheld_subject_key_is_reachable_from_the_view() {
         .map(api::SubjectId::from)
         .collect();
     for percept in &view.percepts {
-        let compared = percept.description.descriptors.iter().map(|descriptor| {
-            let api::Descriptor::SizeComparison(comparison) = descriptor;
-            &comparison.nearest
-        });
+        let compared = percept
+            .description
+            .descriptors
+            .iter()
+            .filter_map(|descriptor| match descriptor {
+                api::Descriptor::SizeComparison(comparison) => Some(&comparison.nearest),
+                api::Descriptor::Trait(_) => None,
+            });
         let named = percept.subject.iter().chain(compared);
         for subject in named {
             assert!(held.contains(subject), "{subject:?} is not held");

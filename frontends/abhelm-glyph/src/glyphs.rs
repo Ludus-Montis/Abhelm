@@ -2,7 +2,7 @@
 //! and how a key reads in words. Glyphs belong to this frontend, not to content, so another
 //! frontend draws the same percept its own way (spec 0137 step 9).
 
-use abhelm_api::{GroundId, SubjectId};
+use abhelm_api::{PerceivedGround, SubjectId};
 use ratatui::style::Color;
 
 /// The colour creature glyphs are drawn in, apart from the ground's (#279).
@@ -21,13 +21,15 @@ pub fn glyph(subject: Option<&SubjectId>) -> char {
     }
 }
 
-/// The glyph for a ground; `?` for a ground not in the table.
-pub fn ground_glyph(ground: &GroundId) -> char {
-    match ground.0.as_str() {
-        "grass" => '.',
-        "brush" => '"',
-        "tree" => '♣',
-        "camp" => '^',
+/// The glyph for a perceived ground, by the held ground it is identified as (Decision
+/// 0341-4); `?` for one identified as nothing, or as a ground not in the table.
+pub fn ground_glyph(ground: &PerceivedGround) -> char {
+    let identified_as = ground.description.identified_as.as_ref();
+    match identified_as.map(|subject| subject.0.as_str()) {
+        Some("grass") => '.',
+        Some("brush") => '"',
+        Some("tree") => '♣',
+        Some("camp") => '^',
         _ => '?',
     }
 }

@@ -12,9 +12,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_api::{
-    Advance, Aspect, Description, Descriptor, GroundId, IdentificationTier, Likeness, PartKindId,
-    PerceivedElement, PerceivedView, Percept, PerceptId, SizeComparison, StopReason, SubjectId,
-    Tick, TileInSight, TilePosition, TraitId, TrustMark,
+    Advance, Aspect, Description, Descriptor, IdentificationTier, Likeness, PartKindId,
+    PerceivedElement, PerceivedGround, PerceivedView, Percept, PerceptId, SizeComparison,
+    StopReason, SubjectId, Tick, TileInSight, TilePosition, TraitId, TrustMark,
 };
 use abhelm_glyph::screen::render_at;
 use ratatui::buffer::Buffer;
@@ -29,6 +29,16 @@ pub fn tile(x: u32, y: u32) -> TilePosition {
 }
 
 /// The ground near camp: grass, brush in the north-west corner, a lone tree and the camp.
+/// A ground the character holds, identified as `key` (Decision 0341-4).
+pub fn held_ground(key: &str) -> PerceivedGround {
+    PerceivedGround {
+        description: Description {
+            identified_as: Some(SubjectId::from(key)),
+            descriptors: Vec::new(),
+        },
+    }
+}
+
 pub fn ground_at(at: TilePosition) -> &'static str {
     match (at.x, at.y) {
         (0..=1, 0) | (0..=2, 1) | (0, 2) => "brush",
@@ -140,7 +150,7 @@ pub fn slice_view() -> Advance {
         .flat_map(|y| (0..20).map(move |x| tile(x, y)))
         .map(|at| TileInSight {
             at,
-            ground: GroundId::from(ground_at(at)),
+            ground: held_ground(ground_at(at)),
         })
         .collect();
     Advance {

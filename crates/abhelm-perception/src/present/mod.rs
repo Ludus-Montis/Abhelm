@@ -1,19 +1,24 @@
 //! Presentation, stage 3 of perception (sense → recognise → present): what crosses the port.
-//! An *anti-corruption layer* (Decision 0039-1): it maps the tiles in sight and each
-//! recognised thing onto the port's own types, and names each percept through the
+//! An *anti-corruption layer* (Decision 0039-1): it maps the tiles in sight with their
+//! recognised grounds (Decision 0341-4) and each recognised thing onto the port's own types, and names each percept through the
 //! [`PerceptIds`] identity map (Decision 0137-3). No entity id reaches it.
 
 mod ids;
 
 use abhelm_api as port;
 use abhelm_sim::mind::{Aspect, SubjectId};
-use abhelm_sim::space::{DetailMap, TilePosition};
+use std::collections::BTreeMap;
 
-use crate::recognise::{IdentificationTier, PerceivedElement, Recognised, TrustMark};
+use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
+
+use crate::recognise::{
+    IdentificationTier, PerceivedElement, Recognised, RecognisedGround, TrustMark,
+};
 use ids::Believed;
 pub use ids::PerceptIds;
 
-/// The view from `character_at` of `tiles` on `map` and of each thing recognised on its
+/// The view from `character_at` of `tiles` on `map`, each with its ground as `grounds`
+/// recognised it (a ground missing there is described by nothing), and of each thing recognised on its
 /// tile (flagged when it is the character themself), its percepts named by `ids`; beside
 /// it, each percept's id with the tag its thing came with (the sim port's is its entity,
 /// read only by the truth sidecar, Decision 0275-3). Bounded by the tiles in sight plus the perceived things.
@@ -21,16 +26,17 @@ pub fn view<T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,
     tiles: &[TilePosition],
+    grounds: &BTreeMap<GroundId, RecognisedGround>,
     recognised: impl IntoIterator<Item = (TilePosition, Recognised, bool, T)>,
     ids: &mut PerceptIds,
 ) -> (port::PerceivedView, Vec<(port::PerceptId, T)>) {
     let tiles = tiles
         .iter()
         .filter_map(|at| {
-            let ground = map.ground(*at)?;
+            let ground = grounds.get(map.ground(*at)?);
             Some(port::TileInSight {
                 at: position(*at),
-                ground: port::GroundId(ground.0.clone()),
+                ground: ground.map(perceived_ground).unwrap_or_default(),
             })
         })
         .collect();
@@ -73,6 +79,19 @@ fn believed(at: TilePosition, recognised: Recognised, is_self: bool) -> Believed
             .filter_map(|(aspect, mark)| Some((fact_aspect(aspect)?, trust(mark))))
             .collect(),
         is_self,
+    }
+}
+
+fn perceived_ground(ground: &RecognisedGround) -> port::PerceivedGround {
+    port::PerceivedGround {
+        description: port::Description {
+            identified_as: ground.identified_as.clone().map(subject),
+            descriptors: ground
+                .descriptors
+                .iter()
+                .map(|id| port::Descriptor::Trait(port::TraitId(id.0.clone())))
+                .collect(),
+        },
     }
 }
 

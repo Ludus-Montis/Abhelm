@@ -16,13 +16,21 @@ pub struct PerceivedView {
     pub percepts: Vec<Percept>,
 }
 
-/// A tile the character sees, and what it is made of.
+/// A tile the character sees, and its ground as perceived.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct TileInSight {
     /// Where it is.
     pub at: TilePosition,
-    /// Its ground's content key.
-    pub ground: GroundId,
+    /// Its ground as the character perceives it (Decision 0341-4); never the ground's key.
+    pub ground: PerceivedGround,
+}
+
+/// A tile's ground as the character perceives it (Decision 0341-4): the held ground subject
+/// it is taken to be, if any, then its visible traits.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct PerceivedGround {
+    /// What it is taken to be, then its visible traits as [`Descriptor::Trait`]s.
+    pub description: Description,
 }
 
 /// A tile by integer coordinates: `x` west to east, `y` north to south.
@@ -61,7 +69,7 @@ pub struct Percept {
     pub is_self: bool,
 }
 
-/// What a percept is taken to be, then what is perceived about it, as data a frontend
+/// What a percept or a perceived ground is taken to be, then what is perceived about it, as data a frontend
 /// phrases (Decision 0297-2). No prose: the order is decided once, the words are not.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct Description {
@@ -71,11 +79,13 @@ pub struct Description {
     pub descriptors: Vec<Descriptor>,
 }
 
-/// One perceived thing about a percept, by class.
+/// One perceived thing about a percept or a perceived ground, by class.
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Descriptor {
     /// Its size, by comparison with a held kind.
     SizeComparison(SizeComparison),
+    /// A trait sight reveals on it, such as a ground's `short`; in key order.
+    Trait(TraitId),
 }
 
 /// How specifically a percept is identified.
@@ -162,8 +172,4 @@ key!(
 key!(
     /// A body part kind's key (`leg`, `head`).
     PartKindId
-);
-key!(
-    /// A ground's content key.
-    GroundId
 );

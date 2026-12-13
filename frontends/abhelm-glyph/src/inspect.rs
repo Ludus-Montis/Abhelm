@@ -37,7 +37,7 @@ fn legend() -> Line<'static> {
 }
 
 /// How a fact with `mark` is drawn.
-fn mark_style(mark: TrustMark) -> Style {
+pub(crate) fn mark_style(mark: TrustMark) -> Style {
     match mark {
         TrustMark::Confirmed => Style::new().add_modifier(Modifier::BOLD).fg(Color::White),
         TrustMark::Heard | TrustMark::Open => Style::new(),

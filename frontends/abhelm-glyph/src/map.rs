@@ -1,8 +1,9 @@
-//! The map of the tiles in sight: each tile's ground glyph, each percept's glyph on its
-//! believed tile, and `@` where the character stands. Two cells a tile, so the map reads
+//! The map of the tiles in sight: each tile's ground glyph (by the held ground it is
+//! identified as; `?` in the visible mark's style when seen but not known, Decision
+//! 0341-4), each percept's glyph on its believed tile, and `@` where the character stands. Two cells a tile, so the map reads
 //! square. A view larger than the panel is cropped around the character.
 
-use abhelm_api::{PerceivedView, PerceptId, TilePosition};
+use abhelm_api::{PerceivedGround, PerceivedView, PerceptId, TilePosition, TrustMark};
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -10,6 +11,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::Block;
 
 use crate::glyphs::{CREATURE_COLOUR, glyph, ground_glyph};
+use crate::inspect::mark_style;
 
 /// Cells a tile takes across at scale 1; a tile is one cell down, so the map reads square.
 const CELLS_ACROSS: u16 = 2;
@@ -34,10 +36,13 @@ pub fn draw(
         return;
     };
     let buffer = canvas.buffer_mut();
-    let ground = Style::new().fg(Color::DarkGray);
     for tile in &view.tiles {
         let at = Cell::new(inner, origin, scale, tile.at);
-        at.put(buffer, ground_glyph(&tile.ground), ground);
+        at.put(
+            buffer,
+            ground_glyph(&tile.ground),
+            ground_style(&tile.ground),
+        );
     }
     // In reverse, so on a shared tile the first percept in the view's order shows.
     // The character last, so `@` shows over anything sharing its tile.
@@ -59,6 +64,15 @@ pub fn draw(
             glyph(percept.subject.as_ref())
         };
         at.put(buffer, shown, style);
+    }
+}
+
+/// A held ground in grey; one seen but not known in the visible mark's style (Decision 0275-5).
+fn ground_style(ground: &PerceivedGround) -> Style {
+    if ground.description.identified_as.is_some() {
+        Style::new().fg(Color::DarkGray)
+    } else {
+        mark_style(TrustMark::Visible)
     }
 }
 

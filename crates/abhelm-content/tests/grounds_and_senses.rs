@@ -82,3 +82,52 @@ fn a_sense_not_yet_known_fails_naming_the_entry_and_the_sense() {
     };
     assert!(message.contains("`smell`"), "names the sense: {message}");
 }
+
+/// Spec 0341 step 5: a ground lists the traits sight perceives it by (Decision 0341-4).
+#[test]
+fn a_ground_lists_its_traits() {
+    let traits = file(
+        "content/traits/grounds.json",
+        r#"{ "traits": {
+            "short": { "description": "Short.", "revealed_by": ["sight"] },
+            "green": { "description": "Green.", "revealed_by": ["sight"] }
+        } }"#,
+    );
+    let grounds = file(
+        "content/grounds/near_camp.json",
+        r#"{ "grounds": {
+            "grass": { "description": "Short grass.", "traits": ["short", "green"] }
+        } }"#,
+    );
+
+    let content = load(&[traits, grounds]).expect("the grounds load");
+
+    assert_eq!(
+        content.grounds[&GroundId::from("grass")].traits,
+        BTreeSet::from([TraitId::from("green"), TraitId::from("short")])
+    );
+}
+
+#[test]
+fn a_ground_listing_an_unknown_trait_fails_the_load() {
+    let grounds = file(
+        "content/grounds/near_camp.json",
+        r#"{ "grounds": { "grass": { "description": "Short grass.", "traits": ["short"] } } }"#,
+    );
+
+    let errors = load(&[grounds])
+        .expect_err("`short` is not registered")
+        .errors;
+
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].json_path,
+        JsonPath::from("$.grounds.grass.traits[0]")
+    );
+    assert_eq!(
+        errors[0].kind,
+        ContentErrorKind::DanglingReference {
+            id: "short".to_owned()
+        }
+    );
+}

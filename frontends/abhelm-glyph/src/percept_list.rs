@@ -28,6 +28,11 @@ pub fn phrase(percept: &Percept) -> String {
                 words.push_str(&with_article(&size.nearest.0));
             }
             Descriptor::SizeComparison(_) => {}
+            // "a rat, furred": a trait seen, after what it is taken to be.
+            Descriptor::Trait(id) => {
+                words.push_str(", ");
+                words.push_str(&crate::glyphs::words(&id.0));
+            }
         }
     }
     words

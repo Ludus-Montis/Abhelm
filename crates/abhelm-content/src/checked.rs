@@ -8,7 +8,7 @@ use abhelm_quantities::{Length, Seconds, Ticks};
 use crate::body_plans::{self, BodyPlanId, CheckedBodyPlan};
 use crate::classifications::{self, CheckedClassification, ClassificationId};
 use crate::error::{ContentError, ContentErrorKind, JsonPath};
-use crate::grounds::{CheckedGround, GroundId};
+use crate::grounds::{self, CheckedGround, GroundId};
 use crate::raw::{CreatureId, RawContent, RawCreature, RawLength, RawSeconds, Sourced};
 use crate::traits::{TraitId, TraitLevel, TraitRegistry, TraitSet};
 
@@ -51,17 +51,13 @@ pub struct CheckedContent {
 /// Checks every raw body plan, then every raw creature against the checked `traits` and
 /// the raw plans' ids (so a plan with its own error isn't reported again by each creature
 /// naming it), and every classification against `traits`; entries that fail are left out
-/// and their errors pushed. Grounds need no check past the raw stage.
+/// and their errors pushed; every ground is checked against `traits` too.
 pub fn check(
     raw: RawContent,
     traits: TraitRegistry,
     errors: &mut Vec<ContentError>,
 ) -> CheckedContent {
-    let grounds = raw
-        .grounds
-        .into_iter()
-        .map(|(id, sourced)| (id, CheckedGround::from(sourced.entry)))
-        .collect();
+    let grounds = grounds::check(raw.grounds, &traits, errors);
     let plan_ids: BTreeSet<BodyPlanId> = raw.body_plans.keys().cloned().collect();
     let classifications = classifications::check(raw.classifications, &traits, errors);
     let mut content = CheckedContent {

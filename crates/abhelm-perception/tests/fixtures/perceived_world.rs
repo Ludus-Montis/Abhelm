@@ -9,7 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_api::{self as api, Command, PerceivedView, Port, StopCondition};
-use abhelm_perception::recognise::{Subject, Subjects};
+use abhelm_perception::recognise::{Grounds, Subject, Subjects};
 use abhelm_perception::sim_port::{Perception, SimPort};
 use abhelm_quantities::{Length, Ticks};
 use abhelm_sim::action::Action;
@@ -168,6 +168,7 @@ pub fn world(creatures: Vec<(BTreeMap<TraitId, TraitLevel>, Body, TilePosition)>
     let perception = Perception {
         registry: registry(),
         subjects: subjects(),
+        grounds: Grounds::new(),
         sight_range: SIGHT_RANGE,
     };
     SimPort::new(sim, perception)

@@ -368,3 +368,10 @@ are green; the showcase scenario is captured.
 - Step 2: the play session (this PR); `abhelm-play` with `PlaySession` and `Intent`
   (`Step`, `Wait(Ticks)`, `Quit`); `arch-check` learns belief-side crates. `Wait` carries its
   span because `Command::Wait` needs one. `intend` returns whether the session has ended.
+- Step 5: grounds perceived by their visible traits (#364); `PerceivedGround` on `TileInSight`,
+  `Descriptor::Trait`, the port's `GroundId` removed; `Subject::Ground`, `recognise_ground`,
+  `grounds_in_sight` (memoised per view) and the `Grounds` table in perception; grounds list
+  `traits` in content (`content/traits/grounds.json`). Ground descriptors are in trait key
+  order. Ground recognition is the creatures' best overlap with no likeness carried, so an
+  unheld ground sharing a trait with a held one is identified as it (brush as grass while
+  only grass is held); the slice scenario holds all four grounds, so nothing shows it yet.

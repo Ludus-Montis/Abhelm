@@ -6,7 +6,7 @@
 //!    trait conferrals resolved and acyclic ([`traits`]), every listed trait registered;
 //!    every body plan's `inside` names a part of the plan ([`body_plans`]), every named
 //!    body plan exists; every trait a classification requires is registered
-//!    ([`classifications`]); grounds ([`grounds`]) pass as parsed.
+//!    ([`classifications`]), and every trait a ground lists ([`grounds`]).
 //!
 //! Entries compose by reference and inherit nothing: there is no `parent` and no template
 //! (Decision 0078-1). Every stage collects its errors, each with its file and JSON path,

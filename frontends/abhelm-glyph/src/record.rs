@@ -46,6 +46,7 @@ fn percept(percept: &Percept) -> Value {
 fn descriptor(descriptor: &Descriptor) -> Value {
     match descriptor {
         Descriptor::SizeComparison(size) => json!({ "size_comparison": size.nearest.0 }),
+        Descriptor::Trait(id) => json!({ "trait": id.0 }),
     }
 }
 

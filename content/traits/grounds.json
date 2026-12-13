@@ -1,0 +1,40 @@
+{
+  "traits": {
+    "foliage_covered": {
+      "description": "Covered in foliage.",
+      "revealed_by": ["sight"]
+    },
+    "short": {
+      "description": "Short, close to the ground.",
+      "revealed_by": ["sight"]
+    },
+    "low": {
+      "description": "Low, about knee high.",
+      "revealed_by": ["sight"]
+    },
+    "dense": {
+      "description": "Dense, thickly grown.",
+      "revealed_by": ["sight"]
+    },
+    "green": {
+      "description": "Green.",
+      "revealed_by": ["sight"]
+    },
+    "woody": {
+      "description": "Woody, with bark.",
+      "revealed_by": ["sight"]
+    },
+    "tall": {
+      "description": "Tall, well above head height.",
+      "revealed_by": ["sight"]
+    },
+    "trampled": {
+      "description": "Trampled flat by feet.",
+      "revealed_by": ["sight"]
+    },
+    "bare": {
+      "description": "Bare earth, nothing growing.",
+      "revealed_by": ["sight"]
+    }
+  }
+}

@@ -441,7 +441,22 @@ expression: record.snapshot
           {
             "aspect": "recognition",
             "evidence": "seen",
+            "subject": "brush"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "camp"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
             "subject": "dog"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "grass"
           },
           {
             "aspect": "recognition",
@@ -539,6 +554,11 @@ expression: record.snapshot
             "aspect": "recognition",
             "evidence": "heard",
             "subject": "reptile"
+          },
+          {
+            "aspect": "recognition",
+            "evidence": "seen",
+            "subject": "tree"
           }
         ]
       }

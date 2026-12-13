@@ -93,8 +93,15 @@
       "description": "What a tile is made of, keyed by id in `grounds`.",
       "properties": {
         "description": {
-          "description": "A line describing the ground.",
+          "description": "A line describing the ground; truth-side, never shown as perceived.",
           "type": "string"
+        },
+        "traits": {
+          "description": "The traits the ground has, such as `short` and `green` for grass (Decision 0341-4).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "required": [
