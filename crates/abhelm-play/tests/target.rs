@@ -117,3 +117,14 @@ fn a_target_no_longer_perceived_falls_back_to_the_first_entry_of_the_cursor_tile
     assert_eq!(play.cursor().map(|c| c.at), Some(RAT_AT));
     assert_eq!(play.target(), Some(Target::Ground(RAT_AT)));
 }
+
+#[test]
+fn a_target_still_perceived_after_an_advance_stays_the_target() {
+    let rat = percept(2, RAT_AT, false);
+    let mut play = session(vec![view(std::slice::from_ref(&rat))]);
+    play.intend(Intent::Look(Direction::East)).expect("look");
+    play.intend(Intent::Cycle).expect("cycle");
+    play.intend(Intent::Wait(abhelm_api::Ticks(1)))
+        .expect("wait");
+    assert_eq!(play.target(), Some(Target::Ground(RAT_AT)));
+}
