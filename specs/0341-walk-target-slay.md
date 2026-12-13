@@ -376,3 +376,6 @@ are green; the showcase scenario is captured.
   `Recognised` shape (tier, subject, likeness, description, facts), so unheld brush beside
   held grass reads "like grass" with how it differs. The glyph map brackets the selected
   tile (`[r]`), and the stills draw reverse video, so the list's selection shows too.
+- Step 6: target anything on a tile (this PR); `Target` in `abhelm-api`; `LookCursor`, `TileStack`
+  and `Intent::{Look, Cycle}` in `abhelm-play`. `Look` and `Cycle` advance nothing. The session
+  keeps the target by identity, so it survives an advance while still in the cursor tile's stack.
