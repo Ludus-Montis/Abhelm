@@ -42,6 +42,7 @@ comments. The body:
 **Mode:** spec NNNN | auto
 **Coordinator session:** <link of the session that is the coordinator now>
 **Wake:** <inbox PR link>
+**Plan:** <every step in run order — base — waits on>
 **Last run:** <ISO time of the last run's start>
 **Standing rules (owner's only):** stop at <step / when only merges remain>; splits allowed
 **Ready:** <step — base>
@@ -88,8 +89,11 @@ A step is ready when:
    `subscribe_pr_activity` for it **before** anything is posted to it: a comment posted before
    the subscription does not wake the session (spec 0410, "Spike result"). Write its link on
    the record as **Wake:**.
-4. Start the ready steps (below), then end the turn. The wakes carry the rest.
-5. A record that still has **Coordinator task:** (#293, #312, #386) is migrated at its next
+4. Write **Plan:** on the record: every step in run order, each with its base and what it
+   waits on. Check Touches overlap and stacking (Decision 0221-3) once, here. In auto mode
+   the plan holds the steps picked so far, and grows as more are picked.
+5. Start the ready steps (below), then end the turn. The wakes carry the rest.
+6. A record that still has **Coordinator task:** (#293, #312, #386) is migrated at its next
    run: write **Coordinator session:** and **Wake:** as above, `delete_trigger` the old task,
    and drop the line.
 
@@ -130,11 +134,17 @@ when refused.
   no cancelling).
 
 ## Step sessions (the `(cascade #C)` suffix)
-They build as `/implement-step` says. At the end, they:
-- comment on the record: `Step <id>: done | blocked | failed — <PR link> — touched outside: <paths or none>`
+They build as `/implement-step` says, and report on the record before marking the PR ready
+(Decision 0313-2: plan, then execute by exception). Three formats, each one comment:
+- `Step <id>: ready — <PR link> — touched outside: <paths or none> — Deviation: <none or what changed>`
+  (by the step session, before `ready_for_review`)
+- `Step <id>: merged — <PR link>` and `Step <id>: closed unmerged — <PR link>` (by the
+  `cascade-report` workflow)
+- `Step <id>: blocked | failed — <PR link or none> — Deviation: <what>` (by the step session,
+  when it ends without a ready PR)
 
-They never wake the coordinator and never `send_message` it: GitHub reports the PR being
-marked ready and being merged or closed (`cascade-report` workflow), and that wakes it.
+They never wake the coordinator and never `send_message` it: the report comment and GitHub's
+PR events wake it.
 
 A step that needs the owner (the spec is silent, a design choice, a pillar bent) reports
 **blocked** and stops.
@@ -156,9 +166,15 @@ acted. A wake may arrive twice or out of order; each run reconciles, so that cha
    blocked | failed` comment). Move each step to Done, adding any paths it touched outside
    its Touches. The workflow's `<id>` is the sync marker's part after the spec number
    (`0410-2` is `2`).
-4. **Blocked** → set State to `paused`, list it under "Waiting on the owner", notify the
-   owner, and start nothing new until they answer.
-5. Otherwise, work out Ready again and start every ready step. Never start a step twice.
+4. **Fast path.** A ready report with `Deviation: none`, or a merge report, needs only the
+   record: tick the step on, then start the planned steps whose waits are met. Stacked
+   dependents start on the ready report; steps based on `main` start on the merge report.
+   **Deviation.** A ready report with a deviation: check the later planned steps against it.
+   Replan (rewrite **Plan:**) if the spec still holds; otherwise set State to `paused` and
+   list the question under "Waiting on the owner". **Blocked or failed** always sets State to
+   `paused`, lists it under "Waiting on the owner", notifies the owner and starts nothing new
+   until they answer.
+5. Otherwise, work out Ready again (from **Plan:**, without re-reading the specs) and start every ready step. Never start a step twice.
    If a cascade PR is conflicting after its base merged or changed, start **one restack
    session** for that stack (unless one is already running; list it under Running as
    `restack <stack> — <session link>`, so later runs see it): it merges each base into the

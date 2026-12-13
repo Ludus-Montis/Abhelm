@@ -92,7 +92,15 @@ The title is a Conventional Commit: it becomes the squash commit and the changel
    PR body between `<!-- rubric-judge -->` and `<!-- /rubric-judge -->`
    (`gh api -X PATCH .../pulls/<n> -F body=@<file>`). On `fail`, fix it and re-judge once.
    On `warn`, list the doubts for the owner.
-3. Mark it ready: `gh api -X POST repos/Ludus-Montis/abhelm/pulls/<n>/ccr/ready_for_review`.
+3. **Started with `(cascade #C)`?** First, in this same turn and before marking ready,
+   comment on the record (issue #C):
+   `Step <id>: ready — <PR link> — touched outside: <paths or none> — Deviation: <none or what changed>`.
+   The deviation is anything the later steps must know (a changed interface, a split, an
+   owner decision made in this session). If the step is blocked or failed before it has a
+   ready PR, post `Step <id>: blocked | failed — <PR link or none> — Deviation: <what>` and
+   end; the session ending is the event the coordinator reconciles on. Send no
+   `send_message` or `fire_trigger`, and do not wait for the coordinator.
+   Then mark it ready: `gh api -X POST repos/Ludus-Montis/abhelm/pulls/<n>/ccr/ready_for_review`.
 4. Subscribe to the PR's activity (`subscribe_pr_activity`), or turn on the app's Auto-fix
    where that exists. When woken by a CI failure, read only the failing part of the log,
    run that one test, and push a fix to the same branch. Answer review comments by
@@ -137,5 +145,4 @@ Here S1.1, S1.2 and S1.3 are closed, and S1.4 stays open.
 ## 8. Stop
 Don't poll CI and don't merge. Tell the owner the PR link and what landed in two lines,
 then **end with the next command**: the next ready step (`/implement-step #M`), or "next
-is a design round on <subject>". Started by a cascade (`(cascade #C)`)? Comment on the
-record and fire its coordinator task, as `/cascade` says. Never `send_message`.
+is a design round on <subject>".
