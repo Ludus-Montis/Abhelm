@@ -103,8 +103,10 @@ code; the throwaway PRs are closed.
 - The woken turns had the repository, `gh api` (REST) and `create_session`.
 - A bot comment posted before the subscription (17:23:43Z) did not wake the session, as
   expected: step 3 must subscribe before the first report is posted.
-- Not observed: a wake on the PR closing. It is the owner's to close #421 (an agent may not
-  close a PR); the stand-in's reply to it is the evidence still to add.
+- The owner closed #421 unmerged, and a `pull_request.closed` event woke the stand-in at
+  17:27:02Z. The harness then unsubscribed it, so a closed PR ends the subscription and
+  needs no `unsubscribe_pr_activity` call. The inbox PR is closed by the owner or at the
+  cascade's end, so the coordinator's last wake is the close.
 - No task was ever created, so none needed deleting. The owner agreed in this session to
   run the inbox half only, after seeing that option 1 is manual per cascade.
 - Option 1 (a GitHub-event task into the coordinator session) was **not tested**. Its
