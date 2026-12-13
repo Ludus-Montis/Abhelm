@@ -25,6 +25,7 @@ mod minds;
 mod pace;
 mod positions;
 mod spawn;
+mod underway;
 
 pub use contract::{Advance, AdvanceError, Command, StopCondition, StopReason};
 pub use spawn::SpawnError;

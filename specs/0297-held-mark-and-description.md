@@ -62,7 +62,7 @@ the step said `heard` and the PR changed it to `assumed` to match the code.
     "check": {
       "moment": "last",
       "select": { "in": "percepts", "where": { "at": { "x": 18, "y": 3 } } },
-      "expect": { "description": { "identified_as": "rat", "descriptors": [{ "size_comparison": "dog" }] } }
+      "expect": { "description": { "identified_as": "rat", "descriptors": [{ "size_comparison": "dog" }, { "posture": "standing" }, { "motion": "still" }] } }
     }
   },
   {
@@ -71,7 +71,7 @@ the step said `heard` and the PR changed it to `assumed` to match the code.
     "check": {
       "moment": "last",
       "select": { "in": "percepts", "where": { "at": { "x": 16, "y": 5 } } },
-      "expect": { "tier": "category", "description": { "identified_as": "reptile", "descriptors": [{ "size_comparison": "human" }] } }
+      "expect": { "tier": "category", "description": { "identified_as": "reptile", "descriptors": [{ "size_comparison": "human" }, { "posture": "standing" }, { "motion": "still" }] } }
     }
   }
 ]

@@ -41,7 +41,14 @@ fn the_last_view_holds_the_rat_as_a_kind_that_differs_in_size() {
     assert_eq!(rat["facts"]["trait:carries_sickness"], "heard");
     assert_eq!(
         rat["description"],
-        serde_json::json!({ "identified_as": "rat", "descriptors": [{ "size_comparison": "dog" }] })
+        serde_json::json!({
+            "identified_as": "rat",
+            "descriptors": [
+                { "size_comparison": "dog" },
+                { "posture": "standing" },
+                { "motion": "still" }
+            ]
+        })
     );
 }
 

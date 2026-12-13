@@ -14,6 +14,12 @@
           "descriptors": [
             {
               "size_comparison": "grey_wolf"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "grey_wolf"
@@ -38,6 +44,12 @@
           "descriptors": [
             {
               "size_comparison": "dog"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "rat"
@@ -68,6 +80,12 @@
           "descriptors": [
             {
               "size_comparison": "human"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "reptile"
@@ -96,6 +114,12 @@
           "descriptors": [
             {
               "size_comparison": "grey_wolf"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "grey_wolf"
@@ -120,6 +144,12 @@
           "descriptors": [
             {
               "size_comparison": "dog"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "rat"
@@ -150,6 +180,12 @@
           "descriptors": [
             {
               "size_comparison": "human"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "reptile"
@@ -178,6 +214,12 @@
           "descriptors": [
             {
               "size_comparison": "grey_wolf"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "grey_wolf"
@@ -202,6 +244,12 @@
           "descriptors": [
             {
               "size_comparison": "dog"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "rat"
@@ -232,6 +280,12 @@
           "descriptors": [
             {
               "size_comparison": "human"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "reptile"
@@ -260,6 +314,12 @@
           "descriptors": [
             {
               "size_comparison": "grey_wolf"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "grey_wolf"
@@ -284,6 +344,12 @@
           "descriptors": [
             {
               "size_comparison": "dog"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "rat"
@@ -314,6 +380,12 @@
           "descriptors": [
             {
               "size_comparison": "human"
+            },
+            {
+              "posture": "standing"
+            },
+            {
+              "motion": "still"
             }
           ],
           "identified_as": "reptile"

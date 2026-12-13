@@ -4,9 +4,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_perception::recognise::{Subject, Subjects};
-use abhelm_perception::sense::SensedThing;
+use abhelm_perception::sense::{Motion, SensedThing};
 use abhelm_quantities::Length;
-use abhelm_sim::body::{Body, Part, PartId, PartKindId};
+use abhelm_sim::body::{Body, Part, PartId, PartKindId, Posture};
 use abhelm_sim::mind::{Aspect, Evidence, HeldFact, SubjectId};
 use abhelm_sim::space::TilePosition;
 use abhelm_sim::traits::{CheckedTrait, Sense, TraitId, TraitRegistry};
@@ -108,6 +108,8 @@ pub fn sensed(traits: &[&str], parts: &[(&str, &str)], size: f64) -> SensedThing
             .iter()
             .map(|(id, kind)| (PartId::from(*id), PartKindId::from(*kind)))
             .collect(),
+        posture: Posture::Standing,
+        motion: Motion::Still,
     }
 }
 
