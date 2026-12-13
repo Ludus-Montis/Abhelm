@@ -1,13 +1,14 @@
 name: cascade-report
 
-# Spec 0410 step 2, Decision 0410-1. When a step PR is merged or closed, comments
+# Spec 0410 steps 2 and 3, Decisions 0410-1 and 0410-2. When a step PR is merged or closed, comments
 # `Step <id>: merged — <PR>` (or `closed unmerged`) on each open cascade record its step issue
-# blocks (ci/github/cascade_report.py), so no step session has to remember to report. A rerun
-# posts nothing twice.
+# blocks (ci/github/cascade_report.py), so no step session has to remember to report. On
+# ready_for_review and closed it also comments on the record's inbox PR (its `Wake:`), which
+# wakes the subscribed coordinator session. A rerun posts nothing twice.
 
 on:
   pull_request:
-    types: [closed]
+    types: [ready_for_review, closed]
 
 permissions:
   contents: read

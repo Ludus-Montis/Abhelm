@@ -260,3 +260,6 @@ Done when: the "Trial" section shows at least two steps carried from ready to me
 no manual `/cascade continue`.
 
 ## Built
+
+- Step 1: spike picked the inbox PR as the carrier (PR #422).
+- Step 3: the coordinator session and its inbox wake: `cascade` skill, workflow "Build", and `cascade-report` comments on the inbox PR.
