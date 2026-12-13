@@ -203,6 +203,9 @@ Scenarios:
 - Given `play` with a scenario path, then the binary starts the loop (smoke-tested with a
   scripted key stream ending in `q`).
 
+Note: `scenarios/walk-target-slay.json` copies the map of `know-your-enemy-seen`; a step that
+edits the camp map edits both.
+
 Done when: `frontends/abhelm-glyph/tests/keys.rs` is green. **The owner plays the PR**
 before step 6 starts (the pre-mortem's test).
 
