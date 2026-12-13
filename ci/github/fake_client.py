@@ -12,6 +12,7 @@ class FakeClient:
         self.comments = []
         self.sub_issues = []
         self.pulls = {}
+        self.blocking = {}
 
     def add_pull_request(self, number, html_url, body="", comments=(), threads=(), closing=()):
         """A PR to read: its body, issue comments, review threads and closing issues."""
@@ -75,7 +76,15 @@ class FakeClient:
         return dict(self.pulls[number]["pull"])
 
     def issue_comments(self, number):
-        return [dict(c) for c in self.pulls[number]["comments"]]
+        read = [dict(c) for c in self.pulls.get(number, {}).get("comments", [])]
+        return read + [{"body": body} for target, body in self.comments if target == number]
+
+    def issue(self, number):
+        return dict(self.records[number])
+
+    def issues_blocking(self, number):
+        """The issues this one blocks (issue dependencies)."""
+        return [dict(self.records[n]) for n in self.blocking.get(number, [])]
 
     def pull_request_review(self, owner, repo, number):
         review = self.pulls[number]["review"]
