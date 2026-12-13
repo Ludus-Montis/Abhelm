@@ -120,14 +120,14 @@ when refused.
   **Ready**, set State to `paused on usage limit until <time>`, and make one
   `send_later` into the coordinator session at the reset time the refusal names (or five
   hours from now if it names none; Decision 0221-2). Comment the time on the record, then
-  end. Create the resume task once: if State already says paused on usage
+  end. Schedule the resume once: if State already says paused on usage
   limit, do not create another.
 - If it is refused for **any other reason** (a depth limit), set State to `blocked`, post
   `Start a new session with: /cascade continue #C`, tell the owner, and stop. Never retry in a
   loop.
 - When the resume fires, the run proceeds as any other run and sets State back to `running`.
-- When the cascade is done or stopped, also cancel any pending resume (`delete_trigger` of its
-  id); a resumed run that finds State `done` ends at once.
+- When the cascade is done or stopped, a resume that fires after it finds State `done` and ends at once (a `send_later` needs
+  no cancelling).
 
 ## Step sessions (the `(cascade #C)` suffix)
 They build as `/implement-step` says. At the end, they:
