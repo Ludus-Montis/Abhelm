@@ -1,5 +1,7 @@
 # Decision 0313-1: The cascade coordinator is the session that started it, woken by step messages
 
+> Superseded by Decision 0410-1 on 2026-12-13.
+
 - **Status:** accepted
 - **Date:** 2026-12-10
 - **Issue:** #313
