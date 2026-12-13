@@ -7,6 +7,7 @@ pub mod glyphs;
 mod inspect;
 mod map;
 mod percept_list;
+pub mod play;
 pub mod raster;
 pub mod record;
 pub mod screen;

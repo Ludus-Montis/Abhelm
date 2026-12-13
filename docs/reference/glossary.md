@@ -28,6 +28,8 @@ Columns:
 | Belief-side crate | A crate that depends only on `abhelm-api` (and other belief-side crates), so a frontend may depend on it | `abhelm-play`; checked by `xtask arch-check` | belief | shared client, frontend core | 0341-1 |
 | Play session | The player's side of a run: the last advance, the look cursor and the target; turns intents into commands and advances the port step by step | `PlaySession` in `abhelm-play` | belief | game loop, controller, input manager | 0341-1 |
 | Intent | What the player means by an input, before it is a command: step in a direction, wait, look, cycle, slay, quit | `Intent` in `abhelm-play` | belief | input event, key action | 0341-1 |
+| Key map | The pure function from a pressed key to an intent (arrows and `kulnjbhy` or numpad digits step, `.` waits, `q` quits); a frontend's input adapter | `key_intent` in `abhelm-glyph` | belief | key bindings, controls | 0341-1 |
+| Wait span | How long one wait intent lets the world run: one second of sim time | `WAIT_SPAN` in `abhelm-glyph` | belief | wait time, rest length | 0341-1 |
 | Seed | The number from which every random stream in a run derives | `seed` | n/a | random state | 03, 08 |
 | RNG stream | A system's named label in every keyed draw, so systems never share random numbers | `RngStream` in `abhelm_sim::random` | truth | rng, random | 08, 0004-6 |
 | Keyed draw | A random value computed as a pure hash of seed, stream, tick and salt; no stored state | `draw`, `draw_unit`, `draw_range` in `abhelm_sim::random` | truth | roll, rand | 0004-6 |
@@ -117,7 +119,7 @@ Columns:
 | Tile stack | Everything perceived on one tile: its percepts in percept id order, then its ground | `TileStack` in `abhelm-play` | belief | pile, layer | 0341-3 |
 | Look cursor | The tile in sight the player is looking at; its stack holds the target | `LookCursor` in `abhelm-play` | belief | crosshair, selector | 0341-3 |
 | Perceived ground | A tile's ground as the character perceives it: its recognition against held grounds (exact, a likeness, or unknown), described by its visible traits | `PerceivedGround` on `TileInSight` in `abhelm-api`; `RecognisedGround`, `recognise_ground`, `grounds_in_sight` in `abhelm_perception::recognise` (memoised per view) | belief | terrain view, ground kind (truth) | 0341-4 |
-| Posture | How a body is held, as sight reports it: standing or lying | `Posture` (proposed), a descriptor class | both | stance, pose | 0341-5 |
+| Posture | How a body is held, as sight reports it: standing or lying | `Posture` in `abhelm_sim::body` (a component a lying body holds); a descriptor class (proposed) | both | stance, pose | 0341-5 |
 | Motion | Whether a perceived body is moving (its action is a step) or still | `Motion` (proposed), a descriptor class | belief | movement state, animation | 0341-5 |
 | Glyph | The character a frontend draws a percept or a ground as; the glyph frontend's own table from subject key (a kind, then a classification; a ground by its identification), `?` for anything else (an unheld ground in the visible mark's style); never in content | `glyphs::glyph`, `glyphs::ground_glyph` in `abhelm-glyph` | belief | icon, sprite (an engine's word) | 0137 step 9 |
 | Inspect panel | The panel showing the selected percept's elements, not prose: what it is taken to be, how a likeness differs, and its description phrased as the header ("A rat the size of a dog") and each trait and part styled by its trust mark (confirmed bold, heard plain, visible green, open `?`) | `inspect` in `abhelm-glyph`; the selection is the frontend's own `Option<PerceptId>` | belief | details, tooltip | 0137 step 9 |
@@ -191,8 +193,8 @@ Columns:
 | Landmark | A notable feature used for navigation and memory | `Landmark` (proposed) | both | point of interest | 01 |
 | Tile | One cell of a detail map, at integer coordinates, with one ground kind; its size is a `Length` | `TilePosition` in `abhelm_sim::space` (an entity's truth position, a component); `Sim::place`, `Sim::position` | truth | cell, square, hex | 0137-4 |
 | Ground | A content entry for what a tile is made of (grass, brush, tree, camp), listing its traits; a subject a character can hold | `RawGround`, `CheckedGround`, `GroundId` in `abhelm_content::grounds`; `CheckedContent::grounds`; the sim holds a tile's ground as `abhelm_sim::space::GroundId`; perception's `Grounds` table and `Subject::Ground` | truth | terrain type, floor | 0137-4 |
-| Slay | A stub action: a living body in reach (the actor's tile or an adjacent one) gains the Dead state; anatomy replaces it | `Command::Slay(Target)`, `Action::Slay` (proposed) | both | kill, attack | 0341-5 |
-| Dead | A body's state once it has died: it stays where it was, stops acting and lies; sight never reports it as such | `Dead` component in `abhelm_sim::body` (proposed) | truth | corpse (a separate entity), killed flag | 0341-5 |
+| Slay | A stub action: a living body in reach (the actor's tile or an adjacent one) gains the Dead state; anatomy replaces it | `Action::Slay`; `Command::Slay(Target)` (proposed) | both | kill, attack | 0341-5 |
+| Dead | A body's state once it has died: it stays where it was, stops acting and lies; sight never reports it as such | `Dead` component in `abhelm_sim::body`; `StopReason::ControlledCharacterDead` when it is the controlled character | truth | corpse (a separate entity), killed flag | 0341-5 |
 | Space module | The facade that alone knows positions are tiles: positions, distances, range queries, an occupancy index | `abhelm_sim::space`; `Sim::distance`, `Sim::tiles_within`, `Sim::within` | truth | grid manager, map system | 0137-4 |
 
 ## Process

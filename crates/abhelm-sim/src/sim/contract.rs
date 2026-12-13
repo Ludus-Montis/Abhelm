@@ -40,6 +40,9 @@ pub enum StopReason {
     TickReached,
     /// `NeedsDecision` was asked, but no controlled character is in the world to need one.
     NoControlledCharacter,
+    /// `NeedsDecision` was asked, but the controlled character is dead and decides nothing
+    /// more (Decision 0341-5).
+    ControlledCharacterDead,
 }
 
 /// What one [`Sim::advance`](super::Sim::advance) call did: why it stopped, and when.
