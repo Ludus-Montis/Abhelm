@@ -3,20 +3,20 @@
 
 use std::collections::BTreeMap;
 
-use abhelm_quantities::{Speed, Tick, Ticks};
+use abhelm_quantities::Tick;
 use abhelm_storage::{ComponentRegistry, EntityId};
 use abhelm_traits::{TraitId, TraitLevel};
 use serde::{Deserialize, Serialize};
 
-use crate::action::{Action, RepeatAction, Underway, WalkingPace};
 use crate::body::Body;
 use crate::event_log::{LoggedEvent, WorldEvent};
 use crate::mind::Knowledge;
-use crate::space::{Direction, TilePosition};
+use crate::space::TilePosition;
 use crate::traits::Traits;
 
 use super::SnapshotError;
-use super::body_record::{BodyRecord, body, body_record};
+use super::action_record::register_acting;
+use super::body_record::{BodyRecord, body, body_record, register_body_state};
 use super::mind_record::{KnowledgeRecord, knowledge, knowledge_record};
 
 /// An entity id as a snapshot writes it ([`EntityId::to_bits`]).
@@ -34,28 +34,6 @@ pub struct ComponentRecord {
 pub struct QueuedRecord {
     pub tick: u64,
     pub actors: Vec<EntityRecord>,
-}
-
-/// An [`Action`].
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "snake_case")]
-pub enum ActionRecord {
-    Wait { ticks: u64 },
-    Step { direction: DirectionRecord },
-}
-
-/// A [`Direction`].
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "snake_case")]
-pub enum DirectionRecord {
-    North,
-    NorthEast,
-    East,
-    SouthEast,
-    South,
-    SouthWest,
-    West,
-    NorthWest,
 }
 
 /// Traits with their levels, by id: [`Traits`]'s sets and `Spawned`'s.
@@ -108,14 +86,8 @@ pub enum WorldEventRecord {
 /// Every component kind a snapshot covers. A new kind is registered here, once.
 pub(crate) fn component_registry() -> ComponentRegistry<serde_json::Value, serde_json::Error> {
     let mut registry = ComponentRegistry::new();
-    registry.register::<RepeatAction>(
-        "repeat_action",
-        |repeat| serde_json::to_value(ActionRecord::from(repeat.0)),
-        |value| {
-            serde_json::from_value::<ActionRecord>(value).map(|record| RepeatAction(record.into()))
-        },
-    );
-    register_walking(&mut registry);
+    register_acting(&mut registry);
+    register_body_state(&mut registry);
     registry.register::<Traits>(
         "traits",
         |traits| serde_json::to_value(HeldTraitsRecord::from(traits)),
@@ -142,20 +114,6 @@ pub(crate) fn component_registry() -> ComponentRegistry<serde_json::Value, serde
         |value| serde_json::from_value::<KnowledgeRecord>(value).map(knowledge),
     );
     registry
-}
-
-/// The components of an actor on the move: its pace and the action it is partway through.
-fn register_walking(registry: &mut ComponentRegistry<serde_json::Value, serde_json::Error>) {
-    registry.register::<Underway>(
-        "underway",
-        |underway| serde_json::to_value(ActionRecord::from(underway.0)),
-        |value| serde_json::from_value::<ActionRecord>(value).map(|record| Underway(record.into())),
-    );
-    registry.register::<WalkingPace>(
-        "walking_pace",
-        |pace| serde_json::to_value(pace.0.0),
-        |value| serde_json::from_value::<f64>(value).map(|pace| WalkingPace(Speed(pace))),
-    );
 }
 
 /// `traits` as a snapshot writes them.
@@ -195,56 +153,6 @@ impl From<HeldTraitsRecord> for Traits {
 /// The id a snapshot wrote as `record`.
 pub(crate) fn entity(record: EntityRecord) -> Result<EntityId, SnapshotError> {
     EntityId::from_bits(record).ok_or(SnapshotError::NoSuchEntityId(record))
-}
-
-impl From<Action> for ActionRecord {
-    fn from(action: Action) -> Self {
-        match action {
-            Action::Wait(Ticks(ticks)) => ActionRecord::Wait { ticks },
-            Action::Step(direction) => ActionRecord::Step {
-                direction: direction.into(),
-            },
-        }
-    }
-}
-
-impl From<ActionRecord> for Action {
-    fn from(record: ActionRecord) -> Self {
-        match record {
-            ActionRecord::Wait { ticks } => Action::Wait(Ticks(ticks)),
-            ActionRecord::Step { direction } => Action::Step(direction.into()),
-        }
-    }
-}
-
-impl From<Direction> for DirectionRecord {
-    fn from(direction: Direction) -> Self {
-        match direction {
-            Direction::North => DirectionRecord::North,
-            Direction::NorthEast => DirectionRecord::NorthEast,
-            Direction::East => DirectionRecord::East,
-            Direction::SouthEast => DirectionRecord::SouthEast,
-            Direction::South => DirectionRecord::South,
-            Direction::SouthWest => DirectionRecord::SouthWest,
-            Direction::West => DirectionRecord::West,
-            Direction::NorthWest => DirectionRecord::NorthWest,
-        }
-    }
-}
-
-impl From<DirectionRecord> for Direction {
-    fn from(record: DirectionRecord) -> Self {
-        match record {
-            DirectionRecord::North => Direction::North,
-            DirectionRecord::NorthEast => Direction::NorthEast,
-            DirectionRecord::East => Direction::East,
-            DirectionRecord::SouthEast => Direction::SouthEast,
-            DirectionRecord::South => Direction::South,
-            DirectionRecord::SouthWest => Direction::SouthWest,
-            DirectionRecord::West => Direction::West,
-            DirectionRecord::NorthWest => Direction::NorthWest,
-        }
-    }
 }
 
 impl From<&LoggedEvent> for LoggedEventRecord {

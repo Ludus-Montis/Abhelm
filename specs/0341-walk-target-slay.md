@@ -19,7 +19,7 @@ it, and kills a creature with a slay stub. The body stays and reads as lying sti
   far has been scripted.
 - **Cheapest test:** steps 1–3: walking, the play session and a `play` verb in the glyph
   frontend. The owner plays step 3's PR (walk the camp map) before steps 6–7 build
-  targeting on the loop; steps 4, 5 and 8 don't depend on the loop and may run beside it.
+  targeting on the loop; steps 4, 5, 8 and 8b don't depend on the loop and may run beside it.
 
 ## Context
 **The player can now:** walk the character around the camp map, target and inspect
@@ -305,40 +305,67 @@ Scenarios:
 
 Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 
-### Step 8: Slay, death as a state, and posture and motion seen
-**Ordering:** slay and death go through the same keyed apply order as steps (`Sim::apply_steps`, step 1).
+### Step 8: Slay and death as a state in the sim
+**Split at build:** step 8 was over size, and `Command::Slay(Target)` needs step 6's
+`Target`, which was being built beside it. As the spec allowed, this step is the sim half
+(`tests/slay.rs`) and keeps the plain heading, so the issue sync still matches it (#367);
+step 8b, its second half, perceives posture and motion and takes the slay through the port.
+**Ordering:** slay and death go through the same keyed apply order as steps (step 1's `Sim::apply_steps`, now `Sim::apply_actions`).
 **Needs:** step 1
-**Touches:** `crates/abhelm-api/src/command.rs`, `crates/abhelm-api/src/advance.rs`, `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-sim/src/action/`, `crates/abhelm-sim/src/resolution/`, `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-sim/tests/slay.rs`, `crates/abhelm-perception/src/`, `crates/abhelm-perception/tests/posture.rs`, `crates/abhelm-scenario/tests/snapshots/`, `docs/reference/glossary.md`
+**Touches:** `crates/abhelm-api/src/advance.rs`, `crates/abhelm-sim/src/action/`, `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-sim/tests/slay.rs`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-scenario/tests/snapshots/`, `docs/reference/glossary.md`, `docs/reference/snapshot-format.md`
 **Pattern:** *State kind as a component* (Decision 0341-5, design 09): `Action::Slay`
-resolves in the ordered apply; a living body in reach gains `Dead`, leaves the scheduler
-and is set `Posture::Lying`. Sight reads `Posture` and motion (stepping or still) as
-perceived elements, listed in the description after size. The port resolves a
-`Target::Percept` to the entity it names, inside the adapter, and returns nothing that
-says whether it found one. Alternatives: a corpse entity (loses identity); sight reports
-dead (a fact sight can't give).
+resolves in the ordered apply (`Sim::apply_actions`, which orders steps and slays alike); a
+living body in reach gains `Dead`, leaves the scheduler (its repeat is removed; a queued
+tick is dropped when it pops, as for a despawned actor) and is set `Posture::Lying`.
+Alternatives: a corpse entity (loses identity); removing the dead from the scheduler's
+queue at once (a scan of the queue for nothing the lazy drop doesn't give).
 **Model:** opus
 **Priority:** P1
 **Commit type:** feat
-**Split at build:** if over size, 8a (slay and `Dead` in the sim, `tests/slay.rs`) and 8b
-(posture and motion perceived, `tests/posture.rs`).
 
 Scenarios:
 - Given the character at (17, 3) and the giant rat at (18, 3), when it slays the rat, then
   after the slay's duration the rat is `Dead`, still at (18, 3), and is no longer
   scheduled.
-- Given a target two tiles away, a ground, or a body already dead, then nothing changes
-  and the time is spent.
+- Given a target two tiles away, nothing named (a ground), or a body already dead, then
+  nothing changes and the time is spent.
 - Given the character slays themself, then an advance waiting for a decision returns
   `ControlledCharacterDead`.
+- Given a snapshot taken after the slay, then it restores with the rat `Dead` and lying.
+
+Done when: `crates/abhelm-sim/tests/slay.rs` is green.
+
+### Step 8b: Posture and motion seen, and slay through the port
+**Split at build:** the second half of step 8 (see there).
+**Needs:** steps 6, 8
+**Touches:** `crates/abhelm-api/src/command.rs`, `crates/abhelm-api/src/perceived.rs`, `crates/abhelm-perception/src/`, `crates/abhelm-perception/tests/posture.rs`, `crates/abhelm-perception/tests/` (descriptor expectations), `crates/abhelm-scenario/tests/`, `frontends/abhelm-glyph/src/record.rs`, `frontends/abhelm-glyph/src/percept_list.rs`, `frontends/abhelm-glyph/tests/`, `docs/reference/glossary.md`
+**Pattern:** *Anti-corruption layer* (Decisions 0039-1, 0341-5): sight reads `Posture` and
+motion (stepping or still) as perceived elements, listed in the description after size.
+`Command::Slay(Target)` reaches the sim as `Action::Slay`: the port resolves a
+`Target::Percept` to the entity it names, inside the adapter (from the last view's
+percepts), and a ground, or a percept no longer perceived, to `Action::Slay(None)`; it
+returns nothing that says whether it found one. Alternatives: sight reports dead (a fact
+sight can't give); a refusal for an unknown target (reveals truth).
+**Model:** opus
+**Priority:** P1
+**Commit type:** feat
+
+Scenarios:
 - Given the slain rat in sight, then its descriptors are size, `lying`, `still`, and no
   descriptor or fact says dead; given a living wolf, `standing`, `still`.
-- Given a snapshot taken after the slay, then it restores with the rat `Dead`.
+- Given a creature partway through a step, then its motion is `moving`.
+- Given the port is given `Command::Slay(Target::Percept(id))` for the rat's percept, then
+  the rat is slain; given `Target::Ground(_)` or an id not in the last view, nothing
+  changes and the time is spent.
+- Given the character slays themself through the port, then the advance returns
+  `ControlledCharacterDead`.
 
-Done when: `crates/abhelm-sim/tests/slay.rs` and `crates/abhelm-perception/tests/posture.rs`
-are green.
+Done when: `crates/abhelm-perception/tests/posture.rs` is green; the descriptor
+expectations elsewhere (perception, scenario and glyph tests, goldens) list posture and
+motion.
 
 ### Step 9: Slay from the play session and the showcase
-**Needs:** steps 7, 8
+**Needs:** steps 7, 8b
 **Touches:** `crates/abhelm-play/src/`, `crates/abhelm-play/tests/slay.rs`, `frontends/abhelm-glyph/src/`, `frontends/abhelm-glyph/tests/record.rs`, `scenarios/walk-target-slay.json`, `crates/abhelm-scenario/src/scenario.rs`, `docs/reference/glossary.md`
 **Pattern:** *Command pattern* (Decisions 0341-1, 0341-5): the `Slay` intent gives
 `Command::Slay(target)`; `k` slays the target in the glyph frontend; when the controlled
@@ -371,6 +398,13 @@ are green; the showcase scenario is captured.
 - Step 2: the play session (this PR); `abhelm-play` with `PlaySession` and `Intent`
   (`Step`, `Wait(Ticks)`, `Quit`); `arch-check` learns belief-side crates. `Wait` carries its
   span because `Command::Wait` needs one. `intend` returns whether the session has ended.
+- Step 8: slay and death as a state in the sim (this PR); `Action::Slay(Option<EntityId>)`
+  with an authored `SLAY_DURATION` (1 s), `Dead` and `Posture` in `abhelm_sim::body`,
+  `Sim::apply_actions` (steps and slays in one keyed order, the `step_order` stream key
+  kept), `StopReason::ControlledCharacterDead` (sim and port), snapshot `save_version` 7.
+  A dead actor's queued tick is dropped when it pops (lazy removal): any later change to
+  the scheduler or `Sim::resolve` keeps the `is_dead` filter. Split at build: 8b perceives posture
+  and motion and resolves `Command::Slay(Target)` in the adapter.
 - Step 5: grounds perceived by their visible traits (#364); `PerceivedGround` on `TileInSight`,
   `Descriptor::Trait`, the port's `GroundId` removed; `Subject::Ground`, `recognise_ground`,
   `grounds_in_sight` (memoised per view) and the `Grounds` table in perception; grounds list

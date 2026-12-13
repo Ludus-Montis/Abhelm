@@ -12,9 +12,10 @@ use abhelm_api::{
     AdvanceError, Command, CommandScript, Direction, Port, StopCondition, StopReason,
 };
 use abhelm_perception::sim_port::{Perception, SimPort};
-use abhelm_quantities::{Tick, Ticks};
+use abhelm_quantities::{Length, Tick, Ticks};
 use abhelm_sim::action::Action;
-use abhelm_sim::sim::Sim;
+use abhelm_sim::sim::{Command as SimCommand, Sim, StopCondition as SimStopCondition};
+use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
 use abhelm_sim::traits::TraitRegistry;
 
 /// The sim behind a port: the controlled character and one actor repeating 300-tick waits.
@@ -114,6 +115,26 @@ fn no_controlled_character_reaches_the_port_as_its_own_reason() {
         .unwrap();
 
     assert_eq!(advance.reason, StopReason::NoControlledCharacter);
+}
+
+#[test]
+fn a_dead_controlled_character_reaches_the_port_as_its_own_reason() {
+    let map = DetailMap::from_rows(vec![vec![GroundId::from("grass")]], Length(1.0)).unwrap();
+    let mut sim = Sim::on_map(42, map);
+    let character = sim.controlled();
+    sim.place(character, TilePosition { x: 0, y: 0 }).unwrap();
+    sim.advance(
+        vec![SimCommand::Act(Action::Slay(Some(character)))],
+        SimStopCondition::NeedsDecision,
+    )
+    .unwrap();
+    let mut port = SimPort::new(sim, Perception::default());
+
+    let advance = port
+        .advance(Vec::new(), StopCondition::NeedsDecision)
+        .unwrap();
+
+    assert_eq!(advance.reason, StopReason::ControlledCharacterDead);
 }
 
 #[test]

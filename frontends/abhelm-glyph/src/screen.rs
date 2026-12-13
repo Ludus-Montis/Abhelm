@@ -62,6 +62,7 @@ pub fn reason_text(reason: StopReason) -> &'static str {
         StopReason::TicksElapsed => "ticks elapsed",
         StopReason::TickReached => "tick reached",
         StopReason::NoControlledCharacter => "no controlled character",
+        StopReason::ControlledCharacterDead => "controlled character dead",
     }
 }
 

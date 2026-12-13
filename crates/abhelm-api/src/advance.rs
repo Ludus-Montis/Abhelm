@@ -29,6 +29,9 @@ pub enum StopReason {
     TickReached,
     /// `NeedsDecision` was asked, but there is no controlled character to need one.
     NoControlledCharacter,
+    /// `NeedsDecision` was asked, but the controlled character is dead and decides nothing
+    /// more (Decision 0341-5).
+    ControlledCharacterDead,
 }
 
 /// What one advance did: why it stopped, when, and what was perceived.
