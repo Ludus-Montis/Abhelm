@@ -305,10 +305,11 @@ Done when: `frontends/abhelm-glyph/tests/render.rs` is green.
 ### Step 8: Slay and death as a state in the sim
 **Split at build:** step 8 was over size, and `Command::Slay(Target)` needs step 6's
 `Target`, which was being built beside it. As the spec allowed, this step is the sim half
-(`tests/slay.rs`); step 8b perceives posture and motion and takes the slay through the port.
+(`tests/slay.rs`) and keeps the plain heading, so the issue sync still matches it (#367);
+step 8b, its second half, perceives posture and motion and takes the slay through the port.
 **Ordering:** slay and death go through the same keyed apply order as steps (step 1's `Sim::apply_steps`, now `Sim::apply_actions`).
 **Needs:** step 1
-**Touches:** `crates/abhelm-api/src/advance.rs`, `crates/abhelm-sim/src/action/`, `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-sim/tests/slay.rs`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-scenario/tests/snapshots/`, `docs/reference/glossary.md`
+**Touches:** `crates/abhelm-api/src/advance.rs`, `crates/abhelm-sim/src/action/`, `crates/abhelm-sim/src/body/`, `crates/abhelm-sim/src/sim/`, `crates/abhelm-sim/src/snapshot/`, `crates/abhelm-sim/tests/slay.rs`, `crates/abhelm-perception/src/sim_port.rs`, `crates/abhelm-scenario/tests/snapshots/`, `docs/reference/glossary.md`, `docs/reference/snapshot-format.md`
 **Pattern:** *State kind as a component* (Decision 0341-5, design 09): `Action::Slay`
 resolves in the ordered apply (`Sim::apply_actions`, which orders steps and slays alike); a
 living body in reach gains `Dead`, leaves the scheduler (its repeat is removed; a queued
@@ -398,7 +399,8 @@ are green; the showcase scenario is captured.
   with an authored `SLAY_DURATION` (1 s), `Dead` and `Posture` in `abhelm_sim::body`,
   `Sim::apply_actions` (steps and slays in one keyed order, the `step_order` stream key
   kept), `StopReason::ControlledCharacterDead` (sim and port), snapshot `save_version` 7.
-  A dead actor's queued tick is dropped when it pops. Split at build: 8b perceives posture
+  A dead actor's queued tick is dropped when it pops (lazy removal): any later change to
+  the scheduler or `Sim::resolve` keeps the `is_dead` filter. Split at build: 8b perceives posture
   and motion and resolves `Command::Slay(Target)` in the adapter.
 - Step 5: grounds perceived by their visible traits (#364); `PerceivedGround` on `TileInSight`,
   `Descriptor::Trait`, the port's `GroundId` removed; `Subject::Ground`, `recognise_ground`,
