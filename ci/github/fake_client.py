@@ -76,6 +76,7 @@ class FakeClient:
         return dict(self.pulls[number]["pull"])
 
     def issue_comments(self, number):
+        """Seeded PR comments, then every comment posted through `comment` (read back)."""
         read = [dict(c) for c in self.pulls.get(number, {}).get("comments", [])]
         return read + [{"body": body} for target, body in self.comments if target == number]
 
