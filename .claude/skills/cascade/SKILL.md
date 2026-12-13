@@ -169,8 +169,9 @@ acted. A wake may arrive twice or out of order; each run reconciles, so that cha
    (`unsubscribe_pr_activity`; the new session subscribes), and end.
 7. **Stop** when the stop point is reached, or nothing is ready and everything left waits
    on merges, design or the owner. Set State. When the cascade is done or stopped, tear down
-   **Wake:** (`unsubscribe_pr_activity`, and ask the owner to close the inbox PR and delete
-   its branch: closing a PR is the owner's) and cancel any pending resume. Then give the
+   **Wake:** (`unsubscribe_pr_activity`) and cancel any pending resume. Setting State to
+   `done` makes the `cascade-inbox` workflow close the inbox PR and delete its branch (an
+   agent may not close a PR); on a stop the owner sets State `done` or closes it. Then give the
    owner every PR in order (from Done) and what is waiting on them. List each stack in merge
    order, bottom first, with "merge into `main` in this order; don't merge a PR into its
    base". In auto mode, use a push notification if one is available.

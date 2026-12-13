@@ -60,8 +60,9 @@ settles just enough across `docs/design/01`–`07` for that slice.
   reordered wake changes nothing. The run reads the record and the comments since **Last
   run:**, starts whatever has become ready and ends without waiting. A start is claimed by
   the earliest `Starting step` comment, so runs woken together start each step once. A
-  coordinator summarised more than once hands off to a new session. The owner closes the
-  inbox PR when the cascade is done or stopped. It paces on the usage limit instead of a cap
+  coordinator summarised more than once hands off to a new session. The
+  `cascade-inbox` workflow closes the inbox PR and deletes its branch when the record's State
+  is `done`. It paces on the usage limit instead of a cap
   (Decision 0221-2): when `create_session` is refused for it, the refused steps stay
   **Ready**, State becomes `paused on usage limit until <time>`, and one `send_later` into
   the coordinator session resumes it at the reset time the refusal names (or five hours

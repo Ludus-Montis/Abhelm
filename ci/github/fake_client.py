@@ -13,6 +13,9 @@ class FakeClient:
         self.sub_issues = []
         self.pulls = {}
         self.blocking = {}
+        self.heads = {}
+        self.closed_pulls = []
+        self.deleted_branches = []
 
     def add_pull_request(self, number, html_url, body="", comments=(), threads=(), closing=()):
         """A PR to read: its body, issue comments, review threads and closing issues."""
@@ -71,6 +74,17 @@ class FakeClient:
 
     def issues_labelled(self, name):
         return [record for record in self.list_issue_records() if name in record["labels"]]
+
+    def pull_request_head(self, number):
+        return self.heads[number]
+
+    def close_pull_request(self, number):
+        if number not in self.closed_pulls:
+            self.closed_pulls.append(number)
+
+    def delete_branch(self, name):
+        if name not in self.deleted_branches:
+            self.deleted_branches.append(name)
 
     def pull_request(self, number):
         return dict(self.pulls[number]["pull"])
