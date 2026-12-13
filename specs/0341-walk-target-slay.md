@@ -417,3 +417,12 @@ are green; the showcase scenario is captured.
   and `Intent::{Look, Cycle}` in `abhelm-play`. `Look` and `Cycle` advance nothing. The session
   keeps the target by identity, so it survives an advance while still in the cursor tile's stack. If the cursor tile leaves
   sight, the cursor returns to the self percept (step 7's frontend shows this).
+- Step 8b: posture and motion seen, and slay through the port (this PR); `Descriptor::{Posture,
+  Motion}` with `Posture` and `Motion` in `abhelm-api`, listed after size; `Command::Slay(Target)`;
+  `Sim::action_underway` (the controlled character's started action, or another actor's repeat)
+  feeds motion. The sim port keeps the last view's percept-to-entity map always (no longer only
+  for the truth sidecar) and resolves a slay's target through it; a ground or an unknown id is
+  `Action::Slay(None)`. A slay's target must come from the last advance's view: each advance
+  rebuilds the map, so steps 7 and 9 slay from the view the player was shown. The glyph list phrases them ("a grey wolf, standing still"). The
+  know-your-enemy behaviours in specs 0137 and 0297 list posture and motion, since lists match by
+  equality.

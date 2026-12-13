@@ -1,7 +1,7 @@
 //! The list of percepts beside the map: each one's glyph and what it is taken to be, in the
 //! view's order. The selected one's glyph is drawn reversed.
 
-use abhelm_api::{Descriptor, PerceivedView, Percept, PerceptId};
+use abhelm_api::{Descriptor, Motion, PerceivedView, Percept, PerceptId, Posture};
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
@@ -10,8 +10,8 @@ use ratatui::widgets::{Block, Paragraph};
 
 use crate::glyphs::{CREATURE_COLOUR, glyph, with_article};
 
-/// What `percept` is taken to be, phrased from its description: "a grey wolf", "a rat the
-/// size of a dog", "something".
+/// What `percept` is taken to be, phrased from its description: "a grey wolf, standing
+/// still", "a rat the size of a dog, lying still", "something, standing still".
 pub fn phrase(percept: &Percept) -> String {
     let description = &percept.recognised.description;
     let mut words = description.identified_as.as_ref().map_or_else(
@@ -28,6 +28,12 @@ pub fn phrase(percept: &Percept) -> String {
                 words.push_str(&with_article(&size.nearest.0));
             }
             Descriptor::SizeComparison(_) => {}
+            // "a wolf, standing still", "a rat, lying still": how its body is held, then
+            // whether it moves (Decision 0341-5).
+            Descriptor::Posture(Posture::Standing) => words.push_str(", standing"),
+            Descriptor::Posture(Posture::Lying) => words.push_str(", lying"),
+            Descriptor::Motion(Motion::Still) => words.push_str(" still"),
+            Descriptor::Motion(Motion::Moving) => words.push_str(" and moving"),
             // "a rat, furred": a trait seen, after what it is taken to be.
             Descriptor::Trait(id) => {
                 words.push_str(", ");

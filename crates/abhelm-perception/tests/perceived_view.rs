@@ -110,7 +110,9 @@ fn no_unheld_subject_key_is_reachable_from_the_view() {
             .iter()
             .filter_map(|descriptor| match descriptor {
                 api::Descriptor::SizeComparison(comparison) => Some(&comparison.nearest),
-                api::Descriptor::Trait(_) => None,
+                api::Descriptor::Posture(_)
+                | api::Descriptor::Motion(_)
+                | api::Descriptor::Trait(_) => None,
             });
         let named = percept.recognised.subject.iter().chain(compared);
         for subject in named {

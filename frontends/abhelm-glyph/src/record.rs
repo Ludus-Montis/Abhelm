@@ -3,8 +3,8 @@
 //! are snake case; only what the character holds is named (Decision 0137-3).
 
 use abhelm_api::{
-    Aspect, Descriptor, IdentificationTier, PerceivedElement, PerceivedView, Percept, TilePosition,
-    TrustMark,
+    Aspect, Descriptor, IdentificationTier, Motion, PerceivedElement, PerceivedView, Percept,
+    Posture, TilePosition, TrustMark,
 };
 use serde_json::{Map, Value, json};
 
@@ -47,7 +47,23 @@ fn percept(percept: &Percept) -> Value {
 fn descriptor(descriptor: &Descriptor) -> Value {
     match descriptor {
         Descriptor::SizeComparison(size) => json!({ "size_comparison": size.nearest.0 }),
+        Descriptor::Posture(posture) => json!({ "posture": posture_key(*posture) }),
+        Descriptor::Motion(motion) => json!({ "motion": motion_key(*motion) }),
         Descriptor::Trait(id) => json!({ "trait": id.0 }),
+    }
+}
+
+fn posture_key(posture: Posture) -> &'static str {
+    match posture {
+        Posture::Standing => "standing",
+        Posture::Lying => "lying",
+    }
+}
+
+fn motion_key(motion: Motion) -> &'static str {
+    match motion {
+        Motion::Moving => "moving",
+        Motion::Still => "still",
     }
 }
 
