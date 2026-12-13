@@ -160,3 +160,38 @@ fn a_slain_rat_restores_dead_and_lying_from_a_snapshot() {
     assert_eq!(resumed.posture(rat), Posture::Lying);
     assert_eq!(resumed.position(rat), Some(tile(18, 3)));
 }
+
+#[test]
+fn a_slay_in_flight_survives_a_snapshot() {
+    let (mut sim, rat) = camp(1);
+    sim.advance(
+        vec![Command::Act(Action::Slay(Some(rat)))],
+        StopCondition::UntilTick(Tick(100)),
+    )
+    .unwrap();
+
+    let json = sim.snapshot().unwrap().to_json().unwrap();
+    let mut resumed = Sim::from_snapshot(Snapshot::from_json(&json).unwrap()).unwrap();
+    assert!(!resumed.is_dead(rat), "not yet");
+    resumed
+        .advance(Vec::new(), StopCondition::NeedsDecision)
+        .unwrap();
+
+    assert!(resumed.is_dead(rat));
+}
+
+#[test]
+fn a_snapshot_naming_a_slay_target_no_entity_can_have_is_refused() {
+    let (mut sim, rat) = camp(1);
+    sim.advance(
+        vec![Command::Act(Action::Slay(Some(rat)))],
+        StopCondition::UntilTick(Tick(100)),
+    )
+    .unwrap();
+    let mut snapshot = sim.snapshot().unwrap();
+    let underway = snapshot.components.get_mut("underway").unwrap();
+    underway[0].value = serde_json::json!({ "slay": { "target": 0 } });
+
+    let refused = Sim::from_snapshot(snapshot).err().unwrap().to_string();
+    assert!(refused.contains("is not an entity id"), "{refused}");
+}
