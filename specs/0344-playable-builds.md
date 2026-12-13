@@ -292,4 +292,5 @@ Done when: `ci/release/test_tag.py` is green.
 
 ## Built
 - Step 2 (#377): `store.sh` cross-builds `x86_64-pc-windows-gnu` on Linux; `binary-store.yml` fills Linux and Windows keys.
+- Step 3 (#378): `ci/builds/package.py` assembles a deterministic playable package per target; `playable-build.yml` (dispatch) packages, attests and uploads to `build-dispatch-<short-sha>`.
 - Step 4: `content_root` and `running_content_root` in `abhelm-scenario`; both frontends find `content/` beside the executable, else in the working directory (#379).
