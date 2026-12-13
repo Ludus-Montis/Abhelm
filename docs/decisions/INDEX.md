@@ -95,6 +95,8 @@ run the task and copy the index it prints.
 | [0342-4](0342-4-frontend-look-as-data.md) | A frontend's look is data: a theme | accepted |
 | [0342-5](0342-5-the-h1-look.md) | The H1 look: soft tiles, figures as glyphs, nothing faded | accepted |
 | [0342-6](0342-6-distance-limits-detail.md) | Distinctness limits what is made out, not how clearly it is drawn | accepted |
+| [0342-7](0342-7-made-out-by-scale.md) | What is made out is set by scale class against the sense's resolution | accepted |
+| [0342-8](0342-8-classification-ladder-and-form-chain.md) | Classifications form a ladder by their requirements; a percept carries a form chain | accepted |
 | [0344-1](0344-1-playable-package.md) | A playable package is built from the binary store for Windows and Linux | accepted |
 | [0344-2](0344-2-where-playable-builds-are-published.md) | PR builds go beside the showcase; each slice gets a lasting build | accepted |
 | [0344-3](0344-3-sim-runs-in-the-client.md) | The sim runs in the player's client, never on a game server | accepted |
