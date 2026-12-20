@@ -2,7 +2,7 @@
 
 use abhelm_quantities::{Tick, Ticks};
 
-use crate::{Advance, AdvanceError, Port, StopCondition};
+use crate::{Advance, AdvanceError, Port, StopCondition, Target};
 
 /// A request from a frontend to the sim, for the controlled character.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -12,6 +12,10 @@ pub enum Command {
     /// Step one tile; a decision is needed again when the step ends. Never refused: a step
     /// into a held tile or off the map spends its time and stays (Decision 0341-2).
     Move(Direction),
+    /// Kill what the target names, if it is a living body in reach when the slay ends
+    /// (Decision 0341-5). Never refused, and nothing says whether it found a body: a ground,
+    /// a percept no longer perceived or one out of reach spends the time and changes nothing.
+    Slay(Target),
 }
 
 /// One of the eight ways to step to a neighbouring tile, as `TilePosition` is a place on the

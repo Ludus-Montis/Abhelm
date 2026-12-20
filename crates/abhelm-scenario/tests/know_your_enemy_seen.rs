@@ -10,8 +10,8 @@
 use std::path::{Path, PathBuf};
 
 use abhelm_api::{
-    Aspect, Command, Descriptor, IdentificationTier, PerceivedElement, PerceivedView, Percept,
-    Recognised, SizeComparison, StopCondition, SubjectId, Ticks, TrustMark,
+    Aspect, Command, Descriptor, IdentificationTier, Motion, PerceivedElement, PerceivedView,
+    Percept, Posture, Recognised, SizeComparison, StopCondition, SubjectId, Ticks, TrustMark,
 };
 use abhelm_content::CheckedContent;
 use abhelm_scenario::{Scenario, run, start};
@@ -122,6 +122,17 @@ fn the_wolf_reads_as_its_kind_with_its_held_trait_confirmed() {
     );
 }
 
+/// A living body's descriptors: its size by comparison with `nearest`, standing still.
+fn standing_still_the_size_of(nearest: &str) -> [Descriptor; 3] {
+    [
+        Descriptor::SizeComparison(SizeComparison {
+            nearest: SubjectId::from(nearest),
+        }),
+        Descriptor::Posture(Posture::Standing),
+        Descriptor::Motion(Motion::Still),
+    ]
+}
+
 #[test]
 fn the_view_matches_the_target_view() {
     let view = view(&showcase());
@@ -134,9 +145,7 @@ fn the_view_matches_the_target_view() {
     assert_eq!(likeness.differing, [PerceivedElement::Size].into());
     assert_eq!(
         rat.description.descriptors,
-        [Descriptor::SizeComparison(SizeComparison {
-            nearest: SubjectId::from("dog")
-        })]
+        standing_still_the_size_of("dog")
     );
     assert_eq!(
         rat.facts.get(&Aspect::Trait("carries_sickness".into())),
@@ -148,9 +157,7 @@ fn the_view_matches_the_target_view() {
     assert_eq!(snake.likeness, None);
     assert_eq!(
         snake.description.descriptors,
-        [Descriptor::SizeComparison(SizeComparison {
-            nearest: SubjectId::from("human")
-        })]
+        standing_still_the_size_of("human")
     );
     assert_eq!(
         snake.facts,

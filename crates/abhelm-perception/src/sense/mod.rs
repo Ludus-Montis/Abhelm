@@ -5,13 +5,15 @@
 //!
 //! Sight is the first sense (Decision 0137-4): every tile within the sight range, and every
 //! entity on one, with its tile, its size and only the traits and parts whose content lists
-//! sight among the senses that reveal them.
+//! sight among the senses that reveal them, and how its body is held and moving (Decision
+//! 0341-5): never whether it is dead.
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_quantities::Length;
-use abhelm_sim::body::{Body, PartId, PartKindId};
+use abhelm_sim::action::Action;
+use abhelm_sim::body::{Body, PartId, PartKindId, Posture};
 use abhelm_sim::sim::{EntityId, Sim};
 use abhelm_sim::space::TilePosition;
 use abhelm_sim::traits::{Sense, TraitId, TraitRegistry, Traits};
@@ -42,6 +44,30 @@ pub struct SensedThing {
     pub traits: BTreeSet<TraitId>,
     /// The parts of its body that a sense reveals, by id, with their kind.
     pub parts: BTreeMap<PartId, PartKindId>,
+    /// How its body is held.
+    pub posture: Posture,
+    /// Whether it is moving.
+    pub motion: Motion,
+}
+
+/// Whether a sensed body is moving: while its action is a step (Decision 0341-5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Motion {
+    /// Partway through a step.
+    Moving,
+    /// Taking no step.
+    #[default]
+    Still,
+}
+
+impl Motion {
+    /// How a body taking `action` (none: taking none) moves.
+    pub fn of(action: Option<Action>) -> Self {
+        match action {
+            Some(Action::Step(_)) => Self::Moving,
+            _ => Self::Still,
+        }
+    }
 }
 
 /// What the controlled character sees within `sight_range` of its tile; nothing if it is on
@@ -71,19 +97,11 @@ pub(crate) fn by_sight_with_entities(
                 .map(move |entity| (*at, entity))
         })
         .filter(|(_, entity)| *entity != character)
-        .map(|(at, entity)| {
-            let thing = sensed_thing(at, sim.body(entity), sim.traits(entity), registry);
-            (thing, entity)
-        })
+        .map(|(at, entity)| (sensed_thing(sim, at, entity, registry), entity))
         .collect();
     things.sort_by(|(left, _), (right, _)| by_content(left, right));
     let (things, entities) = things.into_iter().unzip();
-    let own = Some(sensed_thing(
-        from,
-        sim.body(character),
-        sim.traits(character),
-        registry,
-    ));
+    let own = Some(sensed_thing(sim, from, character, registry));
     let sensed = Sensed {
         from: Some(from),
         tiles,
@@ -93,21 +111,24 @@ pub(crate) fn by_sight_with_entities(
     (sensed, entities)
 }
 
-/// What sight reveals of a thing on `at` with `body` and `traits`, if it has them.
+/// What sight reveals of `entity` on `at`: its body, its traits, its posture and motion.
 fn sensed_thing(
+    sim: &Sim,
     at: TilePosition,
-    body: Option<Body>,
-    traits: Option<Traits>,
+    entity: EntityId,
     registry: &TraitRegistry,
 ) -> SensedThing {
-    let body = body.unwrap_or_default();
+    let body = sim.body(entity).unwrap_or_default();
     SensedThing {
         at,
         size: body.size,
-        traits: traits
-            .map(|held| seen_traits(held.expanded.keys(), registry))
+        traits: sim
+            .traits(entity)
+            .map(|held: Traits| seen_traits(held.expanded.keys(), registry))
             .unwrap_or_default(),
         parts: seen_parts(body),
+        posture: sim.posture(entity),
+        motion: Motion::of(sim.action_underway(entity)),
     }
 }
 

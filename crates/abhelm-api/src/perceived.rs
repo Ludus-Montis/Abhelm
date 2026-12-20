@@ -92,8 +92,32 @@ pub struct Description {
 pub enum Descriptor {
     /// Its size, by comparison with a held kind.
     SizeComparison(SizeComparison),
+    /// How its body is held (Decision 0341-5).
+    Posture(Posture),
+    /// Whether its body is moving (Decision 0341-5).
+    Motion(Motion),
     /// A trait sight reveals on it, such as a ground's `short`; in key order.
     Trait(TraitId),
+}
+
+/// How a perceived body is held, as sight reports it (Decision 0341-5). Lying says nothing
+/// of why: a body lying still may be dead, asleep or feigning.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Posture {
+    /// Upright on its feet.
+    Standing,
+    /// On the ground.
+    Lying,
+}
+
+/// Whether a perceived body is moving, as sight reports it (Decision 0341-5): moving while
+/// its action is a step, still otherwise.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Motion {
+    /// Partway through a step.
+    Moving,
+    /// Not stepping.
+    Still,
 }
 
 /// How specifically a thing is identified.

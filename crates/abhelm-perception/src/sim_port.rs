@@ -38,9 +38,9 @@ pub struct SimPort {
     perception: Perception,
     /// Belief-side: which percept id names what (Decision 0137-3).
     percept_ids: PerceptIds,
-    /// The entity each percept of the last view is, for the truth sidecar only (Decision
-    /// 0275-3); never read by the port.
-    #[cfg(feature = "showcase-truth")]
+    /// The entity each percept of the last view is: a slay's target resolves through it
+    /// (Decision 0341-5), and the truth sidecar reads it (Decision 0275-3). Never crosses
+    /// the port.
     perceived_entities: Vec<(port::PerceptId, sim::EntityId)>,
 }
 
@@ -51,7 +51,6 @@ impl SimPort {
             sim,
             perception,
             percept_ids: PerceptIds::default(),
-            #[cfg(feature = "showcase-truth")]
             perceived_entities: Vec::new(),
         }
     }
@@ -104,7 +103,7 @@ impl SimPort {
             .map(|(thing, entity)| (thing, false, entity));
         let recognised = own.chain(others).map(|(thing, is_self, entity)| {
             let recognised = recognise::recognise(thing, &knowledge, subjects, registry);
-            (thing.at, recognised, is_self, entity)
+            (thing, recognised, is_self, entity)
         });
         let map = self.sim.detail_map();
         let grounds = recognised_grounds(map, &sensed.tiles, &self.perception, &knowledge);
@@ -116,14 +115,26 @@ impl SimPort {
             recognised,
             &mut self.percept_ids,
         );
-        // Kept for `truth_of` only with the truth sidecar's feature; dropped otherwise.
-        #[cfg(feature = "showcase-truth")]
-        {
-            self.perceived_entities = perceived_entities;
-        }
-        #[cfg(not(feature = "showcase-truth"))]
-        drop(perceived_entities);
+        self.perceived_entities = perceived_entities;
         view
+    }
+
+    /// `command` as the sim's own. A slay's target resolves here, inside the adapter, to the
+    /// entity its percept of the last view is (Decision 0341-5); a ground, or a percept not
+    /// in the last view, names nothing, and the slay spends its time all the same.
+    fn to_sim_command(&self, command: port::Command) -> sim::Command {
+        let action = match command {
+            port::Command::Wait(span) => Action::Wait(span),
+            port::Command::Move(direction) => Action::Step(to_sim_direction(direction)),
+            port::Command::Slay(port::Target::Percept(id)) => Action::Slay(
+                self.perceived_entities
+                    .iter()
+                    .find(|(named, _)| *named == id)
+                    .map(|(_, entity)| *entity),
+            ),
+            port::Command::Slay(port::Target::Ground(_)) => Action::Slay(None),
+        };
+        sim::Command::Act(action)
     }
 }
 
@@ -133,7 +144,10 @@ impl port::Port for SimPort {
         commands: Vec<port::Command>,
         until: port::StopCondition,
     ) -> Result<port::Advance, port::AdvanceError> {
-        let commands = commands.into_iter().map(to_sim_command).collect();
+        let commands = commands
+            .into_iter()
+            .map(|command| self.to_sim_command(command))
+            .collect();
         let advance = self
             .sim
             .advance(commands, to_sim_stop_condition(until))
@@ -164,15 +178,6 @@ fn recognised_grounds(
             &perception.registry,
         )
     })
-}
-
-fn to_sim_command(command: port::Command) -> sim::Command {
-    match command {
-        port::Command::Wait(span) => sim::Command::Act(Action::Wait(span)),
-        port::Command::Move(direction) => {
-            sim::Command::Act(Action::Step(to_sim_direction(direction)))
-        }
-    }
 }
 
 fn to_sim_direction(direction: port::Direction) -> Direction {

@@ -9,27 +9,29 @@ mod ids;
 use std::collections::BTreeMap;
 
 use abhelm_api as port;
+use abhelm_sim::body::Posture;
 use abhelm_sim::mind::{Aspect, SubjectId};
 use abhelm_sim::space::{DetailMap, GroundId, TilePosition};
 
 use crate::recognise::{
     IdentificationTier, PerceivedElement, Recognised, RecognisedGround, TrustMark,
 };
+use crate::sense::{Motion, SensedThing};
 use ids::Believed;
 pub use ids::PerceptIds;
 
 /// The view from `character_at` of `tiles` on `map`, each with its ground as `grounds`
-/// recognised it (a ground missing there is described by nothing), and of each thing
-/// recognised on its tile (flagged when it is the character themself), its percepts named
+/// recognised it (a ground missing there is described by nothing), and of each sensed thing
+/// as recognised (flagged when it is the character themself), its percepts named
 /// by `ids`; beside it, each percept's id with the tag its thing came with (the sim port's
 /// is its entity, read only by the truth sidecar, Decision 0275-3). Bounded by the tiles in
 /// sight plus the perceived things.
-pub fn view<T>(
+pub fn view<'a, T>(
     map: &DetailMap,
     character_at: Option<TilePosition>,
     tiles: &[TilePosition],
     grounds: &BTreeMap<GroundId, RecognisedGround>,
-    recognised: impl IntoIterator<Item = (TilePosition, Recognised, bool, T)>,
+    recognised: impl IntoIterator<Item = (&'a SensedThing, Recognised, bool, T)>,
     ids: &mut PerceptIds,
 ) -> (port::PerceivedView, Vec<(port::PerceptId, T)>) {
     let tiles = tiles
@@ -44,7 +46,7 @@ pub fn view<T>(
         .collect();
     let believed = recognised
         .into_iter()
-        .map(|(at, recognised, is_self, tag)| (believed(at, recognised, is_self), tag))
+        .map(|(thing, recognised, is_self, tag)| (believed(thing, recognised, is_self), tag))
         .collect();
     let (percepts, tags) = ids
         .name_tagged(believed)
@@ -62,17 +64,36 @@ pub fn view<T>(
     (view, tags)
 }
 
-/// A sensed thing's recognition, its descriptor its size comparison (Decision 0297-2).
-fn believed(at: TilePosition, recognised: Recognised, is_self: bool) -> Believed {
+/// A sensed thing's recognition, its descriptors its size comparison (Decision 0297-2),
+/// then its posture and motion (Decision 0341-5), in class order.
+fn believed(thing: &SensedThing, recognised: Recognised, is_self: bool) -> Believed {
     let size = recognised.size_comparison.clone().map(|comparison| {
         port::Descriptor::SizeComparison(port::SizeComparison {
             nearest: subject(comparison.nearest),
         })
     });
+    let bearing = [
+        port::Descriptor::Posture(posture(thing.posture)),
+        port::Descriptor::Motion(motion(thing.motion)),
+    ];
     Believed {
-        at: position(at),
-        recognised: port_recognised(recognised, size.into_iter().collect()),
+        at: position(thing.at),
+        recognised: port_recognised(recognised, size.into_iter().chain(bearing).collect()),
         is_self,
+    }
+}
+
+fn posture(posture: Posture) -> port::Posture {
+    match posture {
+        Posture::Standing => port::Posture::Standing,
+        Posture::Lying => port::Posture::Lying,
+    }
+}
+
+fn motion(motion: Motion) -> port::Motion {
+    match motion {
+        Motion::Moving => port::Motion::Moving,
+        Motion::Still => port::Motion::Still,
     }
 }
 

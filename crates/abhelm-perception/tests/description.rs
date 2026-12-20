@@ -12,9 +12,13 @@ use perceived_world::*;
 fn described(identified_as: Option<&str>, size_like: &str) -> api::Description {
     api::Description {
         identified_as: identified_as.map(api::SubjectId::from),
-        descriptors: vec![api::Descriptor::SizeComparison(api::SizeComparison {
-            nearest: api::SubjectId::from(size_like),
-        })],
+        descriptors: vec![
+            api::Descriptor::SizeComparison(api::SizeComparison {
+                nearest: api::SubjectId::from(size_like),
+            }),
+            api::Descriptor::Posture(api::Posture::Standing),
+            api::Descriptor::Motion(api::Motion::Still),
+        ],
     }
 }
 

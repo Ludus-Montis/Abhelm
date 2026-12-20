@@ -12,8 +12,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use abhelm_api::{
-    Advance, Aspect, Description, Descriptor, IdentificationTier, Likeness, PartKindId,
-    PerceivedElement, PerceivedGround, PerceivedView, Percept, PerceptId, Recognised,
+    Advance, Aspect, Description, Descriptor, IdentificationTier, Likeness, Motion, PartKindId,
+    PerceivedElement, PerceivedGround, PerceivedView, Percept, PerceptId, Posture, Recognised,
     SizeComparison, StopReason, SubjectId, Tick, TileInSight, TilePosition, TraitId, TrustMark,
 };
 use abhelm_glyph::screen::render_at;
@@ -61,13 +61,17 @@ pub fn part_fact(key: &str, mark: TrustMark) -> (Aspect, TrustMark) {
     (Aspect::Part(PartKindId::from(key)), mark)
 }
 
-/// A description: identified as `taken_as`, its size compared with `size_of`.
+/// A description: identified as `taken_as`, its size compared with `size_of`, standing still.
 fn described(taken_as: &str, size_of: &str) -> Description {
     Description {
         identified_as: Some(SubjectId::from(taken_as)),
-        descriptors: vec![Descriptor::SizeComparison(SizeComparison {
-            nearest: SubjectId::from(size_of),
-        })],
+        descriptors: vec![
+            Descriptor::SizeComparison(SizeComparison {
+                nearest: SubjectId::from(size_of),
+            }),
+            Descriptor::Posture(Posture::Standing),
+            Descriptor::Motion(Motion::Still),
+        ],
     }
 }
 
@@ -99,9 +103,13 @@ pub fn wolf() -> Percept {
             likeness: None,
             description: Description {
                 identified_as: Some(SubjectId::from("grey_wolf")),
-                descriptors: vec![Descriptor::SizeComparison(SizeComparison {
-                    nearest: SubjectId::from("grey_wolf"),
-                })],
+                descriptors: vec![
+                    Descriptor::SizeComparison(SizeComparison {
+                        nearest: SubjectId::from("grey_wolf"),
+                    }),
+                    Descriptor::Posture(Posture::Standing),
+                    Descriptor::Motion(Motion::Still),
+                ],
             },
             facts: BTreeMap::from([
                 trait_fact("fears_fire", Confirmed),
